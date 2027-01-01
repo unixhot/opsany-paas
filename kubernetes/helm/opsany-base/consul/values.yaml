@@ -5,12 +5,12 @@
 replicaCount: 1
 
 image:
-  repository: registry.cn-beijing.aliyuncs.com/opsany/consul
+  repository: PAAS_DOCKER_REG/consul
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: ""
 
-imagePullSecrets: []
+imagePullSecrets: __IMAGE_PULL_SECRETS__
 nameOverride: ""
 fullnameOverride: ""
 

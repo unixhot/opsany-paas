@@ -13,7 +13,7 @@ import argparse
 from Crypto.Cipher import AES
 
 DB_HOST = "LOCALHOST"
-DB_PORT = MYSQL_SERVER_PORT
+DB_PORT = "MYSQL_SERVER_PORT"
 DB_NAME = "opsany_proxy"
 DB_PASSWORD = "PROXY_PASSWORD"
 DB_USERNAME = "opsany"
@@ -44,10 +44,9 @@ class PasswordEncryption(object):
 
 class ReadMySQLData:
     def run(self, data_type="list", host_name=""):
-        db = MySQLdb.connect(host=DB_HOST, port=DB_PORT, db=DB_NAME, user=DB_USERNAME, password=DB_PASSWORD,
-                             charset='utf8')
+        db = MySQLdb.connect(host=DB_HOST, port=int(DB_PORT), db=DB_NAME, user=DB_USERNAME, password=DB_PASSWORD, charset='utf8')
         cursor = db.cursor()
-        field = "host_name, ip, ssh_port, username, password, ssh_type, private_key_file, privilege, privilege_password"
+        field = "host_name, ip, ssh_port, username, password, ssh_type, private_key_file, privilege, privilege_password, privilege_type, privilege_username"
         table = "agent_admin"
         if data_type == "list":
             where = "control_type in ('1', '3','4')"
@@ -78,6 +77,8 @@ class ReadMySQLData:
             "private_key_file": res[6],
             "privilege": res[7],
             "privilege_password": res[8],
+            "privilege_type": res[9],
+            "privilege_username": res[10],
         }
         return dt
 
@@ -103,6 +104,15 @@ class GetAgent:
         privilege_password = host_query.get("privilege_password")
         if host_query.get("privilege") and privilege_password:
             host_info_dict["ansible_become_password"] = self.password.decrypt(privilege_password)
+            host_info_dict["ansible_become"] = True
+            # 提权方式（sudo / su），若数据库为空则默认 sudo
+            host_info_dict["ansible_become_method"] = host_query.get("privilege_type") or "sudo"
+
+            # 提权用户（可选），若数据库有值则设置，否则不设置（Ansible 默认 root）
+            become_user = host_query.get("privilege_username")
+            if become_user:
+                host_info_dict["ansible_become_user"] = become_user
+
         return host_info_dict
 
     def get_agent_list_json(self, data_type="list"):

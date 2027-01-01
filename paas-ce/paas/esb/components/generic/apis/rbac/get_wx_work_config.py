@@ -14,6 +14,8 @@ class GetWxWorkConfig(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取企业微信认证信息") }}
+
     ### 功能描述
 
     获取企业微信配置信息
@@ -22,13 +24,37 @@ class GetWxWorkConfig(Component):
 
     #### 接口参数
 
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | domain | string | 否 | - |
+
     ### 请求参数示例
+
+    ```text
+    /c/compapi/rbac/get_wx_work_config/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&domain=xxx
+    ```
 
     ### 返回结果示例
 
-    ```python
-
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
     ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/rbac/get_wx_work_config/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&domain=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

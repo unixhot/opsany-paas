@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# OpsAny 可观测平台 — Kafka 监控接入（附加配置）
+#
+# 注意：本模板未在 OpsAny 演示环境端到端验证（演示环境无 Kafka 实例），
+#      配置按 opentelemetry-collector-contrib 官方 kafkametricsreceiver 定义编写，
+#      上线前请先在本机执行 probe 确认能连上 broker。
+# ---------------------------------------------------------------------------
+receivers:
+  kafka:
+    # broker 列表，集群填多个
+    brokers:
+      - 127.0.0.1:9092
+    protocol_version: 2.0.0
+    collection_interval: 30s
+    # brokers = 集群/节点级；topics = 分区偏移；consumers = 消费组积压
+    scrapers:
+      - brokers
+      - topics
+      - consumers
+    # 无认证的集群把 auth 整段删掉
+    auth:
+      sasl:
+        username: otel_monitor
+        password: CHANGE_ME
+        mechanism: SCRAM-SHA-256
+      tls:
+        insecure_skip_verify: false
+
+processors:
+  resource/kafka:
+    attributes:
+      - key: db.system
+        value: kafka
+        action: upsert
+      - key: db.instance
+        value: "127.0.0.1:9092"
+        action: upsert
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, hostmetrics, kafka]
+      processors: [memory_limiter, resource/agent, resource/kafka, batch]
+      exporters: [otlphttp/gateway]
+
+# ---------------------------------------------------------------------------
+# 采集身份（SASL/SCRAM，在 broker 上创建只读监控账号）：
+#
+#   kafka-configs.sh --bootstrap-server 127.0.0.1:9092 --alter \
+#     --add-config 'SCRAM-SHA-256=[password=CHANGE_ME]' --entity-type users --entity-name otel_monitor
+#
+#   kafka-acls.sh --bootstrap-server 127.0.0.1:9092 --add \
+#     --allow-principal User:otel_monitor --operation Describe --cluster
+#   kafka-acls.sh --bootstrap-server 127.0.0.1:9092 --add \
+#     --allow-principal User:otel_monitor --operation Describe --topic '*' --group '*'
+#
+# 接入后可在面板看到：
+#   broker 数、分区数、分区当前/最早偏移、副本数与 ISR 不足分区、
+#   消费组成员数、消费组积压（lag）
+# ---------------------------------------------------------------------------

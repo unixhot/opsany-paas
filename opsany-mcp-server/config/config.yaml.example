@@ -2,6 +2,8 @@ apiVersion: v2.3.3
 apiService:
   url: https://DOMAIN_NAME
   bk_app_code: cmdb
+  # 生产凭据一律由安装/升级脚本注入，模板中不保留可用默认值。
+  # 服务端在生产模式下检测到占位符/默认值会拒绝启动（fail-fast）。
   bk_app_secret: CMDB_SECRET_KEY
   super_username: admin  # 管理员用户名 用作部分API接口内部调用
   licence: ce
@@ -9,7 +11,8 @@ apiService:
 server:
   host: 0.0.0.0
   port: 8020
-  auth_token: "MCP_AUTH_TOKEN"  # MCP Server的认证Token，安装时自动生成，调用时需要添加在Header中。
+  # MCP Server 认证 Token：安装时由 security-rotate-default-secrets.sh 随机生成并注入。
+  auth_token: "MCP_AUTH_TOKEN"
 config:
   resourceIdDefaultField: "code,VISIBLE_NAME,name"
   resourceIdFieldSearch: false

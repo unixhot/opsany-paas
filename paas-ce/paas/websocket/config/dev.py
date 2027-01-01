@@ -72,7 +72,7 @@ CACHES = {
         "LOCATION": "redis://127.0.0.1:6379/1",
         'TIMEOUT': 1800,  # 30分钟
         "OPTIONS": {
-            "CLIENT_CALSS": "django_redis.client.DefaultClient",
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "CONNECTION_POOL_KWARGS": {"max_connections": 1000},
             "PASSWORD": "123456"
         }

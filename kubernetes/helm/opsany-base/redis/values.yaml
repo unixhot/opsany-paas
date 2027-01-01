@@ -15,7 +15,7 @@ global:
   ## imagePullSecrets:
   ##   - myRegistryKeySecretName
   ##
-  imagePullSecrets: []
+  imagePullSecrets: __IMAGE_PULL_SECRETS__
   storageClass: ""
   redis:
     password: "REDIS_SERVER_PASSWORD"
@@ -77,8 +77,8 @@ diagnosticMode:
 ## @param image.debug Enable image debug mode
 ##
 image:
-  registry: registry.cn-beijing.aliyuncs.com
-  repository: opsany/redis
+  registry: PAAS_DOCKER_REG
+  repository: redis
   tag: 7.0.5-debian-11-r15
   digest: ""
   ## Specify a imagePullPolicy

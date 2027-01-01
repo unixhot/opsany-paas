@@ -1,33 +1,31 @@
 ---
 name: opsany
-description: 通过 opsany-mcp-server 连接 OpsAny 运维平台，实现 CMDB 资源查询和操作、模型管理、工单管理、用户管理、作业执行及主机纳管等全栈运维操作。
+description: "OpsAny 平台的两件事：① 用 opsany-mcp-server 做运维操作——查询资产/主机清单与 CMDB 模型数据、纳管主机、批量执行脚本或作业、盘点或扫描网段 IP、查看 Zabbix/Prometheus/事件中心告警、提交或查询 ITSM 工单、检索知识库、管理平台用户；② 按 OpsAny 开发框架建设并交付新 SaaS——Vue3 + Django/Go 选型、在 RBAC 注册菜单与按钮及数据权限、ESB 接入（被别的 SaaS 调 / 调 CMDB 与管控平台）、表格/抽屉/树/概览页 UI 规范、从开发到上线的全流程、OpenAPI 接口规范。Keywords: OpsAny, CMDB, SaaS 开发, 开发框架, ESB, RBAC, 菜单注册, 数据权限, 功能权限, Vue3, Django, Go, 界面规范, 部署上线, OpenAPI."
+license: MIT
+metadata:
+  version: 1.2.0
+  author: OpsAny
+  homepage: https://www.opsany.com
+  docs: https://docs.opsany.com/
+  requires: opsany-mcp-server 2.3.x
 ---
 
-# OpsAny
+# OpsAny 运维平台
 
-## 1. 概述
+OpsAny 是「PaaS + SaaS」架构的智能运维平台。本 Skill 通过 `opsany-mcp-server` 暴露的 MCP 工具
+操作平台数据：**只调工具、不碰平台内部接口**。
 
-OpsAny SKILL 通过 opsany-mcp-server（MCP Server 协议）连接 OpsAny 平台，将 AI 对话能力与企业级运维平台打通。支持对配置管理数据库（CMDB）、作业平台、统一权限、基础监控、应用监控、事件中心、知识库等九大 SaaS 服务的数据查询与操作，覆盖日常运维工作。
+覆盖模块（括号内为工具名前缀）：CMDB 资源平台（`opsany_cmdb_`）、管控平台（`opsany_control_`）、
+作业平台（`opsany_job_`）、ITSM 工作台（`opsany_workbench_`）、统一权限（`opsany_rbac_`）、
+基础监控（`opsany_monitor_`）、应用监控（`opsany_prom_`）、事件中心（`opsany_event_`）、
+知识库（`opsany_kbase_`）。
 
-### 核心能力
+> 本期**不含**堡垒机、云管平台、容器平台、日志平台的 MCP 工具（服务端字典已预留但为空），
+> 用户问这些请直接说明暂不支持，不要猜测工具名。
 
-- **工作台（ITSM）**：运维工作台，支持自定义工单流程、自定义工单（表单、字段设计），是企业服务流程管理的入口。
-- **堡垒机**：运维堡垒机，支持 4A 审计，是企业手工运维的入口也是企业安全等保建设必备产品。
-- **资产管理（CMDB）**：查询资产模型、字段定义及实例数据，管理资产间的关联与从属关系。支持创建/修改/删除资源模型及其字段。
-- **管控平台**：自动添加主机至管控平台，完成对运维对象的纳管操作，通过 SSH 或者 Agent 两种方式进行控制，配置监控插件（Zabbix/Prometheus）及堡垒机同步。
-- **作业执行**：通过 ID 或脚本内容执行作业，支持 Shell/Python 等脚本类型，并获取执行结果。支持将脚本存入脚本仓库。
-- **基础监控**：完成对运维对象的多层级监控工作，目前采集器采用 Zabbix。
-- **应用监控**：基于 Prometheus 的组件监控和服务拨测告警。
-- **事件中心**：统一的告警事件管理，聚合 Prometheus、Zabbix 及第三方告警。
-- **统一权限（RBAC）**：查询与管理平台用户信息（需管理员权限）。
-- **知识库（KBase）**：管理运维知识库文章和文档。
-- **云管平台**：多云统一管理，支持阿里云、腾讯云、华为云、AWS、金山云，资产自动导入至 CMDB（资源平台）。
+## 1. 接入前检查（先做这一步）
 
-## 2. 配置管理
-
-### MCP 服务器配置
-
-请在 MCP 客户端配置文件中添加以下配置，替换对应环境变量。
+客户端配置（`DOMAIN_NAME` 换成平台地址，内网用 IP 即可）：
 
 ```json
 {
@@ -35,7 +33,7 @@ OpsAny SKILL 通过 opsany-mcp-server（MCP Server 协议）连接 OpsAny 平台
     "opsany-mcp-server": {
       "url": "http://${DOMAIN_NAME}:8020/sse",
       "headers": {
-        "username": "admin",
+        "username": "${OPSANY_USERNAME}",
         "user-api-token": "${USER_ACCESS_TOKEN}",
         "mcp-auth-token": "${MCP_AUTH_TOKEN}"
       }
@@ -44,196 +42,263 @@ OpsAny SKILL 通过 opsany-mcp-server（MCP Server 协议）连接 OpsAny 平台
 }
 ```
 
-**参数说明：**
+| 占位符 | 取值 |
+|---|---|
+| `OPSANY_USERNAME` | **当前登录用户自己的用户名**，不能照抄 `admin`；必须与下面 token 属于同一账号 |
+| `USER_ACCESS_TOKEN` | 工作台 → 个人设置 → API Token 中创建 |
+| `MCP_AUTH_TOKEN` | 服务端 `config/config.yaml` 的 `server.auth_token`（安装时生成） |
 
-- `DOMAIN_NAME`：OpsAny 平台的访问域名或 IP 地址。
-- `USER_ACCESS_TOKEN`：登录平台后，在"工作台 -> 个人设置 -> API Token"中创建。
-- `MCP_AUTH_TOKEN`：MCP Server 配置文件中的认证 Token（默认路径：`/data/opsany/conf/opsany-paas/mcp-server/config.yaml`）。
+🔴 **首次使用必须先探活**：调 `opsany_rbac_get_my_user_info`。
 
-## 3. 工具明细（Tools）
+- 返回当前用户信息 → 链路正常，继续后续操作；
+- 工具列表里**根本没有** `opsany_*`，或返回鉴权/连接错误 → **不要换工具重试**，
+  直接告诉用户检查：① 用户名的拼写与账号；② `user-api-token` 是否过期；
+  ③ `mcp-auth-token` 与服务端 `auth_token` 是否一致；④ 8020 端口是否可达。
 
-### 3.1 资源平台（CMDB）
+安全提示：SSE 走 `http://` 时三个 header 是**明文传输**。仅限内网使用，
+不要把 8020 暴露到公网；跨网段请在前面加 HTTPS 反向代理。
 
-用于管理 IT 资源模型与数据。
+## 2. 工具地图
 
-**资源实例操作：**
+完整参数、枚举、返回说明见 [references/mcp-tools.md](references/mcp-tools.md)（按工具名索引）。
 
-- `opsany_cmdb_api_resources`：获取全部资源模型（类型、分组、标识等）。传 `output=extend` 可获取实例总数和字段总数。
-- `opsany_cmdb_get_resource_fields`：获取指定资源模型的字段详情（类型、配置）。创建/修改数据前必须调用。
-- `opsany_cmdb_get_resource`：查询资源实例数据，支持分页、关键词搜索、指定返回字段。
-- `opsany_cmdb_get_resource_link_inst_count`：获取资源的关联/从属关系实例总数。
-- `opsany_cmdb_get_resource_link_inst_list`：获取资源指定关联关系的数据列表。
-- `opsany_cmdb_get_can_add_link_inst_list`：查询可添加的关联关系数据列表（已过滤已添加数据）。
-- `opsany_cmdb_resource_add_link_inst`：为资源添加关联关系数据。
-- `opsany_cmdb_resource_remove_link_inst`：移除资源的关联关系数据。
-- `opsany_cmdb_create_resource`：创建新的资源数据（需先拉取字段信息）。
-- `opsany_cmdb_update_resource`：更新资源数据。
-- `opsany_cmdb_delete_resource`：删除资源数据。
+| 模块 | 能力 | 常用工具 |
+|---|---|---|
+| CMDB | 资源模型/字段/实例的增删改查、关联关系、字段级授权 | `opsany_cmdb_api_resources`、`opsany_cmdb_get_resource_fields`、`opsany_cmdb_get_resource`、`opsany_cmdb_create_resource` |
+| 管控平台 | 主机纳管、控制器/分组/监控插件、IP 地址管理（子网/IP/扫描） | `opsany_control_create_host`、`opsany_control_get_managed_host_list`、`opsany_control_*_ip_manager_*` |
+| 作业平台 | 作业/脚本列表、按 ID 执行、查执行结果、脚本入库 | `opsany_job_get_script_list`、`opsany_job_run_script_by_id`、`opsany_job_get_run_result_by_log_id` |
+| ITSM 工作台 | 工单查询、服务目录与表单、提单 | `opsany_workbench_work_order_inst`、`opsany_workbench_work_order_temp`、`opsany_workbench_work_order_submit` |
+| 监控告警 | Zabbix 基础监控、Prometheus 应用监控、事件中心聚合 | `opsany_monitor_alert_info`、`opsany_prom_alert_info`、`opsany_event_alert_info` |
+| 统一权限 | 用户查询/创建/启停/删除（管理员） | `opsany_rbac_get_or_search_all_user`、`opsany_rbac_create_user` |
+| 知识库 | 知识库与文章检索 | `opsany_kbase_read_kbase_list`、`opsany_kbase_read_kbase_article` |
 
-**资源模型管理（元数据）：**
+约束要点：
 
-- `opsany_cmdb_get_model_group`：获取资源模型分组，用于创建模型时选择分组。
-- `opsany_cmdb_get_model`：获取资源模型列表，获取模型 code 后可进行字段管理。
-- `opsany_cmdb_create_model`：创建资源模型，创建后需创建属性（字段）才可写入数据。支持克隆已有模型字段。
-- `opsany_cmdb_update_model`：修改资源模型名称、分组和是否内置。
-- `opsany_cmdb_delete_model`：删除资源模型（仅当模型无数据时可删除）。
-- `opsany_cmdb_create_model_fields`：创建资源模型属性（字段），支持 str/int/float/date/dropDown 等类型，详见字段说明附录。
-- `opsany_cmdb_update_model_field`：修改资源模型字段名称、分组和配置。
-- `opsany_cmdb_delete_model_field`：删除资源模型字段（删除后该字段数据也会被清空）。
+- CMDB 写数据前**必须先** `opsany_cmdb_get_resource_fields` 拿字段定义；字段 code 会被写成 `{model_code}_{code}`。
+- IP 地址管理**仅支持 C 类网段**（掩码 24~31），传 B 类掩码会被服务端拒绝；这是双层校验，不要尝试绕过。
+- 资源授权策略中 `auth_bind_user` 是**全量覆盖**，`auth_user_bind` 是**增量绑定**，别用错。
+- `opsany_workbench_work_order_folder` 与 `opsany_job_run_script_by_script` **未注册**，不要调用；
+  要执行一次性脚本，先用 `opsany_job_create_script_library` 入库再 `opsany_job_run_script_by_id`。
 
-### 3.2 统一权限（RBAC）
+## 3. 高频参数速查（这些地方最容易错）
 
-用于管理平台用户。
+**分页参数每个模块都不一样**，照抄会报参数无效：
 
-- `opsany_rbac_get_or_search_all_user`：获取或搜索全部用户信息（需管理员权限）。
-- `opsany_rbac_get_my_user_info`：获取当前登录用户信息。
-- `opsany_rbac_create_user`：批量创建用户（管理员权限，仅支持创建普通用户）。
-- `opsany_rbac_update_user`：批量更新用户状态（启用/禁用）。
-- `opsany_rbac_delete_user`：批量删除用户（管理员权限，仅支持删除普通用户或被禁用的用户）。
+| 模块 | 分页参数 | 默认 |
+|---|---|---|
+| `opsany_cmdb_get_resource` | `page` / `limit` | 1 / **20** |
+| `opsany_cmdb_get_resource_link_inst_list` 等关联类 | `current` / `pageSize` | 1 / 100 或 20 |
+| `opsany_monitor_alert_info` | `page` / `page_size` | 1 / 50 |
+| `opsany_event_alert_info` | `current` / `pageSize` | 1 / 10 |
+| `opsany_workbench_work_order_inst` | `current` / `pageSize`（**字符串**） | - |
 
-### 3.3 基础监控（Monitor）
+**`opsany_control_create_host` 只接受一个数组参数 `host_info_list`**，监控/堡垒机相关字段都写在
+数组元素里。元素必填 9 项：`name`（唯一标识，执行脚本要用）、`show_name`、`ip`、`system_type`
+（`Linux`/`Windows`）、`controller_id`、`control_type`（1 SSH / 2 Agent / 3 SSH|Agent / 4 Agent|SSH）、
+`username`、`group_id`（取 `code`）、`host_type`（`SERVER` 物理机 / `VIRTUAL_SERVER` 虚拟机）。
+可选：`ssh_port`、`password`、`privilege*`（sudo/su）、`monitor_type`（`Zabbix`/`Prometheus`）+
+`controller_zabbix`/`controller_prom`、`template_list`（Zabbix 模板）、`reinstall_zabbix_agent`、
+`is_bastion`。
 
-- `opsany_monitor_alert_info`：获取 Zabbix 基础监控告警信息，支持按主机、级别（严重/警告等）筛选。
+**`opsany_job_run_script_by_id`**：`script_id` + `server`（**主机唯一标识 name，字符串**，不是 IP 也不是对象）
++ 可选 `parameter`、`time_out`（脚本超时，不是 `tool_timeout`）。
 
-### 3.4 应用监控（Prometheus）
+**`opsany_workbench_work_order_submit`**：`submit_from`、`work_order_id`、`field_dict`
+（键取自 `opsany_workbench_work_order_temp` 的 `field_list`），可加 `follow`。
 
-- `opsany_prom_alert_info`：获取应用监控平台的实例告警，包括 Prometheus 组件监控实例告警和服务拨测告警。
+**枚举是后端原始拼写，不要"纠正"**：IP 状态 `Userd` / `Avacliable` / `Notcsan`；
+扫描状态 `not_scan` / `scanning` / `scanned` / `scan_fail`；添加方式 `custom` / `csv`。
 
-### 3.5 事件中心（Event）
+所有工具都支持 `tool_timeout`（秒，默认 10~120）。扫描类操作建议显式调大。
 
-- `opsany_event_alert_info`：获取事件中心告警（待处理、处理中、已关闭），聚合 Prometheus、Zabbix 及第三方告警。
+**枚举速查（"人话 → 取值"）**——以下取值均取自服务端实现，不要自行改写或翻译：
 
-### 3.6 工作台/ITSM（Workbench）
+| 参数 | 人话 | 取值 |
+|---|---|---|
+| `opsany_event_alert_info` `status` | 待处理 / 处理中 / 已关闭 | `1` / `2` / `3`（默认 `1`） |
+| `opsany_event_alert_info` `alert_type` | 分派给我的 / 全部 | `my_alert` / `all_alert` |
+| `opsany_event_alert_info` `alert_source` | 应用监控 / 基础监控 / 拨测 | `Prometheus` / `Zabbix` / `alert_service` |
+| `opsany_cmdb_api_resources` `resource_type` | 资产 / 组织 / 业务 / 其他 | `zc` / `zz` / `yw` / `gl`（默认四类全取） |
+| `opsany_cmdb_create_model` `model_type` | 资产 / 业务 / 组织 / 其他 | `zc` / `yw` / `zz` / `gl` |
+| 资源授权 `condition` | 等于 / 不等于 / 存在 / 不存在 | `1` / `2` / `3` / `4` |
+| 资源授权 `group_relationship`、`field_relationship` | 且 / 或 | `1` / `2` |
+| `opsany_control_create_host` `control_type` | SSH / Agent / SSH优先 / Agent优先 | `1` / `2` / `3` / `4` |
+| `opsany_control_create_host` `host_type` | 物理机 / 虚拟机 | `SERVER` / `VIRTUAL_SERVER` |
+| `opsany_control_create_host` `system_type` | Linux / Windows | `Linux` / `Windows` |
+| `opsany_job_create_script_library` `script_type` | Shell / Python / PowerShell / Bat | `sh` / `py` / `ps1` / `bat` |
+| `opsany_job_create_script_library` `visible` | 私有 / 公开 | `1` / `2` |
+| IP 状态 `state` | 已使用 / 可用 / 未扫描 | `Userd` / `Avacliable` / `Notcsan` |
+| 扫描状态 `scan_status` | 未扫描 / 扫描中 / 已扫描 / 失败 | `not_scan` / `scanning` / `scanned` / `scan_fail` |
 
-用于工单服务管理。
+工单类（`opsany_workbench_work_order_inst`）的 `data_type` 默认 `page`、`data` 默认 `will`（待办）；
+其它取值以服务端返回为准，不要凭猜。
 
-- `opsany_workbench_work_order_inst`：查询工单实例（全部、待办、已办、我提交的）。
-- `opsany_workbench_work_order_folder`：获取全部服务分类，用于搜索指定分类下的工单。
-- `opsany_workbench_work_order_temp`：获取服务目录及表单字段（用于提单）。
-- `opsany_workbench_work_order_submit`：提交新工单。
+## 4. 典型链路
 
-### 3.7 作业平台（Job）
+### 4.1 从告警到处置（最常用主线）
 
-用于脚本与作业执行。
+1. **取告警**：`opsany_event_alert_info`（`alert_type=all_alert`，`status=1` 待处理），
+   或 `opsany_monitor_alert_info` / `opsany_prom_alert_info` 按 `severity` 过滤；记下 `host_ip`。
+2. **定位主机**：`opsany_control_get_managed_host_list`，用 `ip_search` 传该 IP，拿到 `id`、`name`
+   （`name` 是后续执行脚本的主机唯一标识）。
+3. **查资产详情**：`opsany_cmdb_api_resources` 找到主机模型 `model_code` →
+   `opsany_cmdb_get_resource`（`search` 传 IP）拿到资源明细与所属业务。
+4. **处置**：`opsany_job_get_script_list` 找对应处置脚本 → `opsany_job_run_script_by_id`
+   （`server=name`）→ `opsany_job_get_run_result_by_log_id` 轮询结果。
+5. **查处置方案**：`opsany_kbase_read_kbase_article`（`search_data` 传故障关键词）。
+6. **留痕提单**：`opsany_workbench_work_order_temp` 取服务目录与 `field_list` →
+   `opsany_workbench_work_order_submit`。
 
-- `opsany_job_get_tool_market_list`：获取工具市场（作业/脚本列表）。
-- `opsany_job_get_job_list`：获取可执行的作业列表。
-- `opsany_job_get_script_list`：获取脚本列表。
-- `opsany_job_run_job_by_id`：根据 ID 执行作业，返回任务 ID。
-- `opsany_job_run_script_by_id`：根据 ID 在指定主机上执行脚本。
-- `opsany_job_run_script_by_script`：直接输入脚本内容和主机信息执行脚本。
-- `opsany_job_create_script_library`：创建脚本到脚本仓库（仅支持私有脚本）。
-- `opsany_job_get_run_result_by_log_id`：根据任务 ID 获取执行结果。
+### 4.2 资产盘点
 
-### 3.8 管控平台（Control）
+1. `opsany_cmdb_api_resources`（可传 `output=extend` 带实例数/字段数、`resource_type=zc,zz,yw,gl` 过滤）。
+2. `opsany_cmdb_get_resource`（`model_code` + `search` + 分页）拿明细。
+3. 关心关联关系（网络设备/业务）：`opsany_cmdb_get_resource_fields` 找 `is_relationship_field`
+   字段 → `opsany_cmdb_get_resource_link_inst_list`。
 
-用于主机纳管与环境配置。
+### 4.3 批量纳管主机
 
-- `opsany_control_get_managed_host_list`：获取已纳管主机列表。
-- `opsany_control_get_controller_list`：获取控制器（Proxy）列表。
-- `opsany_control_get_host_group_list`：获取主机分组列表。
-- `opsany_control_get_zabbix_list`：获取 Zabbix 实例列表。
-- `opsany_control_get_prometheus_list`：获取 Prometheus 实例列表。
-- `opsany_control_get_dashboard_list`：获取监控大屏列表。
-- `opsany_control_get_zabbix_temp_list`：获取 Zabbix 模板列表。
-- `opsany_control_create_host`：**核心操作**，添加主机纳管，支持配置 SSH/Agent、监控插件及堡垒机同步。
+1. `opsany_control_get_controller_list` → `controller_id`；
+   `opsany_control_get_host_group_list` → `group_id`（取 `code`）；
+   需要监控时 `opsany_control_get_zabbix_list` + `opsany_control_get_zabbix_temp_list`。
+2. `opsany_control_create_host`，一次传多台（`host_info_list`），按 3 节的必填项构造。
+3. 回读核对：`opsany_control_get_managed_host_list` 按 IP 查，确认状态；部分失败时逐条重试，
+   不要整批重跑（会造成重复纳管）。
 
-### 3.9 知识库（KBase）
+### 4.4 创建自定义资源模型
 
-用于管理运维知识库文章和文档。
+`opsany_cmdb_get_model_group`（取 `model_group`）→ `opsany_cmdb_create_model`
+（`code`/`name`/`model_type`，可 `clone_model` 克隆已有模型）→ `opsany_cmdb_get_resource_fields`
+取 `field_group_code` → `opsany_cmdb_create_model_fields`（仅普通字段，不支持关联关系字段）→
+`opsany_cmdb_create_resource` 写数据。
 
-- `opsany_kbase_read_kbase_list`：获取知识库平台全部知识库列表。
-- `opsany_kbase_read_kbase_article`：获取某一知识库内的文章和文档，支持列表查看和单条获取。
+### 4.5 IP 盘点与扫描
 
-## 4. 场景案例
+1. 定位子网：`opsany_control_get_ip_manager_subnet`（`search_type=subnet_addr` + `search_data`）；
+   不确定分组先 `opsany_control_get_ip_manager_group`（`flat=true`）。
+2. `opsany_control_scan_ip_manager_subnet`（`scan_type=ip`），大网段调大 `tool_timeout`。
+3. 轮询 `opsany_control_get_ip_manager_subnet_scan`（`id` 或 `cache_key`）直到 `scanned`；
+   卡住则用 `scan_type=ip_stop` 停止。
+4. 取明细：`opsany_control_get_ip_manager_address`（`ip_manager`=子网 ID，`state=Avacliable` 查可用）。
+5. 新建子网：`name` 全局唯一、`subnet_addr` 必须是网络地址、掩码仅 C 类；
+   `opsany_control_delete_ip_manager_subnet` **会连带删除子网下所有 IP 记录**，删前必须与用户确认。
 
-### 4.1 资源深度查询（CMDB）
+## 5. 返回结构与分页规则
 
-**场景：** 查询特定业务模型下的主机资源，并查看其关联的网络设备。
+统一返回 JSON 文本：`{"success": ..., "error": ..., "data": ...}`。
 
-**步骤：**
+列表类 `data` 有两种形态（取决于服务端 `config.yaml` 的 `realDataType`）：
 
-1. **发现模型**：调用 `opsany_cmdb_api_resources`，筛选 `resource_type` 为 `yw`（业务模型），找到目标业务的 `model_code`。
-2. **查询资源**：使用 `opsany_cmdb_get_resource`，传入 `model_code` 和搜索关键词（如主机 IP），获取主机 ID（`resource_id`）。
-3. **查看关联**：
-   - 调用 `opsany_cmdb_get_resource_fields` 获取该模型的字段，找到 `is_relationship_field=2`（关联关系）的字段 `field_code`。
-   - 调用 `opsany_cmdb_get_resource_link_inst_list`，传入主机 ID 和 `field_code`，获取关联的网络设备列表。
+| 配置 | `data` 形态 |
+|---|---|
+| `table_header`（默认） | `{"columns": {"英文字段": "中文表头"}, "rows": [{...}], "total": N}` |
+| 其他 | 以中文表头为键的列表 |
 
-### 4.2 批量纳管主机（管控平台）
+嵌套对象会被拍平成点号键（`controller.id`、`agent_info.ip`），与 `columns` 键一致。
 
-**场景：** 将一批新服务器添加到运维平台，并自动安装监控插件。
+🔴 **分页硬规则**：列表类工具默认只返回 20 条（部分 10/50/100）。先读 `total`：
 
-**步骤：**
+- `total > 本次返回条数` → 必须继续翻页，或明确告诉用户"以下是前 N 条，共 M 条"；
+- **不要**拿第一页直接汇总成"一共就这些"。
 
-1. **环境准备**：
-   - 调用 `opsany_control_get_controller_list` 获取 `controller_id`。
-   - 调用 `opsany_control_get_host_group_list` 获取目标分组 `group_id`。
-   - 调用 `opsany_control_get_zabbix_list` 获取 `controller_zabbix` ID。
-2. **执行纳管**：调用 `opsany_control_create_host`。
-   - 构造 `host_info_list` 数组，包含多台主机信息。
-   - 配置 `monitor_type` 为 `Zabbix`。
-   - 设置 `reinstall_zabbix_agent` 为 `true`。
-   - 填写 `controller_zabbix` 和 `template_list`（Zabbix 模板 ID 列表）。
+**空结果 ≠ 调用失败**：
 
-### 4.3 创建自定义资源模型（CMDB 模型管理）
+```json
+{"success": false, "error": "获取当前资源数据为空", "data": {"total": 0, "data": []}}
+```
 
-**场景：** 为新的业务类型创建一个自定义资源模型并添加字段。
+表示查询成功但没命中。不要用同样参数重试，应放宽条件或确认平台侧确实没数据
+（例如子网未扫描时 IP 列表就是空的）。
 
-**步骤：**
+## 6. 操作安全
 
-1. **获取分组**：调用 `opsany_cmdb_get_model_group` 获取模型分组 code。
-2. **创建模型**：调用 `opsany_cmdb_create_model`，传入 `code`（如 `NEW_SERVER`）、`name`、`model_type`、`model_group` 创建模型。
-3. **获取字段分组**：调用 `opsany_cmdb_get_resource_fields` 获取模型的字段分组 code（`field_group_code`）。
-4. **添加字段**：调用 `opsany_cmdb_create_model_fields` 逐个创建字段，指定 `type_name`（如 `str`、`int`、`dropDown`）和 `attribute` 配置（默认值、校验规则、下拉选项等）。
-5. **写入数据**：调用 `opsany_cmdb_create_resource` 在该模型下创建实例数据。
+- 默认只读：查询类工具可放心调用；写操作没有明确指令时不要做。
+- 破坏性操作**必须先确认**：`opsany_cmdb_delete_model`（仅空模型可删）、
+  `opsany_cmdb_delete_model_field`（连带字段数据）、`opsany_cmdb_delete_resource`、
+  `opsany_cmdb_resource_auth_delete`、`opsany_control_delete_ip_manager_subnet`、
+  `opsany_rbac_delete_user`。
+- 批量操作先小样本验证 1 条，再放量。
+- 返回里出现 `无操作权限` 时，说明是 RSS/权限问题，不是参数问题——换参数重试没有意义。
 
-### 4.4 远程执行脚本并获取结果（作业平台）
+## 7. 工具可见性（按授权版本）
 
-**场景：** 直接在对话中编写并执行运维脚本，获取执行结果。
+服务启动时探测平台授权版本并据此裁剪工具，**看不到某个工具通常是被授权版本挡住了**：
 
-**步骤：**
+| 授权 | 工具数 | 额外模块 |
+|---|---|---|
+| 社区版 ce | 60 | CMDB / 管控 / 作业 / 工作台 / RBAC / 基础监控 |
+| 企业标准版 se | 63 | + 应用监控、知识库 |
+| 企业版 ee | 64 | + 事件中心 |
 
-1. **执行脚本**：调用 `opsany_job_run_script_by_script`，传入 `script`（脚本内容）、`server`（目标主机 IP）、`script_type`（如 `sh` 或 `py`），获取返回的 `log_id`。
-2. **查询结果**：调用 `opsany_job_get_run_result_by_log_id`，传入 `log_id` 获取执行日志和结果。
+容器平台、LLMOps、智能巡检、日志、应用监控（APM）的工具字典目前为**空**，即使企业版也不会出现。
 
-### 4.5 查看告警和提交工单（监控 + ITSM）
+## 8. SaaS 开发（建设与交付）
 
-**场景：** 查看当前告警，针对告警主机提交维修工单。
+> 本 Skill 的另一半：用 OpsAny 开发框架**新建一个 SaaS**并交付上线，而不是操作已有平台的数据。
+> 详细内容在 [references/saas-dev/](references/saas-dev/00-index.md)，本节只给入口与红线。
 
-**步骤：**
+### 8.1 先判断用户要哪件事
 
-1. **查看告警**：
-   - 调用 `opsany_monitor_alert_info` 或 `opsany_prom_alert_info` 获取告警列表，按 `severity` 筛选严重级别。
-   - 或调用 `opsany_event_alert_info` 获取聚合后的全部告警。
-2. **查看服务目录**：调用 `opsany_workbench_work_order_temp` 获取服务目录，找到维修类服务 ID。
-3. **提交工单**：调用 `opsany_workbench_work_order_submit`，传入 `work_order_id` 和 `field_dict` 表单内容提交工单。
+| 用户说的 | 走哪条线 |
+|---|---|
+| 「查一下资产 / 纳管主机 / 跑个脚本 / 看告警」 | 本文第 2~4 节的 MCP 工具 |
+| 「开发一个 XX 平台 / 给平台加个页面 / 接入 ESB」 | 本节 + `references/saas-dev/` |
 
-### 4.6 查询知识库文档（KBase）
+### 8.2 六份文档
 
-**场景：** 搜索与故障处理相关的知识库文章。
+| 文档 | 解决什么 |
+|---|---|
+| [saas-dev/01-overview.md](references/saas-dev/01-overview.md) | 整体概念、PaaS 七服务、SaaS 组成、开发框架（Vue3 + Django/Go） |
+| [saas-dev/02-rbac-menus.md](references/saas-dev/02-rbac-menus.md) | 功能权限（菜单/按钮 4 处注册）与数据权限（资源类型注册 + 判定口径） |
+| [saas-dev/03-esb.md](references/saas-dev/03-esb.md) | ESB 接入手册：注册系统/组件/通道，以及调 CMDB、管控的常用通道 |
+| [saas-dev/04-ui-spec.md](references/saas-dev/04-ui-spec.md) | 表格四角、弹窗 vs 抽屉、树统计数字、概览页、其它细节 |
+| [saas-dev/05-workflow.md](references/saas-dev/05-workflow.md) | 从「一句话需求」到测试环境、验收、上线的完整流程与失败对照 |
+| [saas-dev/06-api-spec.md](references/saas-dev/06-api-spec.md) | 响应壳、错误码、分页、三类接口分区、OpenAPI 文档 |
 
-**步骤：**
+### 8.3 五条红线（违反必返工）
 
-1. **获取知识库列表**：调用 `opsany_kbase_read_kbase_list` 获取全部知识库，找到目标知识库的 `unique_code`。
-2. **搜索文章**：调用 `opsany_kbase_read_kbase_article`，传入 `kbase`（知识库唯一标识）和搜索条件获取相关文档内容。
+1. **菜单与按钮在 RBAC 注册**（平台/目录/菜单/按钮 4 处 + 迁移），不注册就进不去、按钮永远不显示；
+   按钮必须挂在**叶子**节点。
+2. **SaaS 间只走 ESB**，不直连对方端口；调 ESB **必须带当前用户 `bk_token`**，
+   否则报「token认证失败」（漏传 `EsbApi(token)` 是最高频事故）。
+3. **前端产物必须提交**：镜像构建不跑 npm，`static/` 是什么线上就是什么；改完跑
+   `scripts/qa/check_dist_freshness.py <app>`，并同步 `templates/index.html` 与 `static/index.html`。
+4. **UI 只用 Ant Design Vue 4 + 主题变量**；表格四角、抽屉三段式、树统计数字全层级右对齐，
+   照 04 的骨架抄，不要自创布局。
+5. **不擅自改版本号、不擅自部署生产**；生产发布必须用户明确确认。
 
-## 5. 常用工作流速查
+### 8.4 新 SaaS 最短路径
 
-| 目标 | 推荐工具 |
-|------|---------|
-| 查看平台有哪些资源模型 | `opsany_cmdb_api_resources` |
-| 查询某类资源的具体数据 | `opsany_cmdb_get_resource` |
-| 查看资源间的关联关系 | `opsany_cmdb_get_resource_link_inst_list` |
-| 创建自定义资源模型 | `opsany_cmdb_get_model_group` → `create_model` → `create_model_fields` |
-| 纳管新主机 | `opsany_control_get_controller_list` → `get_host_group_list` → `create_host` |
-| 远程执行 Shell 脚本 | `opsany_job_run_script_by_script` → `get_run_result_by_log_id` |
-| 查看平台全部告警 | `opsany_event_alert_info` |
-| 提交 IT 服务工单 | `opsany_workbench_work_order_temp` → `work_order_submit` |
-| 查询用户信息 | `opsany_rbac_get_or_search_all_user` |
-| 搜索知识库文档 | `opsany_kbase_read_kbase_list` → `read_kbase_article` |
+```
+准备（社区版 + 主机 SSH 纳管并激活 + 平台 Redis 注册为第三方服务）
+  → 代码组 OpsAny + 仓库
+  → 本地铺框架（opsany-saas-framework）、改 APPID、跑通
+  → 开发者中心建应用 → 部署测试环境
+  → RBAC 注册菜单/按钮 + 建策略（admin 走受保护策略自动覆盖）
+  → 验收：三账号 × 三语 × 性能 × 权限 403 一致性
+  → 生产部署（需确认）
+```
 
-## 6. 相关资源
+## 9. 参考资料
 
-- [OpsAny 官网](https://www.opsany.com/)
-- [OpsAny 官方文档](https://docs.opsany.com/)
-- [MCP 协议文档](https://spec.modelcontextprotocol.io/)
+`references/` 下为背景资料，**与本文冲突时以本文为准**：
+
+| 文档 | 内容 |
+|---|---|
+| [mcp-tools.md](references/mcp-tools.md) | 全部工具的参数表、枚举、返回说明（顶部有「工具名 → 小节」索引） |
+| [cmdb.md](references/cmdb.md) | 资源模型与业务建模说明 |
+| [agent.md](references/agent.md) | 管控 Agent 原理与部署 |
+| [access-arch.md](references/access-arch.md) | 统一权限与访问架构 |
+| [opsany-paas.md](references/opsany-paas.md) | PaaS 平台架构 |
+| [opsany-saas.md](references/opsany-saas.md) | SaaS 应用说明 |
+| [deploy-arch.md](references/deploy-arch.md) | 部署架构 |
+| [getting_started.md](references/getting_started.md) | 平台快速开始 |
+| [saas-dev/00-index.md](references/saas-dev/00-index.md) | **SaaS 开发指南索引**（概念 / RBAC / ESB / UI 规范 / 流程 / API 六篇） |
+
+## 10. 相关资源
+
+- 官网：https://www.opsany.com/
+- 文档：https://docs.opsany.com/
+- 在线演示：https://demo.opsany.com/
+- 更新记录：[CHANGELOG.md](CHANGELOG.md)
+- 问题反馈：见平台「建议反馈」入口，或通过官网「联系我们」获取技术支持

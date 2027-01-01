@@ -48,7 +48,7 @@ fi
 mysql_backup(){
     shell_log "Start: MySQL Backup..."
     export MYSQL_PWD=${MYSQL_ROOT_PASSWORD}
-    mysqldump -h "${MYSQL_SERVER_IP}" -u root --all-databases > /opt/opsany_mysql_backup_${CTIME}.sql
+    mysqldump -h "${MYSQL_SERVER_IP}" -u root -P ${MYSQL_SERVER_PORT} --all-databases > /opt/opsany_mysql_backup_${CTIME}.sql
     ls -lh /opt/opsany_mysql_backup_${CTIME}.sql
 }
 

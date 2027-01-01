@@ -13,6 +13,8 @@ class PromRulesQuerySyntaxCheck(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("Prom告警规则语法规则检测") }}
+
     ### 功能描述
 
     Prom告警规则语法规则检测
@@ -56,6 +58,15 @@ class PromRulesQuerySyntaxCheck(Component):
     }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_rules_query_syntax_check/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "query": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

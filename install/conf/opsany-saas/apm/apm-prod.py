@@ -12,6 +12,11 @@ RUN_MODE = 'PRODUCT'
 # 只对正式环境日志级别进行配置，可以在这里修改
 LOG_LEVEL = 'ERROR'
 
+# 平台间告警导出鉴权：监控/APM 用 X-OpsAny-Token 校验，稳定性平台用同一个值去拉。
+# 由安装脚本生成并写进容器环境（install.config 的 OPSANY_ALERT_SYNC_TOKEN）。
+OPSANY_ALERT_SYNC_TOKEN = os.getenv("OPSANY_ALERT_SYNC_TOKEN", "")
+
+
 UPLOAD_PATH = "/opt/opsany/"
 # V2
 # import logging
@@ -53,14 +58,14 @@ import mongoengine
 
 # MongoDB Config
 MONGO_CONN = mongoengine.connect(
-    db='prom',  # 需要进行操作的数据库名称
+    db='prom',  # apm 与 prom 共库（历史现状）
     alias='default',  # 必须定义一个default数据库
     host="MONGO_SERVER_IP",
     port=int("MONGO_SERVER_PORT"),
     username='prom',
     password="MONGO_PROM_PASSWORD",
-    connect=False
-    # authentication_source="admin",           # 进行身份认证的数据库，通常这个数据库为admin
+    connect=False,
+    authentication_source='prom'             # pymongo4 默认 authSource=admin，必须显式指定
 )
 
 # Elastic APM
@@ -108,3 +113,10 @@ CACHES.update(
         }
     },
 )
+
+# ---- CORS 收紧：生产同源部署，禁止任意源携带凭据（缺陷 D-01）----
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False      # 旧名兼容：django-cors-headers 4.7 仍会读取该别名
+CORS_ALLOWED_ORIGINS = ()
+CORS_ORIGIN_WHITELIST = ()
+CORS_ALLOW_CREDENTIALS = False

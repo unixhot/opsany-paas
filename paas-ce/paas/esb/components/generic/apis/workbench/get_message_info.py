@@ -13,6 +13,8 @@ class GetMessageInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取用户收取的站内信息") }}
+
     ### 功能描述
 
     获取用户收取的信息
@@ -29,7 +31,13 @@ class GetMessageInfo(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/workbench/get_message_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&msg_class=xxx&current=xxx&pageSize=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +53,13 @@ class GetMessageInfo(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_message_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&msg_class=xxx&current=xxx&pageSize=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名
@@ -52,12 +67,13 @@ class GetMessageInfo(Component):
 
     # Form处理参数校验
     class Form(BaseComponentForm):
+        msg_class = forms.Field(required=False)
         current = forms.Field(required=False)
         pageSize = forms.Field(required=False)
 
         # clean方法返回的数据可通过组件的form_data属性获取
         def clean(self):
-            return self.get_cleaned_data_when_exist(keys=["current", "pageSize"])
+            return self.get_cleaned_data_when_exist(keys=["msg_class", "current", "pageSize"])
 
     # 组件处理入口
     def handle(self):

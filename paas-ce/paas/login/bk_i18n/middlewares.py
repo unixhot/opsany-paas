@@ -16,6 +16,8 @@ from django.utils.translation import trans_real as trans
 from django.utils.deprecation import MiddlewareMixin
 
 from bkaccount.constants import LOGIN_API_URL_SUFFIX_LIST
+from bk_i18n.constants import (COOKIE_KEY_TO_DJANGO_LANG, LANGUAGE_COOKIE_KEY,
+                               LANGUAGE_HEADER_KEY)
 
 
 class TimezoneMiddleware(MiddlewareMixin):
@@ -31,11 +33,29 @@ class TimezoneMiddleware(MiddlewareMixin):
 
 
 class LanguageMiddleware(MiddlewareMixin):
+    """语言优先级：cookie `opsany_language` > session > 默认中文。
+
+    语言由用户在 login / workbench 主动选择并写入 cookie，其它平台只读。
+    这里**绝不能回落到 Accept-Language**：前端从来不写 Django 的
+    `LANGUAGE_COOKIE_NAME`（blueking_language），若照搬 Django 原生
+    LocaleMiddleware 的顺序（cookie → Accept-Language），英文浏览器的
+    存量用户升级后会突然看到英文界面。
+
+    session 只在 cookie 不存在时兜底（兼容升级前就登录、且从没切过语言的登录态）。
+    """
+
     def process_request(self, request):
-        language = request.session.get(settings.LANGUAGE_SESSION_KEY)
+        language = COOKIE_KEY_TO_DJANGO_LANG.get(
+            request.COOKIES.get(LANGUAGE_COOKIE_KEY))
+        if not language:
+            language = request.session.get(settings.LANGUAGE_SESSION_KEY)
         if language:
-            translation.activate(language)
-            request.LANGUAGE_CODE = translation.get_language()
+            try:
+                language = trans.get_supported_language_variant(language)
+            except Exception:
+                language = None
+        translation.activate(language or settings.LANGUAGE_CODE)
+        request.LANGUAGE_CODE = translation.get_language()
 
 
 class ApiLanguageMiddleware(MiddlewareMixin):
@@ -50,11 +70,14 @@ class ApiLanguageMiddleware(MiddlewareMixin):
                 break
         # only api url do
         if is_api_url:
+            # 没传头就沿用 LanguageMiddleware 已激活的语言（原来是强制 en，
+            # 会把会话里的中文覆盖成英文，SaaS 后端不传头时就是错的）
+            raw = request.headers.get(LANGUAGE_HEADER_KEY)
+            if not raw:
+                return
             try:
-                language = request.headers.get('blueking-language', 'en')
-                language = trans.get_supported_language_variant(language)
+                language = trans.get_supported_language_variant(raw)
             except Exception:
-                language = 'en'
-            if language:
-                translation.activate(language)
-                request.LANGUAGE_CODE = translation.get_language()
+                return
+            translation.activate(language)
+            request.LANGUAGE_CODE = translation.get_language()

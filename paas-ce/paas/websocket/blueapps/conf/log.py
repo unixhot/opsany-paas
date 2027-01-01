@@ -33,7 +33,7 @@ def get_logging_config_dict(settings_module):
                     '%(funcName)s %(process)d %(thread)d %(message)s')
         }
     if not os.path.exists(log_dir):
-        os.makedirs(log_dir)
+        os.makedirs(log_dir, exist_ok=True)
 
     return {
         'version': 1,

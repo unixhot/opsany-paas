@@ -24,6 +24,8 @@ Including another URLconf
 
 from django.conf import settings
 from django.urls import include, path, re_path
+
+from home import views as home_views
 from django.contrib import admin
 from django.http import HttpResponse
 from django.views.generic import RedirectView
@@ -43,7 +45,16 @@ def wx_verify(request):
 urlpatterns = [
     # 首页, 重定向到首页, pattern => /platform/  permanent => 301
     path(wx_verify_code_url, wx_verify),
-    path('', RedirectView.as_view(pattern_name="platform", permanent=True)),
+    # 根路径是「平台总入口」：登录完默认落到这里。
+    # 走 /platform/ 而不是直接进 /overview/，是因为 MakoTemplateView 对
+    # /platform/ 有「装了工作台就跳 /o/workbench/」的约定（common/views/mako.py）——
+    # 登录后应该进工作台（SaaS 门户），而不是开发中心：
+    # 普通用户没有开发中心权限，直接进 /overview/ 会被 DeveloperLimitMiddleware
+    # 拦成 403 死页面。
+    # 开发中心自己的入口仍然固定是 /overview/（左上角 logo、左侧「概览」菜单都指它）。
+    # permanent=False：301 会被浏览器长期缓存，以后想改入口就改不回来了。
+    path('', RedirectView.as_view(pattern_name="platform", permanent=False)),
+    path('overview/', home_views.IndexView.as_view(), name="overview"),
     path(wx_verify_code_url, wx_verify),
     # url(r'^$', RedirectView.as_view(url='/o/workbench/', permanent=True)),
 
@@ -72,6 +83,8 @@ urlpatterns = [
 
     # API 相关
     path('paas/api/', include("api.urls")),
+    # API网关：开发中心里内嵌 ESB 页面的外壳（要放在 esb/ 之前）
+    path('esb/embed/', include("esb_portal.urls")),
     # ESB
     path('esb/', include("esb.configs.urls")),
     # 服务检测
@@ -94,9 +107,12 @@ urlpatterns = [
 # for upload/download
 # urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 from account.decorators import login_exempt  # noqa
-import django.views  # noqa
+# 🔴 原来写的是 `import django.views` + `django.views.static.serve`：
+#    `static` 是子模块，不显式 import 时 `django.views` 上没有这个属性，
+#    模块一加载就 AttributeError（本地 runserver 直接起不来）。这里直接导函数。
+from django.views.static import serve as django_static_serve  # noqa
 
-static_serve = login_exempt(django.views.static.serve)
+static_serve = login_exempt(django_static_serve)
 urlpatterns.append(re_path(r'^media/(?P<path>.*)$', static_serve, {'document_root': settings.MEDIA_ROOT}))
 
 # for static

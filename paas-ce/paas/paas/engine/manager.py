@@ -19,27 +19,37 @@ from engine.constants import ServerCategoryEnum, ExternalServerCategoryEnum
 
 class BkServerManager(models.Manager):
     def check_test_app_deployable(self):
-        return self.filter(category=ServerCategoryEnum.TEST.value, is_active=True).exists()
+        # 判定口径是「这台机器能不能承载测试环境」，不是它登记时选的类别：
+        # 一台机器可以同时勾选测试与生产。
+        return self.filter(is_test_host=True, is_active=True).exists()
 
     def check_prod_app_deployable(self):
-        return self.filter(category=ServerCategoryEnum.PROD.value, is_active=True).exists()
+        return self.filter(is_prod_host=True, is_active=True).exists()
 
     def check_saas_app_deployable(self):
-        return self.filter(category=ServerCategoryEnum.PROD.value, is_active=True).exists()
+        return self.filter(is_prod_host=True, is_active=True).exists()
 
     def update_or_create_server(self, server_id, server_ip, server_port,
-                                app_port, category):
+                                app_port, category, is_test_host=None,
+                                is_prod_host=None):
+        if is_test_host is None and is_prod_host is None:
+            is_test_host = category != ServerCategoryEnum.PROD.value
+            is_prod_host = category != ServerCategoryEnum.TEST.value
         if server_id:
             self.filter(id=server_id).update(ip_address=server_ip,
                                              ip_port=server_port,
                                              app_port=app_port,
-                                             category=category)
+                                             category=category,
+                                             is_test_host=is_test_host,
+                                             is_prod_host=is_prod_host)
             return {}
         server = self.create(
             ip_address=server_ip,
             ip_port=server_port,
             app_port=app_port,
             category=category,
+            is_test_host=is_test_host,
+            is_prod_host=is_prod_host,
             is_active=False)
 
         return {
@@ -48,15 +58,45 @@ class BkServerManager(models.Manager):
             'token': str(server.token)
         }
 
-    def is_server_exists(self, server_id, server_ip, server_port):
+    def is_server_exists(self, server_id, server_ip, server_port, host_type=None,
+                         roles=None):
+        """判重口径为「IP + 端口 + 主机类型 + 角色重叠」。
+
+        一台机器只应有一条记录，能承载哪些环境用角色勾选表达，
+        所以判重不再看 category，而是看「角色是否重叠」：
+
+        - 同 IP 同端口，一个只能测试、一个只能生产 → 不冲突（历史数据就是这样）；
+        - 两个都想承载测试 → 冲突，应该去编辑已有的那条。
+
+        roles 不传时退化为「IP + 端口 + 主机类型」判重（老行为）。
+        """
         if server_id:
             query = self.exclude(id=server_id)
         else:
             query = self.all()
-        server_count = query.filter(ip_address=server_ip, ip_port=server_port).count()
-        if server_count > 0:
-            return True
+        query = query.filter(ip_address=server_ip, ip_port=server_port)
+        if host_type:
+            query = query.filter(host_type=host_type)
+        if not roles:
+            return query.exists()
+        roles = set(roles)
+        for server in query:
+            if server.roles() & roles:
+                return True
         return False
+
+    def role_conflict(self, server):
+        """激活前检查：返回 (角色, 已占用的主机)，没有冲突则 (None, None)。
+
+        语义从「同一类别只能激活一台」改成「同一角色只能激活一台」。
+        """
+        for role, flag in (("test", "is_test_host"), ("prod", "is_prod_host")):
+            if not getattr(server, flag):
+                continue
+            other = self.exclude(id=server.id).filter(**{flag: True}, is_active=True).first()
+            if other:
+                return role, other
+        return None, None
 
     def get_active_server_ips(self):
         """获取已激活机器的ip列表
@@ -106,6 +146,14 @@ class ExternalServerManager(models.Manager):
         """判断rabbitmq是否注册激活
         """
         return self.filter(category=ExternalServerCategoryEnum.MQ.value, is_active=True).exists()
+
+    def is_redis_active(self):
+        """判断 redis 是否注册激活"""
+        return self.filter(category=ExternalServerCategoryEnum.REDIS.value, is_active=True).exists()
+
+    def is_celery_broker_active(self):
+        """是否已有可用的 celery broker（Redis 或 RabbitMQ）"""
+        return self.is_rabbitmq_active() or self.is_redis_active()
 
     def category_has_active_server(self, category, server_id):
         active_servers = self.exclude(id=server_id).filter(category=category, is_active=True)

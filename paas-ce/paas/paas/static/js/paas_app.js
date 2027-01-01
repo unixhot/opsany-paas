@@ -8,6 +8,14 @@
 /*
  * 应用 创建展示相关
  */
+// 取多语言文案（由 base.html 注入 window.I18N），取不到时回落中文
+function paas_t(key, fallback){
+    if (window.I18N && window.I18N[key]) {
+        return window.I18N[key];
+    }
+    return fallback;
+}
+
 // 用户中心相关
 APP_PROFILE = (function(){
     return{
@@ -18,14 +26,14 @@ APP_PROFILE = (function(){
             $("#password_tip").text('');
             art.dialog({
                 id: "bktips",
-                title:"重置密码",
+                title: paas_t("reset_password", "重置密码"),
                 lock: true,
                 width: 500,
                 content: $("#change_password_div").get(0),
-                cancelVal: "取消",
+                cancelVal: paas_t("cancel", "取消"),
                 cancel: function(){
                 },
-                okVal: "重置密码",
+                okVal: paas_t("reset_password", "重置密码"),
                 ok: function(){
                     var flag = true;
                     $('.error_tip').hide();
@@ -53,7 +61,7 @@ APP_PROFILE = (function(){
                     var password1 = $.trim($("#id_password1").val().trim());
                     var password2 = $.trim($("#id_password2").val().trim());
                     if(password1 != password2){
-                        $("#password_tip").text('两次输入的新密码不一致');
+                        $("#password_tip").text(paas_t("password_not_match", "两次输入的新密码不一致"));
                         flag = false;
                     }
                     if(!flag){
@@ -84,7 +92,7 @@ APP_PROFILE = (function(){
                         if(!post_flag){
                           return false;
                         }else{
-                          art.dialog({width: 300,icon: 'succeed',lock: true,content: '密码重置成功'}).time(1);
+                          art.dialog({width: 300,icon: 'succeed',lock: true,content: paas_t("password_reset_ok", "密码重置成功")}).time(1);
                           // logout
                           window.location.href = "/accounts/logout/";
                       }
@@ -98,7 +106,7 @@ APP_PROFILE = (function(){
           $.get(url, {}, function(data){
               art.dialog({
                 id: "bktips",
-                title:"修改个人信息",
+                title: paas_t("modify_user_info", "修改个人信息"),
                 lock: true,
                 width: 500,
                 content: data
@@ -109,19 +117,19 @@ APP_PROFILE = (function(){
         modify_user_info: function(){
           var chname = $.trim($("#chname").val());
           if (!chname.match(/^[\u4e00-\u9fa5a-zA-Z0-9_]{1,16}$/)){
-              $("#error_tip").html('中文名只能包含数字、字母、中文汉字、<br><span style="margin-left:105px">下划线，长度在1-16个字符</span>');
+              $("#error_tip").text(paas_t("invalid_chname", "中文名只能包含数字、字母、中文汉字、下划线，长度在1-16个字符"));
               $('#chname').focus();
               return false;
           }
           var phone = $.trim($("#phone").val());
           if (!phone.match(/^\d{11}$/)){
-              $("#error_tip").text('仅支持中国大陆手机号码（11位数字）')
+              $("#error_tip").text(paas_t("invalid_phone", "仅支持中国大陆手机号码（11位数字）"))
               $('#phone').focus();
               return false;
           }
           var email = $.trim($("#email").val());
           if (!email.match(/^[A-Za-z0-9]+([-_.][A-Za-z0-9]+)*@([A-Za-z0-9]+[-.])+[A-Za-z0-9]{2,5}$/)){
-              $("#error_tip").text('请输入正确的邮箱格式')
+              $("#error_tip").text(paas_t("invalid_email", "请输入正确的邮箱格式"))
               $('#email').focus();
               return false;
           }
@@ -138,7 +146,7 @@ APP_PROFILE = (function(){
                 width: 300,
                 icon: 'succeed',
                 lock: true,
-                content: '用户信息修改成功'
+                content: paas_t("modify_user_info_ok", "用户信息修改成功")
               })
               setTimeout(window.location.reload(),1000);
             }else{
@@ -324,12 +332,13 @@ APP_CREATE = (function(){
             vcs_type = $("#vcs_type_id").val();
           }
           if(vcs_type == '0'){
-            var url_pattern = new RegExp("(http[s]{0,1}|git)://", "gi");
+            // git 还支持 SSH 的两种写法：ssh://git@host/path 与 git@host:path
+            var url_pattern = /(https?|git|ssh):\/\//i;
           }else{
-            var url_pattern = new RegExp("(http[s]{0,1}|svn)://", "gi");
+            var url_pattern = new RegExp("(http[s]{0,1}|svn)://", "i");
           }
 
-          if( vcs_url === '' || vcs_url.match(url_pattern) ){
+          if( vcs_url === '' || vcs_url.match(url_pattern) || /^[\w.+-]+@[\w.-]+:/.test(vcs_url) ){
               $("#tip_vcs_url").html('');
           }else{
               $("#tip_vcs_url").html('请填写正确的仓库地址');
@@ -356,6 +365,24 @@ APP_CREATE = (function(){
           $("#tip_vcs_password").html('');
           flag = true;
           return flag;
+        },
+        // 认证方式与地址必须自洽：SSH 地址只能配私钥，且私钥不能为空
+        check_vcs_auth:function(){
+          var url = $.trim($("#vcs_url").val());
+          var auth = $("input[name='vcs_auth_type']:checked").val() || 'password';
+          var is_ssh = /^ssh:\/\//i.test(url) || /^[\w.+-]+@[\w.-]+:/.test(url);
+
+          if (is_ssh && (auth !== 'key' || !$.trim($("#vcs_private_key").val()))){
+            $("#tip_vcs_url").html('SSH 地址需要使用私钥认证，请粘贴私钥');
+            $("#vcs_url").focus();
+            return false;
+          }
+          if (auth === 'key' && !$.trim($("#vcs_private_key").val())){
+            $("#tip_vcs_url").html('请粘贴 SSH 私钥');
+            $("#vcs_private_key").focus();
+            return false;
+          }
+          return true;
         },
         check_app_tags:function(){
             var flag = true;
@@ -397,9 +424,37 @@ APP_CREATE = (function(){
           }
           return flag;
         },
+        // 代码仓库类型切换时的提示
+        _change_vcs_type:function(){
+          var type = $(this).val();
+          if(type=='0'){
+            // 仓库地址只有两种协议：HTTP(S) 与 SSH（git:// 是 Git 匿名协议，不在这里推荐）
+            $("#vcs_url_help").text('两种地址：https://host/group/repo.git（账号密码 / 访问令牌）或 git@host:group/repo.git（SSH 私钥）');
+            $("#vcs_type_help").html('通过Git方式获取应用代码');
+            $("#cur_protocol").val('');
+            $("#vcs_text").text('Git');
+          }else{
+            $("#vcs_url_help").html('支持以下协议：http(s)://, svn://<br>请确保 <code>requirements.txt</code> 文件在该目录下');
+            $("#vcs_type_help").html('通过SVN方式获取应用代码');
+            $("#cur_protocol").val('svn://');
+            $("#vcs_text").text('SVN');
+            // SVN 只用账号密码，没有私钥这条链路
+            $('input[name=vcs_auth_type][value=password]').prop('checked', true);
+            if (typeof opsanyApplyVcsAuth === 'function'){ opsanyApplyVcsAuth(); }
+          }
+        },
         // 提交数据前验证表单
         validate_form:function(){
           $(".tips").text('');
+          if(!APP_CREATE._validate_all()){
+            return false;
+          }
+          $('button').attr('disabled', 'disabled');
+          art.dialog({id: 'bktips',width: 300,icon: 'warning',lock: true,content: '正在创建应用，请稍后...'});
+          return true;
+        },
+        // 逐项校验，任一不通过返回 false
+        _validate_all:function(){
           var flag = false;
           flag = APP_CREATE.check_app_code(1);
           if(!flag){return false;}
@@ -416,9 +471,143 @@ APP_CREATE = (function(){
           if(!flag){return false;}
           flag = APP_CREATE.check_vcs_password(1);
           if(!flag){return false;}
-          $('button').attr('disabled', 'disabled');
-          art.dialog({id: 'bktips',width: 300,icon: 'warning',lock: true,content: '正在创建应用，请稍后...'});
+          flag = APP_CREATE.check_vcs_auth();
+          if(!flag){return false;}
           return true;
+        },
+        // 取多语言文案（由 base.html 注入 window.I18N）
+        _t:function(key, fallback){
+          return paas_t(key, fallback);
+        },
+        // 我的应用 -> 右上角「创建应用」：弹窗形式创建应用
+        // 表单模板放在 <script type="text/template"> 里，每次打开重新注入，避免残留 select2 实例和重复 ID
+        open_create_dialog:function(){
+          if($('#create_app_dialog').length){   // 已经打开了
+            return false;
+          }
+          var tpl = $("#create_app_tpl").html();
+          if(!tpl){
+            return false;
+          }
+          art.dialog({
+            id: "create_app_dialog",
+            title: APP_CREATE._t("create_app_title", "创建应用"),
+            lock: true,
+            width: 800,
+            content: tpl,
+            fixed: true
+          });
+          APP_CREATE._init_dialog_form();
+          return false;
+        },
+        // 负责人下拉：用户列表要跨服务调 login 拉全量，放在页面渲染里会让整页白等，
+        // 所以只在模板里预置当前用户，其余的在表单出现后再异步补上。
+        _fill_developers:function($sel){
+          if(!$sel || !$sel.length){
+            return;
+          }
+          $.ajax({
+            type: 'GET',
+            url: BLUEKING.config.paas_host() + 'app/users/',
+            dataType: 'json',
+            success: function(resp){
+              var users = (resp && resp.data) || [];
+              if(!users.length){
+                return;
+              }
+              var exists = {};
+              $sel.find('option').each(function(){ exists[$(this).val()] = true; });
+              for(var i = 0; i < users.length; i++){
+                var name = users[i];
+                if(!name || exists[name]){
+                  continue;
+                }
+                $sel.append(new Option(name, name));
+              }
+              // select2 已经初始化过，追加 option 后要通知它重绘
+              $sel.trigger('change');
+            }
+          });
+        },
+        // 弹窗打开后绑定表单事件（元素是新注入的，需要重新绑定）
+        _init_dialog_form:function(){
+          var $dlg = $('#create_app_dialog');
+          var $sel = $dlg.find('#developer_select');
+          $sel.select2({placeholder: APP_CREATE._t("owner_placeholder", "负责人，可选多个"), width: "500px"});
+          $sel.on("change", function(e){
+            // select2 触发时带 e.val；我们自己 trigger('change') 时没有 e.val，
+            // 回退到读 select 本身，避免把 #developer 清空
+            var vals = e.val || $sel.val() || [];
+            $("#developer").val([].concat(vals).join(';'));
+          });
+          APP_CREATE._fill_developers($sel);
+          $dlg.find("input[name='code']").on('blur', APP_CREATE.check_app_code);
+          $dlg.find("input[name='name']").on('blur', APP_CREATE.check_app_name);
+          $dlg.find("input[name='introduction']").on('blur', APP_CREATE.check_introduction);
+          $dlg.find("input[name='vcs_url']").on('blur', APP_CREATE.check_vcs_url);
+          $dlg.find("input[name='vcs_username']").on('blur', APP_CREATE.check_vcs_username);
+          $dlg.find("input[name='vcs_password']").on('blur', APP_CREATE.check_vcs_password);
+          $dlg.find("input[name='vcs_type']").on('click', APP_CREATE._change_vcs_type);
+          $dlg.find("#form_app").on('submit', function(){
+            return APP_CREATE.submit_create();
+          });
+          // 弹窗每次重新注入 DOM，认证方式要按当前地址重新同步一次
+          if (typeof opsanySyncVcsAuth === 'function'){ opsanySyncVcsAuth(); }
+          $dlg.find("#code").focus();
+        },
+        // 弹窗内的错误提示
+        _show_error:function(message){
+          var $box = $("#create_app_error");
+          if(!$box.length){
+            return;
+          }
+          if(message){
+            $("#create_app_error_text").text(message);
+            $box.show();
+          }else{
+            $("#create_app_error_text").text('');
+            $box.hide();
+          }
+        },
+        // 弹窗内提交（AJAX），失败时就地提示，成功后跳转应用详情
+        submit_create:function(){
+          $(".tips").text('');
+          APP_CREATE._show_error('');
+          if(!APP_CREATE._validate_all()){
+            return false;
+          }
+          var url = BLUEKING.config.paas_host() + 'app/';
+          var $btn = $("#submit_form_create");
+          $btn.attr('disabled', 'disabled');
+          var loading = art.dialog({
+            id: "create_app_loading",
+            width: 300,
+            lock: true,
+            content: APP_CREATE._t("creating_app", '正在创建应用，请稍后...')
+          });
+          $.ajax({
+            type: 'POST',
+            url: url,
+            data: $("#form_app").serialize(),
+            dataType: 'json',
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            success: function(resp){
+              loading.remove();
+              if(resp && resp.result){
+                $('#create_app_dialog').remove();
+                window.location.href = (resp.data && resp.data.url) ? resp.data.url : url;
+              }else{
+                $btn.removeAttr('disabled');
+                APP_CREATE._show_error((resp && resp.message) ? resp.message : APP_CREATE._t("create_app_failed", '创建应用失败，请稍后重试'));
+              }
+            },
+            error: function(){
+              loading.remove();
+              $btn.removeAttr('disabled');
+              APP_CREATE._show_error(APP_CREATE._t("create_app_failed", '创建应用失败，请稍后重试'));
+            }
+          });
+          return false;
         }
     }
 })(),
@@ -528,7 +717,9 @@ APP_INFO = (function(){
                      'vcs_type': $("#vcs_type_id").val(),
                      'vcs_url': $.trim($("#vcs_url").val()),
                      'vcs_username': $.trim($("#vcs_username").val()),
-                     'vcs_password': $.trim($("#vcs_password").val())
+                     'vcs_password': $.trim($("#vcs_password").val()),
+                     'vcs_auth_type': ($("#vcs_auth_type").val() || 'password'),
+                     'vcs_private_key': $("#vcs_private_key").val() || ''
                  },
                 success: function(data){
                    flag = data.result;
@@ -608,6 +799,8 @@ $("#show_modify_user").on('click', APP_PROFILE.show_modify_user);
 // 我的应用页面
 $("#set_hide_offline").on('change', APP_LIST.search_app);
 $("#j_display_all_app").on('click', APP_LIST.search_app);
+// 创建应用弹窗（右上角按钮、空列表提示里的「立即创建」，列表是 ajax 渲染的，用事件委托）
+$(document).on('click', '.j_create_app', APP_CREATE.open_create_dialog);
 $("#close_span").on('click', APP_LIST.clear_search_input);
 $("#search_app").keyup(function(e){
     var search_val = $.trim($("#search_app").val());
@@ -731,24 +924,13 @@ $(".operate").click(function(){
 })
 // 渲染多选择框
 $("#developer_select").select2( {placeholder:"负责人，可选多个"}).on("change", function(e) {
-    var developer_now = e.val.join(';');
-    $("#developer").val(developer_now);
+    var vals = e.val || $(this).val() || [];
+    $("#developer").val([].concat(vals).join(';'));
 });
+// 用户列表异步补（页面渲染时只预置了当前用户）
+APP_CREATE._fill_developers($("#developer_select"));
 // 代码仓库提示
-$("input[name='vcs_type']").click(function(){
-  var type = $(this).val();
-  if(type=='0'){
-    $("#vcs_url_help").html('支持以下协议：http(s)://, git://');
-    $("#vcs_type_help").html('通过Git方式获取应用代码');
-    $("#cur_protocol").val('');
-    $("#vcs_text").text('Git');
-  }else{
-    $("#vcs_url_help").html('支持以下协议：http(s)://, svn://<br>请确保 <code>requirements.txt</code> 文件在该目录下');
-    $("#vcs_type_help").html('通过SVN方式获取应用代码');
-    $("#cur_protocol").val('svn://');
-    $("#vcs_text").text('SVN');
-  }
-})
+$("input[name='vcs_type']").click(APP_CREATE._change_vcs_type);
 // 显示/ 隐藏 代码仓库密码
 $(".password_show").click(function(){
   var data = $(this).attr('data');
@@ -766,3 +948,18 @@ $(".password_show").click(function(){
     $(this).html('<i class="bk-icon icon-eye t_b t_s12" style="transform: scale(0.8,0.8);"></i>');
   }
 })
+
+// 创建应用弹窗里的 Git 密码：默认掩码，点小眼睛看明文。
+// 用原生 element.type 赋值 —— paas 页面加载的是 jQuery 1.8.2，
+// 对 input 执行 attr('type', ...) 会直接抛 "type property can't be changed"。
+$(document).on('click', '.vcs_pwd_eye', function () {
+  var input = $(this).closest('.input-group').find('input[name="vcs_password"]')[0];
+  if (!input) {
+    return;
+  }
+  var hidden = input.type === 'password';
+  input.type = hidden ? 'text' : 'password';
+  $(this).find('.glyphicon')
+    .toggleClass('glyphicon-eye-close', !hidden)
+    .toggleClass('glyphicon-eye-open', hidden);
+});

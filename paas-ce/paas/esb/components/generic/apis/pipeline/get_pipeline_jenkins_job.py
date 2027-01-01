@@ -14,6 +14,8 @@ class GetPipelineJenkinsJob(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取当前应用下的流水线") }}
+
     ### 功能描述
 
     获取当前应用下的流水线
@@ -32,7 +34,13 @@ class GetPipelineJenkinsJob(Component):
     | pageSize | int | 是 | 每页要展示的条数 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/pipeline/get_pipeline_jenkins_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx&search_type=xxx&search_data=xxx&current=1&pageSize=1
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -74,6 +82,13 @@ class GetPipelineJenkinsJob(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/pipeline/get_pipeline_jenkins_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx&search_type=xxx&search_data=xxx&current=1&pageSize=1'
+    ```
+
     """
 
     # 组件所属系统的系统名

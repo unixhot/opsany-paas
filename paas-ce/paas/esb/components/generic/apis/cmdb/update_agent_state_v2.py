@@ -13,6 +13,8 @@ class UpdateAgentStateV2(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新节点的Agent情况v2(资源授权认证)") }}
+
     ### 功能描述
 
     更新节点的Agent情况v2(资源授权认证)
@@ -80,6 +82,14 @@ class UpdateAgentStateV2(Component):
         }
     ]
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/update_agent_state_v2/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "update_list": "xxx"}'
     ```
 
     """

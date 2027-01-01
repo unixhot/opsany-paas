@@ -13,6 +13,8 @@ class CreateApplication(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("创建应用") }}
+
     ### 功能描述
 
     创建一ing用
@@ -70,6 +72,15 @@ class CreateApplication(Component):
         successcode: 20001
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/devops/create_application/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

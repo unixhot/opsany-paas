@@ -13,6 +13,8 @@ class GetUploadFile(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取附件") }}
+
     ### 功能描述
 
     获取模型实例关联模型实例数据(暂未找到API)
@@ -26,7 +28,18 @@ class GetUploadFile(Component):
     | ----- | ------ | ---- | -------- |
     | code | str | 否   | 附件code |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "code": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +50,15 @@ class GetUploadFile(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/get_upload_file/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "code": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

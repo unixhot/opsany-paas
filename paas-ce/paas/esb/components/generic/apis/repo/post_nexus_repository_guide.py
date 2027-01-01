@@ -13,6 +13,8 @@ class PostNexusRepositoryGuide(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新制品库使用指引") }}
+
     ### 功能描述
 
     更新制品库使用指引
@@ -29,7 +31,19 @@ class PostNexusRepositoryGuide(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "repository_format": "xxx",
+        "repository_guide": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +52,15 @@ class PostNexusRepositoryGuide(Component):
         "message": "信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/repo/post_nexus_repository_guide/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "repository_format": "xxx", "repository_guide": "xxx"}'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

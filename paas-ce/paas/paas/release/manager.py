@@ -13,6 +13,7 @@ import datetime
 
 from django.db import models
 from django.utils.html import escape
+from django.utils.translation import gettext as _
 
 from common.log import logger
 from release.constants import (APP_ALL_OPERATE_ID_LIST,
@@ -127,7 +128,7 @@ class ReleaseRecordManager(models.Manager):
             "username": record.operate_user,
             "datetime": record.operate_time_display,
             "operate_type": record.get_operate_id_display(),
-            "result": "成功" if record.is_success else "失败",
+            "result": _("成功") if record.is_success else _("失败"),
         }
 
     def query_records(self, app_code, operate_code, size=100):

@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% block header %}
-    <link href='{{ STATIC_URL }}esb/css/helper.{{CSS_SUFFIX}}' rel="stylesheet">
+    <link href='{{ STATIC_URL }}esb/css/helper.{{CSS_SUFFIX}}?v={{ STATIC_VERSION }}' rel="stylesheet">
     <style>
         #table_channels table tr th{
             overflow: hidden;
@@ -17,6 +17,51 @@
 
         .search-form-label {
             font-weight: normal;
+        }
+
+        /* 表头排序 */
+        #table_channels th.sortable {
+            cursor: pointer;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        #table_channels th.sortable:hover {
+            color: #3c96ff;
+        }
+        #table_channels th.sortable .sort-caret {
+            display: inline-block;
+            position: relative;
+            width: 8px;
+            height: 14px;
+            margin-left: 5px;
+            vertical-align: middle;
+            top: -1px;
+        }
+        #table_channels th.sortable .sort-caret:before,
+        #table_channels th.sortable .sort-caret:after {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+        }
+        #table_channels th.sortable .sort-caret:before {
+            top: 1px;
+            border-bottom: 5px solid #c3ccdb;
+        }
+        #table_channels th.sortable .sort-caret:after {
+            bottom: 1px;
+            border-top: 5px solid #c3ccdb;
+        }
+        #table_channels th.sortable.asc .sort-caret:before {
+            border-bottom-color: #3c96ff;
+        }
+        #table_channels th.sortable.desc .sort-caret:after {
+            border-top-color: #3c96ff;
         }
 
         .main-header a {
@@ -56,6 +101,12 @@
                 <div id="table_channels">
 
                 </div>
+                <div id="channel_pager" class="channel-pager"
+                     data-label-total="{{ pager_labels.total }}"
+                     data-label-per-page="{{ pager_labels.per_page }}"
+                     data-label-per-page-auto="{{ pager_labels.auto }}"
+                     data-label-prev="{{ pager_labels.prev }}"
+                     data-label-next="{{ pager_labels.next }}"></div>
             </div>
             <div class="col-md-3" style="margin-top: 40px;">
                 <div class="panel panel-info">
@@ -78,6 +129,66 @@
 {% endblock %}
 
 {% block footer %}
+<style type="text/css">
+  .channel-pager{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 12px 4px 4px;
+    font-size: 13px;
+    color: #5b6470;
+  }
+  .channel-pager .pager-btn{
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 2px;
+    background: #fff;
+    color: #3b4048;
+    cursor: pointer;
+  }
+  .channel-pager .pager-btn:hover:not(:disabled){
+    border-color: #0ba360;
+    color: #0ba360;
+  }
+  .channel-pager .pager-btn:disabled{
+    color: #c4c7cc;
+    cursor: not-allowed;
+  }
+  .channel-pager .pager-size{
+    height: 30px;
+    border: 1px solid #d9d9d9;
+    border-radius: 2px;
+    background: #fff;
+    color: #3b4048;
+  }
+  .channel-pager .pager-info{
+    min-width: 64px;
+    text-align: center;
+  }
+  /* 每页 20 条会把页面撑得很长，分页条被挤到屏幕外（用户以为没有分页）。
+     表格改成内部滚动，分页条永远贴在可视区底部。 */
+  #table_channels{
+    /* 高度由 JS 按「视口底部 - 分页条」算出后写进 max-height */
+    min-height: 220px;
+    overflow-y: auto;
+  }
+  /* 表格内部滚动时表头固定，滚动中仍然知道每列是什么 */
+  #table_channels thead th{
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fff;
+    box-shadow: inset 0 -1px 0 #e7e7eb;
+  }
+  .channel-pager{
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    border-top: 1px solid #e7e7eb;
+  }
+</style>
 {% verbatim %}
 <script type="text/x-mustache-template" id="tmpl_channel_list">
     <table class="table table-hover table-striped" data-sortable-initialized="true" style="table-layout: fixed; text-align: left;">
@@ -85,10 +196,10 @@
             <tr>
                 {% endverbatim %}
                 <th style="width:3%">#</th>
-                <th style="width:25%;">{% trans "通道名称" %}</th>
-                <th style="width:23%">{% trans "请求路径" %}</th>
-                <th style="width:13%">{% trans "更新时间" %}</th>
-                <th style="width:10%">{% trans "是否开启" %}</th>
+                <th class="sortable" data-sort-field="name" style="width:24%;">{% trans "通道名称" %}<span class="sort-caret"></span></th>
+                <th class="sortable" data-sort-field="path" style="width:22%">{% trans "请求路径" %}<span class="sort-caret"></span></th>
+                <th class="sortable" data-sort-field="last_modified_time" style="width:14%">{% trans "更新时间" %}<span class="sort-caret"></span></th>
+                <th class="sortable" data-sort-field="is_active" style="width:13%">{% trans "是否开启" %}<span class="sort-caret"></span></th>
                 <th style="width:12%"></th>
                 {% verbatim %}
             </tr>
@@ -180,5 +291,5 @@ var UrlMaker = {
 }
 </script>
 
-<script src="{{ STATIC_URL }}esb/js/channel_list.{{ JS_SUFFIX }}" type="text/javascript" charset="utf-8"></script>
+<script src="{{ STATIC_URL }}esb/js/channel_list.{{ JS_SUFFIX }}?v={{ STATIC_VERSION }}" type="text/javascript" charset="utf-8"></script>
 {% endblock %}

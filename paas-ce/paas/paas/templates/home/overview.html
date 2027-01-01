@@ -1,0 +1,547 @@
+<%inherit file="/base_center.html"/>
+
+<%block name="page_head_actions">
+    <a class="ov_btn ov_btn_primary" href="${SITE_URL}app/">
+        <i class="bk-icon icon-plus-circle"></i>${_("创建应用")}
+    </a>
+    <a class="ov_btn" href="${SITE_URL}guide/newbie/">
+        <i class="bk-icon icon-question-circle"></i>${_("新手指南")}
+    </a>
+</%block>
+
+<%block name="right_content">
+<style>
+/* ============================================================
+   概览页
+   数据密度不高，所以用「大数字 + 细分标签 + 大量留白」的排版，
+   卡片统一白底细边、hover 轻微上浮，强调色只用在主操作和关键数字上。
+   ============================================================ */
+.ov_page{
+    /* 底色对齐其他页面：那边的内容块是 base.css 的 .box-info
+       （background:#fff + padding:15px），换成白底后概览页不再是一片灰。 */
+    padding: 15px 15px 26px;
+    margin-bottom: 20px;
+    background: #fff;
+    color: #1f2d3d;
+}
+/* 顶部：欢迎语 + 主操作 */
+.ov_hero{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 2px 2px 18px;
+}
+.ov_hero h2{
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #16202c;
+    letter-spacing: .2px;
+}
+.ov_hero p{
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #7b8694;
+}
+.ov_hero_actions{
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    padding-bottom: 2px;
+}
+.ov_btn{
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #dfe3e8;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+    color: #3b4048;
+    text-decoration: none;
+    transition: all .15s ease;
+}
+.ov_btn .bk-icon{
+    margin-right: 7px;
+    font-size: 14px;
+    color: #8b939e;
+}
+.ov_btn:hover{
+    background: #f7f9fb;
+    border-color: #cdd4dc;
+    color: #07804b;
+    text-decoration: none;
+}
+.ov_btn:hover .bk-icon{
+    color: #07804b;
+}
+.ov_btn_primary{
+    background: #0ba360;
+    border-color: #0ba360;
+    color: #fff;
+}
+.ov_btn_primary .bk-icon{
+    color: #fff;
+}
+.ov_btn_primary:hover{
+    background: #0a8f55;
+    border-color: #0a8f55;
+    color: #fff;
+}
+.ov_btn_primary:hover .bk-icon{
+    color: #fff;
+}
+
+/* 分组标题 */
+.ov_section_title{
+    display: flex;
+    align-items: center;
+    margin: 2px 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #98a0aa;
+}
+.ov_section_title:after{
+    content: "";
+    flex: 1;
+    height: 1px;
+    margin-left: 12px;
+    background: #ebedf0;
+}
+
+/* 统计卡片 */
+.ov_grid{
+    display: grid;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+.ov_grid_4{
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ov_card{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 118px;
+    padding: 18px 18px 16px;
+    background: #f8f9fb;
+    border: 1px solid #e9ecf0;
+    border-radius: 10px;
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease,
+                background-color .16s ease;
+}
+.ov_card:hover{
+    transform: translateY(-2px);
+    background: #fff;
+    border-color: #b7e6cd;
+    box-shadow: 0 8px 20px rgba(31, 45, 61, .07);
+}
+.ov_card_head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.ov_card_label{
+    font-size: 13px;
+    color: #7b8694;
+}
+.ov_card_icon{
+    font-size: 15px;
+    color: #b9c1cb;
+}
+.ov_card:hover .ov_card_icon{
+    color: #0ba360;
+}
+.ov_card_value{
+    margin-top: 2px;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #16202c;
+    font-variant-numeric: tabular-nums;
+}
+.ov_card_value.ov_accent{
+    color: #07804b;
+}
+.ov_card_meta{
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #a4adb9;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* 底部两栏 */
+.ov_cols{
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+.ov_panel{
+    background: #f8f9fb;
+    border: 1px solid #e9ecf0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.ov_panel_head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e9ecf0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2d3d;
+}
+.ov_panel_head a{
+    font-size: 12px;
+    font-weight: 400;
+    color: #8b939e;
+    text-decoration: none;
+}
+.ov_panel_head a:hover{
+    color: #07804b;
+}
+.ov_list{
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+}
+.ov_list li{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 18px;
+    list-style: none;
+    transition: background .12s ease;
+}
+.ov_list li:hover{
+    background: #fff;
+}
+.ov_app_main{
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    text-decoration: none;
+}
+.ov_app_name{
+    font-size: 13px;
+    color: #1f2d3d;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ov_app_main:hover .ov_app_name{
+    color: #07804b;
+}
+.ov_app_code{
+    font-size: 12px;
+    color: #a4adb9;
+    font-family: Menlo, Consolas, monospace;
+}
+.ov_tag{
+    flex-shrink: 0;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    line-height: 18px;
+    color: #5b6470;
+    background: #f2f4f7;
+}
+.ov_tag_builtin{
+    color: #07804b;
+    background: #eaf7f1;
+}
+.ov_time{
+    flex-shrink: 0;
+    width: 84px;
+    text-align: right;
+    font-size: 12px;
+    color: #a4adb9;
+    font-variant-numeric: tabular-nums;
+}
+.ov_empty{
+    padding: 28px 18px;
+    text-align: center;
+    font-size: 13px;
+    color: #a4adb9;
+}
+.ov_empty a{
+    color: #0ba360;
+    text-decoration: none;
+}
+
+/* 快捷入口 */
+.ov_quick{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px;
+}
+.ov_quick_item{
+    display: flex;
+    align-items: center;
+    padding: 11px 12px;
+    background: #fff;
+    border: 1px solid #e9ecf0;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all .15s ease;
+}
+.ov_quick_item:hover{
+    border-color: #b7e6cd;
+    background: #f2faf6;
+    text-decoration: none;
+}
+.ov_quick_icon{
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+    border-radius: 8px;
+    background: #eaf7f1;
+    text-align: center;
+    line-height: 32px;
+}
+.ov_quick_icon .bk-icon{
+    font-size: 15px;
+    color: #0ba360;
+}
+.ov_quick_text{
+    min-width: 0;
+}
+.ov_quick_title{
+    display: block;
+    font-size: 13px;
+    color: #1f2d3d;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ov_quick_desc{
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: #a4adb9;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 部署动态 */
+.ov_event{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #7b8694;
+}
+.ov_dot{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c9d0d9;
+}
+.ov_dot_ok{
+    background: #0ba360;
+}
+.ov_dot_fail{
+    background: #d9534f;
+}
+
+@media (max-width: 1100px){
+    .ov_grid_4{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ov_cols{
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+</style>
+
+<div class="ov_page">
+
+    <!-- 标题 / 面包屑 / 简介已经在页面头部（base_center.html），这里只留个性化的欢迎语 -->
+    <div class="ov_hero">
+        <div class="ov_hero_text">
+            <p>${_("欢迎回来")}，${username}。${_("这里是开发中心，下面是你当前环境的应用与运行概况。")}</p>
+        </div>
+    </div>
+
+    <div class="ov_section_title">${_("应用")}</div>
+    <div class="ov_grid ov_grid_4">
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">${_("应用总数")}</span>
+                <i class="bk-icon icon-apps ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value">${app_stats['total']}</div>
+            <div class="ov_card_meta">${_("已注册的应用")}</div>
+        </div>
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">${_("内置应用")}</span>
+                <i class="bk-icon icon-folder ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value">${app_stats['builtin']}</div>
+            <div class="ov_card_meta">${_("由安装脚本注册，界面不提供部署")}</div>
+        </div>
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">${_("自建应用")}</span>
+                <i class="bk-icon icon-edit ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value ov_accent">${app_stats['custom']}</div>
+            <div class="ov_card_meta">${_("开发者自行创建的应用")}</div>
+        </div>
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">${_("已上线")}</span>
+                <i class="bk-icon icon-pipeline ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value">${app_stats['online']}</div>
+            <div class="ov_card_meta">${_("正式环境正在运行")}</div>
+        </div>
+    </div>
+
+    % if is_admin:
+    <div class="ov_section_title">${_("应用引擎")}</div>
+    <div class="ov_grid ov_grid_4">
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">${_("主机总数")}</span>
+                <i class="bk-icon icon-pc ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value">${host_stats['total']}</div>
+            <div class="ov_card_meta"><a href="${SITE_URL}engine/server/" style="color:#8b939e;">${_("主机管理")} →</a></div>
+        </div>
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">PaaSAgent</span>
+                <i class="bk-icon icon-data ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value">${host_stats['agent']}</div>
+            <div class="ov_card_meta">${_("老版本代理式部署")}</div>
+        </div>
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">SSH ${_("主机")}</span>
+                <i class="bk-icon icon-lock ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value">${host_stats['ssh']}</div>
+            <div class="ov_card_meta">${_("容器化部署，无需安装代理")}</div>
+        </div>
+        <div class="ov_card">
+            <div class="ov_card_head">
+                <span class="ov_card_label">${_("近 7 天部署")}</span>
+                <i class="bk-icon icon-clock ov_card_icon"></i>
+            </div>
+            <div class="ov_card_value">${deploy_week}</div>
+            <div class="ov_card_meta">${_("测试与正式环境的部署次数")}</div>
+        </div>
+    </div>
+    % endif
+
+    <div class="ov_cols">
+        <div class="ov_panel">
+            <div class="ov_panel_head">
+                <span>${_("最近创建的应用")}</span>
+                <a href="${SITE_URL}app/list/">${_("查看全部")} →</a>
+            </div>
+            % if recent_apps:
+            <ul class="ov_list">
+                % for item in recent_apps:
+                <li>
+                    <a class="ov_app_main" href="${SITE_URL}app/${item.code}/info/">
+                        <span class="ov_app_name">${item.name}</span>
+                        <span class="ov_app_code">${item.code}</span>
+                    </a>
+                    % if item.is_saas:
+                    <span class="ov_tag ov_tag_builtin">${_("内置")}</span>
+                    % else:
+                    <span class="ov_tag">${_("自建")}</span>
+                    % endif
+                    <span class="ov_time">${item.created_date.strftime('%Y-%m-%d') if item.created_date else '--'}</span>
+                </li>
+                % endfor
+            </ul>
+            % else:
+            <div class="ov_empty">
+                ${_("还没有应用，")}<a href="${SITE_URL}app/">${_("创建一个")}</a>${_("开始吧")}
+            </div>
+            % endif
+        </div>
+
+        <div class="ov_panel">
+            <div class="ov_panel_head">
+                <span>${_("快捷开始")}</span>
+            </div>
+            <div class="ov_quick">
+                <a class="ov_quick_item" href="${SITE_URL}app/">
+                    <span class="ov_quick_icon"><i class="bk-icon icon-plus-circle"></i></span>
+                    <span class="ov_quick_text">
+                        <span class="ov_quick_title">${_("创建应用")}</span>
+                        <span class="ov_quick_desc">${_("从开发框架开始")}</span>
+                    </span>
+                </a>
+                <a class="ov_quick_item" href="${SITE_URL}guide/newbie/">
+                    <span class="ov_quick_icon"><i class="bk-icon icon-question-circle"></i></span>
+                    <span class="ov_quick_text">
+                        <span class="ov_quick_title">${_("新手指南")}</span>
+                        <span class="ov_quick_desc">${_("十分钟跑通第一个应用")}</span>
+                    </span>
+                </a>
+                % if is_admin:
+                <a class="ov_quick_item" href="${SITE_URL}engine/server/">
+                    <span class="ov_quick_icon"><i class="bk-icon icon-pc"></i></span>
+                    <span class="ov_quick_text">
+                        <span class="ov_quick_title">${_("主机管理")}</span>
+                        <span class="ov_quick_desc">${_("登记部署用的服务器")}</span>
+                    </span>
+                </a>
+                % endif
+                <a class="ov_quick_item" href="${SITE_URL}esb/embed/intro/">
+                    <span class="ov_quick_icon"><i class="bk-icon icon-apps"></i></span>
+                    <span class="ov_quick_text">
+                        <span class="ov_quick_title">${_("API 网关")}</span>
+                        <span class="ov_quick_desc">${_("接入与托管 API")}</span>
+                    </span>
+                </a>
+            </div>
+
+            % if is_admin and recent_events:
+            <div class="ov_panel_head" style="border-top:1px solid #f0f2f4;">
+                <span>${_("最近部署动态")}</span>
+                <a href="${SITE_URL}app/list/">${_("更多")} →</a>
+            </div>
+            <ul class="ov_list">
+                % for ev in recent_events:
+                <li>
+                    <span class="ov_dot ${'ov_dot_fail' if 'FAIL' in (ev.status or '').upper() else 'ov_dot_ok'}"></span>
+                    <span class="ov_event">
+                        <span style="color:#1f2d3d;">${ev.bk_app.name if ev.bk_app else '--'}</span>
+                        <span>${ev.event_type}</span>
+                    </span>
+                    <span class="ov_time">${ev.created_at.strftime('%m-%d %H:%M') if ev.created_at else '--'}</span>
+                </li>
+                % endfor
+            </ul>
+            % endif
+        </div>
+    </div>
+
+</div>
+</%block>

@@ -13,6 +13,8 @@ class RunDeployV3(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("执行持续部署") }}
+
     ### 功能描述
 
     执行持续部署
@@ -54,6 +56,15 @@ class RunDeployV3(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/devops/run_deploy_v3/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "application_name": "xxx", "deploy_name": "xxx", "run_parameter_list": "xxx", "req_source": "xxx", "app_from": "xxx"}'
+    ```
+
     """
 
 

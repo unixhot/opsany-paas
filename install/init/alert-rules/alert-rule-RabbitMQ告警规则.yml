@@ -1,0 +1,19 @@
+groups:
+- name: RabbitMQ告警规则
+  rules:
+  - alert: RabbitMQ内存使用大于2G
+    annotations:
+      description: RabbitMQ内存使占用大于2G
+      summary: '{{ $labels.instance }} RabbitMQ内存使占用过高，已经大于2G ，当前值是 { $value }}'
+    expr: rabbitmq_node_mem_used/1024/1024 > 2048
+    for: 5s
+    labels:
+      severity: Warning
+  - alert: RabbitMQ服务停止
+    annotations:
+      description: RabbitMQ服务已停止，请尽快处理！
+      summary: '{{$labels.instance}} RabbitMQ服务已停止，当前状态{{ $value }}'
+    expr: rabbitmq_up == 0
+    for: 1m
+    labels:
+      severity: Average

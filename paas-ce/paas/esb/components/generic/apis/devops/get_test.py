@@ -16,6 +16,8 @@ class GetTest(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("测试ESB") }}
+
     ### 功能描述
 
     测试ESB
@@ -44,6 +46,13 @@ class GetTest(Component):
          }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/devops/get_test/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

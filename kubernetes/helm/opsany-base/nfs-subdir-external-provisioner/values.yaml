@@ -5,8 +5,7 @@ image:
   repository: registry.k8s.io/sig-storage/nfs-subdir-external-provisioner
   tag: v4.0.2
   pullPolicy: IfNotPresent
-imagePullSecrets: []
-
+imagePullSecrets: __IMAGE_PULL_SECRETS__
 nfs:
   server:
   path: /nfs-storage

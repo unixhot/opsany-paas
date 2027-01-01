@@ -48,6 +48,11 @@ class OpsAnyApi:
             return False, str(e), ""
 
     def init_cmdb_to_devops(self):
+        """Sync CMDB businesses/applications/services into DevOps.
+
+        Returns (ok, message); the caller prints a single English summary line
+        ([SUCCESS]/[ERROR]) so the install log stays readable for non-Chinese users.
+        """
         API = self.paas_domain + "/o/devops/api/devops/v0_1/sync_cmdb_yw/"
         try:
             # 用于初次创建用户
@@ -56,13 +61,13 @@ class OpsAnyApi:
             try:
                 res_data = res.json()
             except Exception as e:
-                return "失败", res.content.decode()
+                return False, res.content.decode()
             if res.status_code == 200 and res_data.get("code") == 200:
-                return "成功", res_data.get("data")
-            return "失败", res_data.get("message")
+                return True, res_data.get("data")
+            return False, res_data.get("message")
         except Exception as e:
             print("Api error, error info: {}, api url: {}.".format(str(e), API))
-            return "错误", str(e)
+            return False, str(e)
 
 
 def run(options):
@@ -72,7 +77,7 @@ def run(options):
         options.paas_password,
     )
     status, message = api_object.init_cmdb_to_devops()
-    print("资源平台应用数据导入应用平台{}：{}".format(status, message))
+    print("[{}] Sync CMDB applications to DevOps: {}".format("SUCCESS" if status else "ERROR", message))
 
 
 def add_parameter():

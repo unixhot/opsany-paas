@@ -13,6 +13,8 @@ class GetLinkInst(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取关联模型数据") }}
+
     ### 功能描述
 
     获取模型实例关联模型实例数据
@@ -34,7 +36,26 @@ class GetLinkInst(Component):
     | search_type | str | 否   | 筛选字段 |
     | search_data | str | 否   | 筛选数据 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "model_code_name": "xxx",
+        "model_code": "xxx",
+        "code": "xxx",
+        "field_code": "xxx",
+        "search": "xxx",
+        "current": "xxx",
+        "pageSize": "xxx",
+        "search_type": "xxx",
+        "search_data": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +66,15 @@ class GetLinkInst(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/get_link_inst/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "model_code_name": "xxx", "model_code": "xxx", "code": "xxx", "field_code": "xxx", "search": "xxx", "current": "xxx", "pageSize": "xxx", "search_type": "xxx", "search_data": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -176,11 +176,21 @@ class ConfClient(object):
                 continue
 
             is_standard = channel_client.is_channel_path_standard()
-            if not is_standard and not path.startswith('/devops/'):
+            # 历史遗留路径（如 /control/log-agent-deploy/、/repo/get_neuxs_.../）
+            # 已被外部系统直接调用，不能为了「规范」破坏调用方；
+            # 在声明里显式标 allow_nonstandard_path=True 即可豁免这条校验。
+            allow_nonstd = bool(value.get('allow_nonstandard_path'))
+            if not is_standard and not path.startswith('/devops/') and not allow_nonstd:
                 logger.warning('channel path is not standard and will be ignored, please check: %s, %s' % (
                     value['comp_codename'], path))
                 continue
 
+            # 超时时间：conf 里显式声明优先（NULL/未声明表示跟随系统级默认）
+            if value.get('timeout_time'):
+                api_info['timeout_time'] = int(value['timeout_time'])
+            # 显式声明的 type 优先（1=execute / 2=query）
+            if value.get('type') in (1, 2, '1', '2'):
+                api_info['type'] = int(value['type'])
             system_name = api_info['system_name']
             channels.setdefault(system_name, [])
             channels[system_name].append(api_info)

@@ -1,0 +1,144 @@
+<%inherit file="/base_center.html"/>
+
+<%block name="right_content">
+    <!-- API网关：右侧内容区加载 ESB 页面（同源，所以可以量到它的真实高度，
+         让整个页面只有一个滚动条，看起来就是一个完整页面） -->
+    <div class="esb_embed_box">
+        <iframe id="esb_embed_frame" name="esb_embed_frame" src="${iframe_src}" frameborder="0"></iframe>
+    </div>
+</%block>
+
+<style type="text/css">
+  .esb_embed_box{ background: #fff; }
+  #esb_embed_frame{ display: block; width: 100%; height: 640px; border: 0; background: #fff; }
+</style>
+
+<script type="text/javascript">
+  /* iframe 高度跟着内容走：ESB 页面是同源的，能读到 contentDocument 的
+     scrollHeight，于是不需要在框里再滚动一次（否则会出现「框内滚动条 +
+     页面滚动条」两层，一眼就看出是嵌的）。 */
+  (function () {
+    var frame = document.getElementById('esb_embed_frame');
+    if (!frame) {
+      return;
+    }
+
+    function currentHeight() {
+      try {
+        var doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+        if (!doc || !doc.body) {
+          return 0;
+        }
+        // 只能用 body 的实际高度：内嵌模式下 ESB 的 html/body 是 height:auto，
+        // body 高度就等于内容高度；scrollHeight 不行——它不会小于 iframe 当前高度，
+        // 短页面会被锁死在初始的 640px 上
+        var height = doc.body.offsetHeight || 0;
+        // body 有 16px 内边距之类的情况下 offsetHeight 已经含进去了，留一点余量防裁
+        return height ? height + 2 : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function syncHeight() {
+      var height = currentHeight();
+      if (height > 0 && Math.abs(frame.offsetHeight - height) > 4) {
+        frame.style.height = height + 'px';
+      }
+      // 兜底：末尾元素的外边距不计入 body 高度，但会把内容顶出框，
+      // 造成框内多一条滚动条。这里按溢出的像素补高，补一次就收敛
+      try {
+        var doc = frame.contentDocument;
+        var over = doc.documentElement.scrollHeight - doc.documentElement.clientHeight;
+        if (over > 0) {
+          frame.style.height = (frame.offsetHeight + over) + 'px';
+        }
+      } catch (e) {}
+    }
+
+    /* ESB 自己的页面里，左侧导航和正文的链接都指向 ESB 裸地址
+       （如 /esb/guide/page/index/）。在 iframe 里直接点会跳出开发中心外壳，
+       变成没有左侧菜单的「老页面」。这里把能对应到外壳页的链接改写掉：
+       点击后让整个开发中心跳到对应的 /esb/embed/<key>/，左侧菜单也会正确高亮。
+
+       注意这些链接在 ESB 的编译产物里（不在本仓库），所以只能在外壳这一层兜。 */
+    var EMBED_MAP = [
+      ['/esb/manager/index/', '${SITE_URL}esb/embed/intro/'],
+      ['/esb/manager/system/list/', '${SITE_URL}esb/embed/system/'],
+      ['/esb/manager/channel/list/', '${SITE_URL}esb/embed/channel/'],
+      ['/esb/manager/buffet_comp/list/', '${SITE_URL}esb/embed/buffet/'],
+      ['/esb/guide/page/index/', '${SITE_URL}esb/embed/guide/'],
+      ['/esb/api_docs/system/', '${SITE_URL}esb/embed/api_docs/']
+    ];
+
+    function embedTarget(href) {
+      if (!href) {
+        return null;
+      }
+      // 🔴 必须"精确匹配"，不能用 indexOf：
+      //   API 文档列表页里的平台链接是 /esb/api_docs/system/CMDB，
+      //   用包含匹配会把它误判成"顶层导航" → 被改写成外壳首页，
+      //   表现就是「点平台没反应，始终停在列表页」。
+      var clean = href.split('#')[0].split('?')[0];
+      for (var i = 0; i < EMBED_MAP.length; i++) {
+        var key = EMBED_MAP[i][0];
+        if (clean === key || clean === key.replace(/\/$/, '') || clean + '/' === key) {
+          return EMBED_MAP[i][1];
+        }
+      }
+      return null;
+    }
+
+    function bindLinkRouting() {
+      try {
+        var doc = frame.contentDocument;
+        if (!doc || doc.__opsanyEmbedBound) {
+          return;
+        }
+        doc.__opsanyEmbedBound = true;
+        doc.addEventListener('click', function (e) {
+          var el = e.target;
+          while (el && el !== doc && (!el.tagName || el.tagName.toUpperCase() !== 'A')) {
+            el = el.parentNode;
+          }
+          if (!el || el === doc || !el.getAttribute) {
+            return;
+          }
+          var target = embedTarget(el.getAttribute('href') || '');
+          if (!target) {
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          window.top.location.href = target;
+        }, true);
+      } catch (err) {
+        // 拿不到 document 就不处理，保持 ESB 自己的跳转行为
+      }
+    }
+
+    function setup() {
+      bindLinkRouting();
+      syncHeight();
+      // 页面里的表格/图表是 ajax 渲染的，量几次更稳
+      setTimeout(syncHeight, 200);
+      setTimeout(syncHeight, 600);
+      setTimeout(syncHeight, 1200);
+      try {
+        if (window.ResizeObserver && frame.contentDocument && frame.contentDocument.body) {
+          new ResizeObserver(syncHeight).observe(frame.contentDocument.body);
+        }
+      } catch (e) {
+        // 拿不到就不管，iframe 自己还能滚
+      }
+    }
+
+    jQuery(frame).on('load', setup);
+    // 绑定之前 iframe 可能已经加载完了
+    try {
+      if (frame.contentDocument && frame.contentDocument.readyState === 'complete') {
+        setup();
+      }
+    } catch (e) {}
+  })();
+</script>

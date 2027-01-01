@@ -13,6 +13,8 @@ class SendReport(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("发送巡检报告") }}
+
     ### 功能描述
 
     发送巡检报告
@@ -53,6 +55,15 @@ class SendReport(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/workbench/send_report/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "username": "xxx", "message": "xxx", "file_url": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

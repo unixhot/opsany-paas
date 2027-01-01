@@ -14,7 +14,7 @@ $('.env_add_btn').on('click',function(){
                 '<tr class="env_record env_edit_status">',
                 '<input  type="hidden" class="server_id" disabled value="" />',
                 '    <td>',
-                '       <input class="form-control server_ip"  value="" placeholder="请输入服务器IP"/>' ,
+                '       <input class="form-control server_ip"  value="' + (window.OPSANY_LOCAL_IP || '') + '" placeholder="请输入服务器IP"/>' ,
                 '    </td>',
                 '    <td>',
                 '       <input type="number" min="1" max="65535" class="form-control server_port"  value="15672" placeholder="请输入端口"/>' ,
@@ -23,12 +23,18 @@ $('.env_add_btn').on('click',function(){
                 '           <input class="form-control username" value="" placeholder="请输入用户名"/>',
                 '    </td>',
                 '    <td>',
-                '        <input class="form-control password" value="" placeholder="请输入密码"/>',
+                '        <div class="input-group">',
+                '            <input type="password" class="form-control password" value="" placeholder="请输入密码"/>',
+                '            <span class="input-group-addon pwd_eye" style="cursor:pointer;" title="显示 / 隐藏密码">',
+                '                <span class="glyphicon glyphicon-eye-close"></span>',
+                '            </span>',
+                '        </div>',
                 '    </td>',
                 '    <td>',
                 '       <select class="form-control server_cate"  placeholder="请选择服务器类型">' ,
                 '           <option value="rabbitmq">RabbitMQ服务</option>',
-                '       <\select>',
+                '           <option value="redis">Redis服务</option>',
+                '       </select>',
                 '    </td>',
                 '    <td>',
                 '        <span class="server_active">否</span>',
@@ -46,6 +52,39 @@ $('.env_add_btn').on('click',function(){
         $('#no_record_row').hide();
         $('#user_env_table').append($(tpl));
     return false;
+});
+
+// 切换类别时给端口一个合理默认值。
+// 只在当前端口是「另一个类别的默认值」或为空时才覆盖，避免冲掉用户手填的端口。
+$('#user_env_table').on('change', '.server_cate', function(){
+    var row = $(this).closest('.env_record');
+    var port = row.find('.server_port');
+    var current = $.trim(port.val());
+    var defaults = ['', '15672', '6379'];
+    if (defaults.indexOf(current) === -1) {
+        return;
+    }
+    port.val($(this).val() === 'redis' ? '6379' : '15672');
+    // 未启用 ACL 的 Redis 没有用户名，留空由后端归一为 default
+    var user = row.find('.username');
+    if ($(this).val() === 'redis' && !$.trim(user.val())) {
+        user.attr('placeholder', '用户名选填，留空按 default 处理');
+    } else {
+        user.attr('placeholder', '请输入用户名');
+    }
+});
+// 密码默认掩码，点小眼睛临时看明文。
+// jQuery 1.8.2 对 input 执行 attr('type', ...) 会直接抛错，必须用原生属性赋值。
+$('#user_env_table').on('click', '.pwd_eye', function(){
+    var input = $(this).closest('.input-group').find('input.password')[0];
+    if (!input) {
+        return;
+    }
+    var hidden = input.type === 'password';
+    input.type = hidden ? 'text' : 'password';
+    $(this).find('.glyphicon')
+        .toggleClass('glyphicon-eye-close', !hidden)
+        .toggleClass('glyphicon-eye-open', hidden);
 });
 // 保存
 $('#user_env_table').on('click','.env_save_btn',function(){
@@ -68,10 +107,16 @@ $('#user_env_table').on('click','.env_save_btn',function(){
         curRecord.find('.server_port').focus();
         return false;
     }
-    if (!username){
+    // 用户名仅对 RabbitMQ 必填；Redis 留空由后端归一为 default
+    if (!username && server_cate !== 'redis'){
         art.dialog({id: 'bktips', width: 300,icon: 'error',lock: true,content: '请输入正确的用户名'}).time(1);
         curRecord.find('.username').focus();
         return false;
+    }
+    // 与后端 ExternalServerForm 保持一致：Redis 无 ACL 用户名时按默认用户归一
+    if (server_cate === 'redis' && !$.trim(username)){
+        username = 'default';
+        curRecord.find('.username').val('default');
     }
     if (!password){
         art.dialog({id: 'bktips', width: 300,icon: 'error',lock: true,content: '请输入正确的密码'}).time(1);

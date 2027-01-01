@@ -12,6 +12,8 @@ class CreateGitlabUser(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("创建gitlab用户") }}
+
     ### 功能描述
 
     创建gitlab用户
@@ -29,7 +31,21 @@ class CreateGitlabUser(Component):
     | password | str | 是 | gitlab用户密码 |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "name": "xxx",
+        "username": "xxx",
+        "email": "xxx",
+        "password": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +54,15 @@ class CreateGitlabUser(Component):
         "message": "信息创建成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/code/create_gitlab_user/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "name": "xxx", "username": "xxx", "email": "xxx", "password": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

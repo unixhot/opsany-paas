@@ -13,6 +13,8 @@ class PostStatusPlaybookUpdate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新模板文件") }}
+
     ### 功能描述
 
     更新模板文件
@@ -52,6 +54,15 @@ class PostStatusPlaybookUpdate(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_status_playbook_update/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "folder_type": "xxx", "temp_info": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -1,0 +1,48 @@
+groups:
+- name: Linux主机告警规则
+  rules:
+  - alert: Linux主机内存使用率大于90%
+    annotations:
+      description: '{{ $labels.host_ip }}主机内存使用率超过90%,当前使用率{{ $value }}%'
+      summary: '{{ $labels.host_ip }} 主机内存使用率超过90%，请尽快处理！'
+    expr: round(100- node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes*100)
+      > 90
+    for: 5m
+    labels:
+      severity: Average
+  - alert: 实例存活告警
+    annotations:
+      description: '"{{$labels.host_ip}} 节点失联，当前状态{{ $value }}. "'
+      summary: '"{{$labels.host_ip}} 节点失联，当前状态{{ $value }}. "'
+    expr: up{service_check!="blackbox"}  == 0
+    for: '0'
+    labels:
+      severity: Average
+  - alert: Linux主机CPU使用率大于90%
+    annotations:
+      description: '{{$labels.host_ip}}  CPU使用率超过90%，当前使用率{{ $value }}%，请尽快处理！'
+      summary: '{{$labels.host_ip}}  CPU使用率超过90%，当前使用率{{ $value }}%，请尽快处理！'
+    expr: 100 - (avg by (instance,job)(irate(node_cpu_seconds_total{mode="idle"}[30m]))
+      * 100) > 90
+    for: 2m
+    labels:
+      severity: High
+  - alert: 系统平均负载较高（5m）
+    annotations:
+      description: 服务器当前系统平均负载（5m）较高，请注意！
+      summary: 服务器当前系统平均负载（5m）较高，请注意！
+    expr: node_load5 / (count(node_cpu_seconds_total) without(mode,cpu) / 8) > 3
+    for: 5m
+    labels:
+      severity: Warning
+  - alert: 磁盘分区使用率大于90%
+    annotations:
+      description: 主机{{ $labels.host_ip }}磁盘分区 {{ $labels.mountpoint }} 使用率大于90%,
+        当前值为{{ $value }},请尽快处理！
+      summary: 主机{{ $labels.host_ip }}磁盘分区 {{ $labels.mountpoint }} 使用率大于90%, 当前值为{{
+        $value }},请尽快处理！
+    expr: 100-(node_filesystem_free_bytes{fstype=~"ext4|xfs"}/node_filesystem_size_bytes
+      {fstype=~"ext4|xfs"}*100) > 90
+    for: 1s
+    labels:
+      severity: Average

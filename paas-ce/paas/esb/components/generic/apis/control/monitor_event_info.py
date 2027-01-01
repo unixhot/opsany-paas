@@ -13,6 +13,8 @@ class MonitorEventInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取主机告警事件操作详情") }}
+
     ### 功能描述
 
     获取主机告警事件操作详情
@@ -29,7 +31,13 @@ class MonitorEventInfo(Component):
     | eventid | int | 否  | 事件ID支持多个用, 隔开 |
     | ack | int | 否  | 包含操作记录 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/monitor_event_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&host_id=xxx&device_type=xxx&eventid=xxx&ack=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +48,13 @@ class MonitorEventInfo(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/monitor_event_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&host_id=xxx&device_type=xxx&eventid=xxx&ack=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

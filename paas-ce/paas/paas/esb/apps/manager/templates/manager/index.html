@@ -5,7 +5,17 @@
 <link href='{{ STATIC_URL }}esb/assets/sFlow-1.0/sFlow.min.css' rel="stylesheet">
 <style>
 .flow-box {
-    width: 150px;    
+    width: 150px;
+    /* 英文文案比中文长，方块里会折成两行；sFlow 默认 line-height:50px
+       会让两行之间撑得很开，这里改成弹性居中 + 正常行高 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    line-height: 1.5;
+}
+.flow-box > div {
+    width: 100%;
 }
 </style>
 {% endblock %}

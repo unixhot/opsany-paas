@@ -60,6 +60,12 @@ def router_view(channel_type, request, path):
         channel_conf=channel_conf.get('channel_conf', {}),
     )
 
+    # 安全策略按「组件代号」匹配，优先用数据库里的 component_codename（最权威）
+    try:
+        channel_obj.component_codename = esb_channel.component_codename
+    except Exception:
+        pass
+
     # 判断该channel是否拥有自定义的validators
     if getattr(esb_channel, 'request_validators', None) is not None:
         channel_obj.set_request_validators(esb_channel.request_validators)

@@ -39,3 +39,31 @@ db.createUser({
     },
   ],
 });
+
+//event
+db = db.getSiblingDB('event')
+
+db.createUser({
+  user: 'event',
+  pwd: 'MONGO_EVENT_PASSWORD',
+  roles: [
+    {
+      role: 'readWrite',
+      db: 'event',
+    },
+  ],
+});
+
+//llmops
+db = db.getSiblingDB('llmops')
+
+db.createUser({
+  user: 'llmops',
+  pwd: 'MONGO_LLMOPS_PASSWORD',
+  roles: [
+    {
+      role: 'readWrite',
+      db: 'llmops',
+    },
+  ],
+});

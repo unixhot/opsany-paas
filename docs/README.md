@@ -7,7 +7,7 @@
 - 操作系统：Ubunut 20.04、22.04、24.04
 - 数据库: MySQL、MongoDB、Redis、Elasticsearch
 - 消息队列：RabbitMQ、Redis
-- Python版本: Python 3.12.4(PaaS使用)、Python 3.7.17（部分SaaS使用）
+- Python版本: Python 3.12.4
 
 1. 部署说明
 
@@ -145,15 +145,6 @@ beam    2620 rabbitmq   15u  IPv4  16805      0t0  TCP *:15672 (LISTEN)
 [root@linux-node1 src]# cd Python-3.12.4/
 [root@linux-node1 Python-3.6.8]# ./configure --prefix=/usr/local/Python-3.12.4 --enable-ipv6 --enable-optimizations
 [root@linux-node1 Python-3.6.8]# make && make install
-
-# 编译安装Python 3.7.17
-[root@linux-node1 ~]# yum install -y abc abc-devel
-[root@linux-node1 ~]# cd /usr/local/src
-[root@linux-node1 src]# wget https://www.python.org/ftp/python/3.7.17/Python-3.7.17.tgz
-[root@linux-node1 src]# tar zxf Python-3.7.17.tgz
-[root@linux-node1 src]# cd Python-3.7.17/
-[root@linux-node1 Python-3.6.8]# ./configure --prefix=/usr/local/Python-3.7.17 --enable-ipv6 --enable-optimizations
-[root@linux-node1 Python-3.6.8]# make && make install
 ```
 
 - 5.2 确认Python版本
@@ -162,9 +153,6 @@ beam    2620 rabbitmq   15u  IPv4  16805      0t0  TCP *:15672 (LISTEN)
 [root@ops ~]# ln -s /usr/local/Python-3.12.4 /opt/py312
 [root@ops ~]# /opt/py312/bin/python3 --version
 Python 3.12.4
-[root@ops ~]# ln -s /usr/local/Python-3.7.17 /opt/py37
-[root@ops ~]# /opt/py37/bin/python3 --version
-Python 3.7.17
 ```
 
 - 5.3 克隆项目代码

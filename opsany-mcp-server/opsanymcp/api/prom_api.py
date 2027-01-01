@@ -2,13 +2,11 @@ import inspect
 
 from opsanymcp.api.base_api import BaseObj
 
-a = ["alert_subject", "alert_message", "event_id", "hostname", "show_name", "host_ip", "trigger_severity"]
+
 class PromApi(BaseObj):
     def opsany_prom_alert_info(self, **kwargs):
         fun_name = inspect.currentframe().f_code.co_name
         tool_timeout = kwargs.pop("tool_timeout", 30)
-        # page = kwargs.get("page", 1)
-        # page_size = kwargs.get("page_size", 50)
         alert_type = kwargs.get("alert_type", "all")  # node blackbox all
         severity = kwargs.get("severity")
 
@@ -41,17 +39,4 @@ class PromApi(BaseObj):
             "prom_name": "Prometheus实例名称",
             "alert_type": "告警类型(metric_alert: 组件监控或服务拨测告警 node: 主机告警)",
         }
-
-        if self.real_data_type == "table_header":
-            result = {"columns": headers, "rows": data_list}
-        else:
-            result = []
-            new_user_list = []
-            for i in data_list:
-                new_user_list.append([str(i.get(h) or "") for h in headers])
-            for row in new_user_list:
-                row_dict = dict(zip(headers.values(), row))
-                result.append(row_dict)
-        if not result:
-            return self.to_json(False, "获取当前告警数据为空", result)
-        return self.to_json(True, mess, result)
+        return self._rows_to_result(data_list, headers, mess)

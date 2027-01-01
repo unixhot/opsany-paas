@@ -30,7 +30,9 @@ import { useTitle } from '@vueuse/core'
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
-useTitle(t('document_title'));
+// 传 getter 而不是 t(...) 的求值结果：切换语言时标签页标题要跟着变，
+// 只传字符串只在组件初始化时求值一次，切到英文/繁中后标题会停在旧语言。
+useTitle(() => t("document_title"));
 
 </script>
 

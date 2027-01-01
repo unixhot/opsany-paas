@@ -13,6 +13,8 @@ class GetAgentFileStats(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("查询Agent文件状态") }}
+
     ### 功能描述
 
     获取Agent的文件状态信息
@@ -28,7 +30,13 @@ class GetAgentFileStats(Component):
     | file_name | string | 否  | 文件名 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_agent_file_stats/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&host_name=xxx&file_name=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class GetAgentFileStats(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_agent_file_stats/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&host_name=xxx&file_name=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

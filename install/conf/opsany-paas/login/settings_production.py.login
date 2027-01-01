@@ -63,7 +63,11 @@ HTTP_SCHEMA = 'https'
 
 # Cookie
 BK_COOKIE_DOMAIN = ''
-CSRF_COOKIE_HTTPONLY = True
+# 🔴 必须为 False。login 前端 static/js/csrftoken.js 同样是从 document.cookie
+#    读 bk_csrftoken 再写进 X-CSRFToken 头的；开启 HttpOnly 后 JS 读不到该 cookie，
+#    login 页面里的所有 AJAX POST 都会被 CSRF 中间件拒绝（403）。
+#    与 paas 的 settings_production.py.paas 保持一致。
+CSRF_COOKIE_HTTPONLY = False
 CSRF_TRUSTED_ORIGINS = [
     'https://DOMAIN_NAME',
     'https://LOCAL_IP',
@@ -71,9 +75,9 @@ CSRF_TRUSTED_ORIGINS = [
     'http://LOCAL_IP',
 ]
 
-# Secret Key
-SECRET_KEY = 'jO149njrTj4kEx6ZbUH8Zc53bfQJctINWaEzTWIsOoxSDNwK2I'
+# Secret Key（安装脚本强制替换为随机值；保留占位符时生产启动会拒绝）
+SECRET_KEY = '__REPLACE_AT_INSTALL_LOGIN_SECRET_KEY__'
 
-# ESB Token
-ESB_TOKEN = '41f076b7-afce-46eb-9e85-dab245eb0931'
+# ESB Token（安装脚本强制替换为随机值；保留占位符时生产启动会拒绝）
+ESB_TOKEN = '__REPLACE_AT_INSTALL_ESB_TOKEN__'
 RBAC_APP_SECRET = "RBAC_SECRET_KEY"

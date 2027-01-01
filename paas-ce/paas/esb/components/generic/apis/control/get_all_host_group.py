@@ -13,6 +13,8 @@ class GetAllHostGroup(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取管控平台所有主机组(基础监控)") }}
+
     ### 功能描述
 
     获取所有主机组（基础监控）
@@ -20,7 +22,18 @@ class GetAllHostGroup(Component):
     ### 请求参数
     {{ common_args_desc }}
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | token_data | string | 否 | - |
+    | data_type | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_all_host_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&data_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -31,6 +44,13 @@ class GetAllHostGroup(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_all_host_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&data_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名
@@ -39,10 +59,11 @@ class GetAllHostGroup(Component):
     # Form处理参数校验
     class Form(BaseComponentForm):
         token_data = forms.Field(required=False)
+        data_type = forms.Field(required=False)
 
         # clean方法返回的数据可通过组件的form_data属性获取
         def clean(self):
-            return self.get_cleaned_data_when_exist(keys=["token_data"])
+            return self.get_cleaned_data_when_exist(keys=["token_data", "data_type"])
 
     # 组件处理入口
     def handle(self):

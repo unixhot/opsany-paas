@@ -1,0 +1,63 @@
+# Default values for otel-collector.
+# 与 docker 版 opsany-observe-otel-collector 对应；配置模板来自 install/conf/otel-collector。
+
+replicaCount: 1
+
+image:
+  repository: PAAS_DOCKER_REG/opentelemetry-collector-contrib
+  pullPolicy: IfNotPresent
+  # 留空则使用 Chart.appVersion
+  tag: ""
+
+imagePullSecrets: __IMAGE_PULL_SECRETS__
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  type: ClusterIP
+  # NodePort 的节点端口（service.type=NodePort 时生效，留空由集群分配）
+  nodePortGrpc: ""
+  nodePortHttp: ""
+  grpcPort: 4317
+  httpPort: 4318
+  healthPort: 13133
+
+clickhouse:
+  # ClickHouse Service 名（同一 namespace 内）
+  host: opsany-observe-clickhouse
+  nativePort: 9000
+  metricsPort: 9363
+  database: observe
+
+auth:
+  writerPassword: "OpsAny@2020"
+  readerPassword: "OpsAny@2020"
+
+# 写入到每个 span/log/metric 的 observe.ingest.node 标识，留空使用 release 名
+ingestNode: ""
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: "nfs-sc-opsany"
+  accessModes:
+    - ReadWriteOnce
+  # 仅存 sending_queue 的落盘队列，2Gi 足够
+  size: 2Gi
+  mountPath: /var/lib/otelcol
+
+resources: {}
+  # limits:
+  #   cpu: 1000m
+  #   memory: 512Mi
+  # requests:
+  #   cpu: 200m
+  #   memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

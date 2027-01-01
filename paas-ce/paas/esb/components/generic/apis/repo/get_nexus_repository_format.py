@@ -13,6 +13,8 @@ class GetNexusRepositoryFormat(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取制品库格式") }}
+
     ### 功能描述
 
     获取制品库格式
@@ -54,6 +56,13 @@ class GetNexusRepositoryFormat(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/repo/get_nexus_repository_format/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

@@ -14,6 +14,8 @@ class PostMenuVerification(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("验证用户对菜单的操作权限") }}
+
     ### 功能描述
 
     验证用户对菜单的操作权限
@@ -51,6 +53,15 @@ class PostMenuVerification(Component):
         "auth": 0
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/rbac/post_menu_verification/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

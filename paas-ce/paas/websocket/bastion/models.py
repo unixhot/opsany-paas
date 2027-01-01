@@ -1756,6 +1756,27 @@ class HostModel(BaseModel):
     session_time = models.IntegerField(default=60, null=True, blank=True, verbose_name="临时会话时间 单位分钟")
     session_unit = models.CharField(max_length=128, default="m", null=True, blank=True, verbose_name="临时会话单位")
 
+    # ============================================================================
+    # 【与 bastion-backend 共用同一张 host 表，本服务的模型是它的子集，只读不建表】
+    #
+    # bastion-backend（opsany-saas-bastion）在 0065 迁移里给 host 表新增/调整了两列：
+    #   · timeout            登录（连接）超时时间，单位秒，默认 10
+    #   · enable_ping_check  是否参与每晚的定时连通性巡检，布尔，默认 true
+    #
+    # ⚠️ 本版本（当前分支）**故意不在本模型里映射这两列**，原因：
+    #   1) 本服务只读、不参与 DDL；一旦列在某个环境还没 migrate 就映射进模型，
+    #      任何读 host 的路径都会直接抛「字段不存在」，把整个 Web 终端带挂；
+    #   2) 本服务本来也不需要读它们 —— 登录超时取自 Redis token 的 data["timeout"]
+    #      （由 bastion 的 link_check_v2 按 host.timeout 写入），
+    #      enable_ping_check 只在 bastion 的巡检脚本里用。
+    #
+    # TODO(下个版本)：确认所有环境的 bastion-backend 都执行过 0065_hostmodel_connect_setting
+    #   之后，再把上面两列补进本模型，让「模型 == 真实表」；补的时候顺手在本服务里使用，
+    #   避免以后有人以为表里没有这两列、或新增字段时忘记同步而报错。
+    #   补列时注意：本服务的 bastion/migrations/ 是空的，**严禁**在此项目跑
+    #   makemigrations / migrate（会生成含全部表的 initial migration，误 apply 会 CREATE TABLE）。
+    # ============================================================================
+
     class Meta:
         db_table = "host"
         verbose_name = "主机资源"
@@ -2105,6 +2126,12 @@ class SessionLogModel(BaseModel):
     user = models.CharField(max_length=100, verbose_name="用户名", blank=False, unique=False)
     # ch_name = models.CharField(max_length=200, verbose_name="中文名", blank=False, unique=False, null=True, default="")
     guacamole_client_id = models.CharField(max_length=100, verbose_name="Gucamole通道名称", blank=True, editable=False)
+    # RemoteApp 会话才落这两列（普通全桌面会话为 NULL）。
+    # ⚠️ 这两列由 bastion-backend 的 0068_remote_app 迁移创建，本服务只写不建表。
+    #    上线顺序必须是「先 SaaS 迁移、后重启本服务」，否则本模型映射的列在库里不存在，
+    #    任何一次 SessionLogModel.objects.create() 都会报未知列。
+    remote_app_id = models.IntegerField(null=True, blank=True, verbose_name="远程应用ID")
+    remote_app_name = models.CharField(max_length=128, null=True, blank=True, verbose_name="远程应用名称")
     # TAG CHOICE: [init, connect]
     tag = models.CharField(max_length=100, verbose_name="标签", blank=True, null=True)
 

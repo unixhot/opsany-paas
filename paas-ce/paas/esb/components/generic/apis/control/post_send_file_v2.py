@@ -13,6 +13,8 @@ class PostSendFileV2(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("发送文件-支持多文件") }}
+
     ### 功能描述
 
     文件分发,支持多文件
@@ -55,6 +57,15 @@ class PostSendFileV2(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_send_file_v2/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "hosts": "xxx", "file_url_list": "xxx", "end_path": "xxx", "owner": "xxx", "group": "xxx", "timeout": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

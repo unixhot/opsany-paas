@@ -13,6 +13,8 @@ class GetHostInfoForDevops(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取指定应用关联的所有主机") }}
+
     ### 功能描述
 
     获取指定应用关联的所有主机
@@ -33,7 +35,13 @@ class GetHostInfoForDevops(Component):
     | control_agent_id | string | 否    |  管控已添加主机的id |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_host_info_for_devops/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&app_name_list=xxx&search_type=xxx&search_data=xxx&prom_state=xxx&alert=xxx&control_agent_id=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -44,6 +52,13 @@ class GetHostInfoForDevops(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_host_info_for_devops/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&app_name_list=xxx&search_type=xxx&search_data=xxx&prom_state=xxx&alert=xxx&control_agent_id=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

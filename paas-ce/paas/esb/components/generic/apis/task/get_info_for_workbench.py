@@ -12,6 +12,8 @@ class GetInfoForWorkbench(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取作业平台基础聚合信息") }}
+
     ### 功能描述
 
     获取Agent的文件状态信息
@@ -19,6 +21,8 @@ class GetInfoForWorkbench(Component):
     ### 请求参数
     {{ common_args_desc }}
 
+
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
 
     ### 返回结果示例
 
@@ -31,6 +35,13 @@ class GetInfoForWorkbench(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/task/get_info_for_workbench/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

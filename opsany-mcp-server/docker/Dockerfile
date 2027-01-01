@@ -1,6 +1,5 @@
 # Base Image
-FROM registry.cn-beijing.aliyuncs.com/opsany/python:3.12.5-slim-bullseye
-
+FROM registry.cn-beijing.aliyuncs.com/opsany/python:3.12.14-slim-bookworm
 # Crate Install PATH
 RUN mkdir -p /opt/opsany/logs/opsany-mcp-server && mkdir /etc/supervisord.d
 
@@ -8,12 +7,11 @@ RUN mkdir -p /opt/opsany/logs/opsany-mcp-server && mkdir /etc/supervisord.d
 ADD ./src /opt/opsany/opsany-mcp-server
 
 # Install Python Env
-RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list \
-    && sed -i 's/security.debian.org/mirrors.aliyun.com/g'  /etc/apt/sources.list \
-    && echo "deb http://mirrors.aliyun.com/debian-security bullseye-security main contrib non-free" >> /etc/apt/sources.list \
-    && apt-get update && apt-get -y install build-essential net-tools vim supervisor openssh-client openssl \
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get update \
+    && apt-get -y install build-essential net-tools vim supervisor openssh-client \
     && apt-get clean \
-    && pip --no-cache-dir install -r /opt/opsany/opsany-mcp-server/requirements.txt -i http://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com
+    && pip --no-cache-dir install -r /opt/opsany/opsany-mcp-server/requirements.txt -i http://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com \
 
 #Supervisord Config
 ADD supervisord.conf /etc/supervisord.conf

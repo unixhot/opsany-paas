@@ -13,6 +13,8 @@ class PostMetricInstallPackageToProm(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("安装指标采集安装包到主机") }}
+
     ### 功能描述
 
     数据接入，安装指标采集插件（执行安装脚本）
@@ -28,7 +30,20 @@ class PostMetricInstallPackageToProm(Component):
     | metric_parameter_list | list | 是    | 指标采集参数 |
     | host_list | list | 是    | 主机列表 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "metric_plugin_code": "xxx",
+        "metric_parameter_list": "xxx",
+        "host_list": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +54,15 @@ class PostMetricInstallPackageToProm(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_metric_install_package_to_prom/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "metric_plugin_code": "xxx", "metric_parameter_list": "xxx", "host_list": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

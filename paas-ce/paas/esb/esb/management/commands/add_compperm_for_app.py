@@ -6,8 +6,6 @@ Licensed under the MIT License (the "License"); you may not use this file except
 http://opensource.org/licenses/MIT
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 """ # noqa
-from optparse import make_option
-
 from django.core.management.base import BaseCommand, CommandError
 
 from esb.bkcore.models import ESBChannel, AppComponentPerm
@@ -15,16 +13,16 @@ from esb.bkcore.models import ESBChannel, AppComponentPerm
 
 class Command(BaseCommand):
 
-    option_list = BaseCommand.option_list + (
-        make_option('--app_code', action='store', dest='app_code'),
-        make_option('--system_name', action='store', dest='system_name'),
-        make_option('--component_name', action='store', dest='component_name'),
-    )
+    # 同 sync_system_and_channel_data：optparse 写法在 Django 4.2 已不可用
+    def add_arguments(self, parser):
+        parser.add_argument('--app_code', action='store', dest='app_code')
+        parser.add_argument('--system_name', action='store', dest='system_name')
+        parser.add_argument('--component_name', action='store', dest='component_name')
 
     def handle(self, *args, **options):
-        app_code = options['app_code']
-        system_name = options['system_name']
-        component_name = options['component_name']
+        app_code = options.get('app_code')
+        system_name = options.get('system_name')
+        component_name = options.get('component_name')
 
         if not app_code:
             raise CommandError('应用编码 app_code 不能为空')

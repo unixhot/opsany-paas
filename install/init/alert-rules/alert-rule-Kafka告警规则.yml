@@ -1,0 +1,29 @@
+groups:
+- name: Kafka告警规则
+  rules:
+  - alert: Kafka消费滞后告警
+    annotations:
+      description: '"{{$.Labels.topic}}消费滞后超过5万持续3分钟(当前{{$value}})"'
+      summary: '"{{$labels.instance}} kafka消费滞后({{$.Labels.consumergroup}})"'
+    expr: sum(kafka_consumergroup_lag{topic!="sop_free_study_fix-student_wechat_detail"})
+      by (consumergroup, topic, job) > 50000
+    for: 3m
+    labels:
+      severity: High
+  - alert: Kafka集群节点减少
+    annotations:
+      description: '"{{$labels.instance}} kafka集群节点减少"'
+      summary: '"kafka集群部分节点已停止，请尽快处理！"'
+    expr: kafka_brokers < 3
+    for: '0'
+    labels:
+      severity: Average
+  - alert: Kafka消息告警
+    annotations:
+      description: '"{{$.Labels.topic}}emqx_rule_to_kafka持续5分钟未接收到消息(当前{{$value}})"'
+      summary: '"{{$labels.instance}} emqx_rule_to_kafka未接收到消息"'
+    expr: sum(rate(kafka_topic_partition_current_offset{topic="emqx_rule_to_kafka"}[5m]))
+      by ( instance,topic,job) ==0
+    for: '0'
+    labels:
+      severity: Average

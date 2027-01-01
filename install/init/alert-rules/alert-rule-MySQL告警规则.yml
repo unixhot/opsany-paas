@@ -1,0 +1,150 @@
+groups:
+- name: MySQL告警规则
+  rules:
+  - alert: MySQL服务存活告警
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务、或者export服务运行状态异常，请尽快处理！
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务、或者export服务运行状态异常，请尽快处理！
+    expr: mysql_up{job = "MYSQL"} == 0
+    for: '0'
+    labels:
+      severity: Disaster
+  - alert: MySQL服务连接数告警
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机，连接数超过80%，当前连接数为{{
+        $value }}%
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机，连接数超过80%，当前连接数为{{
+        $value }}%
+    expr: max_over_time(mysql_global_status_threads_connected[1m]) / mysql_global_variables_max_connections
+      * 100 > 80
+    for: '0'
+    labels:
+      severity: High
+  - alert: MySQL监控文件打开数
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql文件打开数超过75%，目前打开数为{{
+        $value }}
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql文件打开数超过75%，目前打开数为{{
+        $value }}
+    expr: mysql_global_status_innodb_num_open_files{job = "MYSQL"} > (mysql_global_variables_open_files_limit{job
+      = "MYSQL"}) * 0.75
+    for: '0'
+    labels:
+      severity: Average
+  - alert: MySQL监控从库只读状态
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql从库只读状态有问题
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql从库只读状态有问题
+    expr: mysql_global_variables_read_only{visible_name !~ ".*01"} and mysql_global_variables_read_only{visible_name!="ERP-MYSQL8.0",visible_name!="运维平台-MySQL"}  !=
+      1
+    for: 5m
+    labels:
+      severity: Average
+  - alert: MySQL监控主从延迟
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql，主从延迟为{{
+        $value }}
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql，主从延迟为{{
+        $value }}
+    expr: rate(mysql_slave_status_seconds_behind_master{job = "MYSQL"}[5m]) > 30
+    for: '0'
+    labels:
+      severity: High
+  - alert: MySQL监控线程
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务线程已停止
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务线程已停止
+    expr: mysql_slave_status_slave_sql_running{job = "MYSQL"} != 1
+    for: '0'
+    labels:
+      severity: High
+  - alert: MySQL监控IO线程
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务IO线程已停止
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务IO线程已停止
+    expr: mysql_slave_status_slave_io_running{job = "MYSQL"} != 1
+    for: '0'
+    labels:
+      severity: Average
+  - alert: MySQL监控入口流量
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务入口流量为{{
+        $value }}
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务入口流量为{{
+        $value }}
+    expr: round(rate(mysql_global_status_bytes_received{job = "MYSQL"}[5m]) /1024*100)/100
+      >10000
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: MySQL监控出口流量
+    annotations:
+      description: '实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务的出口流量  {{
+        $value }}
+
+        '
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务的出口流量 {{
+        $value }}
+    expr: round(rate(mysql_global_status_bytes_sent{job = "MYSQL"}[5m]) /1024*100)/100
+      >10000
+    for: 2m
+    labels:
+      severity: Warning
+  - alert: MySQL监控写操作速率
+    annotations:
+      description: '实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务当前写操作速率过快当前值为
+        {{ $value }}
+
+        '
+      summary: '实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务当前写操作速率过快当前值为
+        {{ $value }}
+
+        '
+    expr: "sum(rate(mysql_global_status_commands_total{command=~\"insert|update|delete\"\
+      ,job = \"MYSQL\"}[5m])) without (command)  \n> 3000"
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: MySQL监控慢查询
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务的慢查询为
+        {{ $value }}
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务的慢查询为 {{
+        $value }}
+    expr: rate(mysql_global_status_slow_queries{job = "MYSQL"}[5m]) > 100
+    for: '0'
+    labels:
+      severity: High
+  - alert: MySQL监控查询速率
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务的查询速率为
+        {{ $value }}
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务的查询速率为
+        {{ $value }}
+    expr: rate(mysql_global_status_questions{job = "MYSQL"}[5m]) > 5000
+    for: 5m
+    labels:
+      severity: Warning
+  - alert: MySQL监控可用连接数
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务可用连接数为
+        {{ $value }}
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务可用连接数为
+        {{ $value }}
+    expr: mysql_global_variables_max_connections{job = "MYSQL"} - mysql_global_status_threads_connected{job
+      = "MYSQL"} < 3000
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: MySQL监控缓冲池利用率
+    annotations:
+      description: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务缓冲池利用率为
+        {{ $value }}%
+      summary: 实例为{{ $labels.show_name }} ip为{{ $labels.host_ip }}主机mysql服务缓冲池利用率为
+        {{ $value }}%
+    expr: round((sum(mysql_global_status_buffer_pool_pages) without (state) - sum(mysql_global_status_buffer_pool_pages{state="free"})
+      without (state)) / sum(mysql_global_status_buffer_pool_pages) without (state)
+      *100)
+    for: '0'
+    labels:
+      severity: Warning

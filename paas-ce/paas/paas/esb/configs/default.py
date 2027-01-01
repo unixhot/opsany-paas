@@ -7,28 +7,28 @@ http://opensource.org/licenses/MIT
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 """ # noqa
 
-from django.utils.translation import pgettext, gettext
+from django.utils.translation import gettext, gettext_lazy, pgettext
 
 
 menu_items = [
     {
         'name': 'manager_index',
-        'label': pgettext('menu', '简介'),
+        'label': gettext_lazy('简介'),
         'path': 'manager.index'
     },
     {
         'name': 'system_manager',
-        'label': pgettext('menu', '系统管理'),
+        'label': gettext_lazy('系统管理'),
         'path': 'manager.system.list',
     },
     {
         'name': 'channel_manager',
-        'label': pgettext('menu', '通道管理'),
+        'label': gettext_lazy('通道管理'),
         'path': 'manager.channel.list',
     },
     {
         'name': 'buffet_manager',
-        'label': pgettext('menu', '自助接入'),
+        'label': gettext_lazy('自助接入'),
         'path': 'manager.buffet_comp.list',
     },
     # {
@@ -38,12 +38,12 @@ menu_items = [
     # },
     {
         'name': 'user_guide',
-        'label': pgettext('menu', '使用指南'),
+        'label': gettext_lazy('使用指南'),
         'path': 'guide.page.index',
     },
     {
         'name': 'api_docs',
-        'label': pgettext('menu', 'API文档'),
+        'label': gettext_lazy('API文档'),
         'path': 'esb_api_docs',
     },
     # {
@@ -63,8 +63,8 @@ BK_SYSTEMS = {
     },
     'BK_PAAS': {
         'name': 'BK_PAAS',
-        'label': gettext('蓝鲸开发者中心'),
-        'remark': gettext('蓝鲸开发者中心'),
+        'label': gettext('开发中心'),
+        'remark': gettext('开发中心'),
     },
     'CC': {
         'name': 'CC',

@@ -13,6 +13,8 @@ class GetWorkOrderTempList(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取工单模板列表") }}
+
     ### 功能描述
 
     获取工单模板列表
@@ -33,7 +35,13 @@ class GetWorkOrderTempList(Component):
     | name_or_describe   | string | 否    | 名字和描述模糊搜索 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/workbench/get_work_order_temp_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&current=xxx&pageSize=xxx&folder_id=xxx&data_type=xxx&username=xxx&form_fields=xxx&name_or_describe=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -44,6 +52,13 @@ class GetWorkOrderTempList(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_work_order_temp_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&current=xxx&pageSize=xxx&folder_id=xxx&data_type=xxx&username=xxx&form_fields=xxx&name_or_describe=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

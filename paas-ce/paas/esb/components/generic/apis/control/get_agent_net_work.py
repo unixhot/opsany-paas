@@ -13,6 +13,8 @@ class GetAgentNetWork(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("查询节点端口情况") }}
+
     ### 功能描述
 
     获取Agent的端口情况
@@ -39,7 +41,13 @@ class GetAgentNetWork(Component):
     | ip | string | 是  | ip |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_agent_net_work/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&name=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -50,6 +58,13 @@ class GetAgentNetWork(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_agent_net_work/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&name=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

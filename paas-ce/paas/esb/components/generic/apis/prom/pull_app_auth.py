@@ -12,6 +12,8 @@ class PullAppAuth(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("推送应用平台授权") }}
+
     ### 功能描述
 
     推送应用平台权限
@@ -26,7 +28,19 @@ class PullAppAuth(Component):
     | app_dict | str | 是    |  数据 |
     | data_type | list | 是    | 数据类型（count | data） |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "app_dict": "xxx",
+        "data_type": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +51,15 @@ class PullAppAuth(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/pull_app_auth/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "app_dict": "xxx", "data_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

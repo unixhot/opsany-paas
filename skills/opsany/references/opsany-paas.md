@@ -1,4 +1,8 @@
-#OpsAny平台PaaS架构
+# OpsAny平台PaaS架构
+
+> **适用版本**：OpsAny 2.x（文中 Django 1.8.11 为旧版技术栈记录）
+> **最后更新**：2026-10　|　对应工具集：opsany-mcp-server 2.3.x
+> 本文为背景资料，**与 [SKILL.md](../SKILL.md) 冲突时以 SKILL.md 为准**（本文只讲原理，工具参数见 mcp-tools.md）。
 
 ## PaaS平台中的paas服务
 
@@ -17,7 +21,7 @@ paas服务是PaaS平台中的开发者中心及web工作台的功能。
 
 **技术栈**
 
-- framework: Django 1.8.11
+- framework: Django 1.8.11（历史记录；当前后端为 Django 4.2.x）
 - template: mako
 - database: mysql
 
@@ -44,7 +48,7 @@ login服务是统一登录服务
 
 **技术栈**
 
-- framework: Django 1.8.11
+- framework: Django 1.8.11（历史记录；当前后端为 Django 4.2.x）
 - database: mysql
 
 
@@ -63,7 +67,7 @@ appengine目录是PaaS平台中, 负责托管 SaaS 应用的后台服务模块�
 
 **技术栈**
 
-- framework: Django 1.8.11
+- framework: Django 1.8.11（历史记录；当前后端为 Django 4.2.x）
 - database: mysql
 
 **依赖说明**
@@ -84,7 +88,7 @@ API网关的主要作用是：
 
 **技术栈**
 
-- framework: Django 1.8.11
+- framework: Django 1.8.11（历史记录；当前后端为 Django 4.2.x）
 - database: mysql
 - cache: redis
 

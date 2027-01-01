@@ -125,7 +125,7 @@ replace_ip(){
 }
 
 restart_paas(){
-    service_list='opsany-paas-paas opsany-paas-login opsany-paas-esb opsany-paas-appengine opsany-paas-websocket opsany-paas-proxy opsany-base-openresty'
+    service_list='opsany-paas-paas opsany-paas-login opsany-paas-esb opsany-paas-appengine opsany-paas-websocket opsany-proxy-opsant opsany-paas-proxy opsany-base-openresty'
     for service in $service_list;do
         shell_log "Restart $service" && docker restart $service;
     done

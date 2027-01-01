@@ -18,5 +18,6 @@ urlpatterns = [
     path('user/', include([
         path('info/', views.ModifyUserInfoView.as_view(), name='modify_user_info'),
         path('password/', views.PasswordChangeView.as_view(), name='change_password'),
+        path('language/', views.LanguageSettingView.as_view(), name='change_language'),
     ]))
 ]

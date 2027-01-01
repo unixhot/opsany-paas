@@ -13,6 +13,8 @@ class ImportGrainsFromControl(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("从管控平台导入Grains信息") }}
+
     ### 功能描述
 
     导入Grains信息
@@ -60,6 +62,14 @@ class ImportGrainsFromControl(Component):
             ...
         }
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/import_grains_from_control/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "grains_data": "xxx"}'
     ```
 
     """

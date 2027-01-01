@@ -13,6 +13,8 @@ class ModelDataUpdate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("资源仓库修改数据") }}
+
     ### 功能描述
 
     资源仓库修改数据
@@ -60,6 +62,14 @@ class ModelDataUpdate(Component):
             ...
         }
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/model_data_update/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "model_code": "xxx", "parent_inst": "xxx", "code": "xxx", "data": "xxx"}'
     ```
 
     """

@@ -13,6 +13,8 @@ class PostNexusProject(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("制品库下载") }}
+
     ### 功能描述
 
     制品库下载
@@ -28,11 +30,40 @@ class PostNexusProject(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
 
-    ```python
-
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "download_url": "xxx"
+    }
     ```
+
+### 返回结果示例
+
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/repo/post_nexus_project/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "download_url": "xxx"}'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

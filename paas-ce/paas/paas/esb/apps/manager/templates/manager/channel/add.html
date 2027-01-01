@@ -54,8 +54,8 @@
 {% endblock %}
 
 {% block footer %}
-<script src="{{ STATIC_URL }}esb/js/esb_add_system.{{JS_SUFFIX}}"></script>
-<script src="{{ STATIC_URL }}esb/js/channel.{{JS_SUFFIX}}"></script>
+<script src="{{ STATIC_URL }}esb/js/esb_add_system.{{JS_SUFFIX}}?v={{ STATIC_VERSION }}"></script>
+<script src="{{ STATIC_URL }}esb/js/channel.{{JS_SUFFIX}}?v={{ STATIC_VERSION }}"></script>
 <script type="text/javascript">
 $(function() {
     $('button.cancel').bind('click', function() {

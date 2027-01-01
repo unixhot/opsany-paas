@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import os
 from urllib import parse
 
 from config import RUN_VER
@@ -72,8 +73,9 @@ MONGO_CONN = mongoengine.connect(
         port=int("MONGO_SERVER_PORT"),
         username=APP_CODE,
         password="MONGO_JOB_PASSWORD",
+        # 🔴 pymongo 4：不传 authSource 默认用 admin 库认证，而用户建在业务库 → code 18
+        authentication_source=os.getenv("MONGO_AUTH_SOURCE", APP_CODE),
         connect=False
-        # authentication_source="admin",           # 进行身份认证的数据库，通常这个数据库为admin
 )
 
 # Elastic APM
@@ -93,3 +95,10 @@ FRONTEND_ELASTIC_APM = {
     "FRONTEND_ENABLED": 'false',
     'FRONTEND_ENVIRONMENT': 'prod',
 }
+
+# ---- CORS 收紧：生产同源部署，禁止任意源携带凭据（缺陷 D-01）----
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False      # 旧名兼容：django-cors-headers 4.7 仍会读取该别名
+CORS_ALLOWED_ORIGINS = ()
+CORS_ORIGIN_WHITELIST = ()
+CORS_ALLOW_CREDENTIALS = False

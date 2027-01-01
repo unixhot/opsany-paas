@@ -13,6 +13,8 @@ class PostShell(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("执行命令") }}
+
     ### 功能描述
 
     执行命令
@@ -51,6 +53,15 @@ class PostShell(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_shell/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_list": "xxx", "command": "xxx", "timeout": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

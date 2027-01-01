@@ -14,6 +14,8 @@ class SyncRbacUserGroup(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("同步指定用户或用户组") }}
+
     ### 功能描述
 
     同步指定用户或用户组
@@ -37,6 +39,10 @@ class SyncRbacUserGroup(Component):
             {"username": "huxingqi", "chname": "胡兴起"}
         ]
     }
+    ```text
+    /c/compapi/bastion/sync_rbac_user_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&sync_type=xxx&data_info=xxx
+    ```
+
     ### 返回结果示例
 
     ```python
@@ -50,6 +56,13 @@ class SyncRbacUserGroup(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/bastion/sync_rbac_user_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&sync_type=xxx&data_info=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

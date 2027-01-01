@@ -153,9 +153,9 @@ jQuery.fn.pagination = function(opt){
             }
             //创建上一页链接
             if(opts.current_page>1){
-                append_item(opts.current_page-1,{text:"上一页", classes:"prev"});
+                append_item(opts.current_page-1,{text:(window.I18N&&window.I18N.prev)||"上一页", classes:"prev"});
             }else{
-                append_item(opts.current_page+1,{text:"上一页", classes:"disabled"});
+                append_item(opts.current_page+1,{text:(window.I18N&&window.I18N.prev)||"上一页", classes:"disabled"});
             }
 
 
@@ -191,9 +191,9 @@ jQuery.fn.pagination = function(opt){
             }
             //创建下一页链接
             if(opts.current_page<np){
-                append_item(opts.current_page+1,{text:"下一页", classes:"next"});
+                append_item(opts.current_page+1,{text:(window.I18N&&window.I18N.next)||"下一页", classes:"next"});
             }else{
-                append_item(opts.current_page+1,{text:"下一页", classes:"disabled"});
+                append_item(opts.current_page+1,{text:(window.I18N&&window.I18N.next)||"下一页", classes:"disabled"});
             }
 
             if (total_num == 0){

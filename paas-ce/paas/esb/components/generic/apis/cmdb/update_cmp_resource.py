@@ -13,6 +13,8 @@ class UpdateCmpResource(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("同步云管资源") }}
+
     ### 功能描述
 
     更新云管资源
@@ -25,7 +27,18 @@ class UpdateCmpResource(Component):
     | resource_type | string | 是  | 资源类型 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "resource_type": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -36,6 +49,15 @@ class UpdateCmpResource(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/update_cmp_resource/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "resource_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

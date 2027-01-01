@@ -13,6 +13,8 @@ class GetControlAgentInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取管控平台的节点信息") }}
+
     ### 功能描述
 
     获取管控平台Agent列表
@@ -36,7 +38,13 @@ class GetControlAgentInfo(Component):
     | group_level | string | 是  | 获取主机分组深度 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_control_agent_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&system_type=xxx&host_type=xxx&group_type=xxx&name=xxx&show_name=xxx&ip=xxx&search_type=xxx&search_data=xxx&group_level=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -47,6 +55,13 @@ class GetControlAgentInfo(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_control_agent_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&system_type=xxx&host_type=xxx&group_type=xxx&name=xxx&show_name=xxx&ip=xxx&search_type=xxx&search_data=xxx&group_level=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

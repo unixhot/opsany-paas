@@ -31,10 +31,10 @@ def healthz(request):
 
 def check_settings():
     """检查 settings 配置"""
-    # 不能为空
+    # 不能为空。OpsAny CE 只部署 Login/PaaS，不部署蓝鲸 CC / FTA，
+    # HOST_CC / HOST_FTA 默认为空是正常形态，不再作为启动/自检阻塞项。
     no_empty_settings_key = [
         'ESB_TOKEN', 'PAAS_HOST', 'HOST_BK_LOGIN',
-        'HOST_CC', 'HOST_FTA',
     ]
     for key in no_empty_settings_key:
         if not getattr(settings, key, ''):
@@ -74,8 +74,11 @@ def check_redis():
 def check_third_api():
     """检查第三方系统API"""
     check_bk_login_api()
-    check_cc_api()
-    check_fta_api()
+    # CC / FTA 仅在显式配置了地址时才探测，避免未部署该系统的环境自检误报
+    if getattr(settings, 'HOST_CC', ''):
+        check_cc_api()
+    if getattr(settings, 'HOST_FTA', ''):
+        check_fta_api()
 
 
 def check_bk_login_api():

@@ -13,6 +13,8 @@ class RegisterConsulBlackbox(Component):
     """
     apiMethod PUT
 
+    apiLabel {{ _("注册或注销consul服务") }}
+
     ### 功能描述
 
     注册或注销consul服务
@@ -26,7 +28,18 @@ class RegisterConsulBlackbox(Component):
     | ----- | ------ | ---- | -------- |
     | register_dict | dict | 是    | 注册/注销consul服务相关信息 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "register_dict": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +50,15 @@ class RegisterConsulBlackbox(Component):
         "message": "操作成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/register_consul_blackbox/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "register_dict": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

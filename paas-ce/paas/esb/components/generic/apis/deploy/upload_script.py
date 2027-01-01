@@ -13,6 +13,8 @@ class UploadScript(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("持续部署上传脚本") }}
+
     ### 功能描述
 
     持续部署上传脚本
@@ -50,6 +52,15 @@ class UploadScript(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/upload_script/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "file": "xxx"}'
+    ```
+
     """
 
 

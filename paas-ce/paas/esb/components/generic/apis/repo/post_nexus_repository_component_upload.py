@@ -13,6 +13,8 @@ class PostNexusRepositoryComponentUpload(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("上传制品") }}
+
     ### 功能描述
 
     上传制品
@@ -30,7 +32,20 @@ class PostNexusRepositoryComponentUpload(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "repository_id": "xxx",
+        "filename": "xxx",
+        "file": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +55,15 @@ class PostNexusRepositoryComponentUpload(Component):
         "successcode": 20001
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/repo/post_nexus_repository_component_upload/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "repository_id": "xxx", "filename": "xxx", "file": "xxx"}'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

@@ -13,6 +13,8 @@ class ProblemInfo(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("查询监控问题信息") }}
+
     ### 功能描述
 
     查询监控问题信息
@@ -57,6 +59,15 @@ class ProblemInfo(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/problem_info/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "page": "xxx", "pageSize": "xxx", "filter": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

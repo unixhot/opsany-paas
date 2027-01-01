@@ -14,6 +14,8 @@ class RunJobById(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("根据作业ID执行作业") }}
+
     ### 功能描述
 
     根据作业ID执行作业
@@ -46,6 +48,15 @@ class RunJobById(Component):
         "status_code": 0,
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/job/run_job_by_id/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "job_id": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -16,6 +16,8 @@ class GetAllHost(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取所有主机") }}
+
     ### 功能描述
 
     获取所有主机
@@ -31,7 +33,13 @@ class GetAllHost(Component):
     | search_type | str | 否   | 筛选字段 |
     | search_data | str | 否   | 筛选数据 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_all_host/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -44,6 +52,13 @@ class GetAllHost(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_all_host/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

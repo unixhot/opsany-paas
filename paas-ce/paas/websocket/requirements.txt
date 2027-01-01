@@ -27,3 +27,4 @@ uvicorn==0.35.0
 gevent==24.11.1
 gunicorn==23.0.0
 websockets==15.0.1
+openpyxl==3.1.5

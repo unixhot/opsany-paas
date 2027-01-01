@@ -1,0 +1,25 @@
+{
+  "_comment": [
+    "opsany-saas-code（Go 版）的运行期配置模板。",
+    "安装/更新脚本会用 sed 替换下面的占位符，然后挂载到容器 /opt/opsany/code/config.json，",
+    "由 supervisor 以 `code-go -config /opt/opsany/code/config.json` 传入。",
+    "做法与 Django 版的 code-init.py / code-prod.py 一致，只是把 .py 换成了 JSON。",
+    "⚠️ 替换前这个文件不是合法 JSON（mysql_port 的占位符没有引号，因为 Go 侧是 int）。",
+    "   必须先经脚本 sed 生成再使用，不要直接挂载未替换的模板。",
+    "⚠️ 没有列出的键一律用程序内置默认值（json.Unmarshal 只覆盖出现过的字段），",
+    "   例如 listen_addr / git_project_root / lfs_enabled 都不需要写。",
+    "⚠️ 绝对不要加 bk_token —— 它的语义是「用配置里的 token 覆盖浏览器 cookie」，",
+    "   只在本地开发用来免登录，生产注入会让所有访问者变成同一个用户。"
+  ],
+  "bk_url": "https://DOMAIN_NAME",
+  "paas_esb_url": "http://PAAS_ESB_IP:8002",
+  "paas_login_url": "http://PAAS_LOGIN_IP:8003",
+  "app_code": "code",
+  "app_secret": "CODE_SECRET_KEY",
+  "mysql_host": "MYSQL_SERVER_IP",
+  "mysql_port": MYSQL_SERVER_PORT,
+  "mysql_user": "code",
+  "mysql_password": "MYSQL_OPSANY_CODE_PASSWORD",
+  "mysql_db": "code",
+  "site_url": "/o/code/"
+}

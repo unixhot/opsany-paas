@@ -13,6 +13,8 @@ class RunPipelineTaskV3(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("执行流水线") }}
+
     ### 功能描述
 
     执行流水线
@@ -56,6 +58,15 @@ class RunPipelineTaskV3(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/pipeline/run_pipeline_task_v3/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "application_name": "xxx", "job_name": "xxx", "parameters": "xxx", "req_source": "xxx", "app_from": "xxx"}'
+    ```
+
     """
 
 

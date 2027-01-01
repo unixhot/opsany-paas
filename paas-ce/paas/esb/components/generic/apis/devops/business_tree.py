@@ -13,6 +13,8 @@ class BusinessTree(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取业务树") }}
+
     ### 功能描述
 
     获取应用平台业务树
@@ -21,7 +23,21 @@ class BusinessTree(Component):
     {{ common_args_desc }}
 
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | data_type | string | 否 | - |
+    | tree_depth | string | 否 | - |
+    | auth_user | string | 否 | - |
+    | search_type | string | 否 | - |
+    | search_data | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/devops/business_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&tree_depth=xxx&auth_user=xxx&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -32,6 +48,13 @@ class BusinessTree(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/devops/business_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&tree_depth=xxx&auth_user=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

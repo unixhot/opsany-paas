@@ -13,6 +13,8 @@ class GetPromTable(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取prom表格视图指标数据") }}
+
     ### 功能描述
 
     从Prometheus获取表格视图的指标数据
@@ -28,7 +30,19 @@ class GetPromTable(Component):
     | query | string | 否  | 查询promQL语句 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "query": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +53,15 @@ class GetPromTable(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/get_prom_table/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "query": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

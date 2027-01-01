@@ -14,6 +14,8 @@ class PutRepo(Component):
     """
     apiMethod PUT
 
+    apiLabel {{ _("修改制品库权限") }}
+
     ### 功能描述
 
     修改制品库权限
@@ -31,7 +33,21 @@ class PutRepo(Component):
     | describe | str | 否 | 描述 |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "code": 1,
+        "repository_id": "xxx",
+        "inner": true,
+        "describe": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +56,15 @@ class PutRepo(Component):
         "message": "信息更新成功",
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/repo/put_repo/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "code": 1, "repository_id": "xxx", "inner": "xxx", "describe": "xxx"}'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

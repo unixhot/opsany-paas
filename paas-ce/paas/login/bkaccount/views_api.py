@@ -9,6 +9,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 import json
 
+from django.conf import settings
 from django.utils.translation import gettext as _
 from django.views.generic import View
 
@@ -20,13 +21,16 @@ from bkaccount.forms import PasswordForm, BaseUserInfoForm, WeixinInfoForm
 from bkaccount.models import BkUser
 from bkaccount.utils import validate_bk_token, is_request_from_esb
 from bkaccount.constants import ApiErrorCodeEnum
-from bkaccount.opsany_user_auth import OpsAnyRbacUserAuth
+from bkaccount.opsany_user_auth import OpsAnyRbacUserAuth, normalize_login_language
 
 
 class CheckLoginView(LoginExemptMixin, View):
     def get(self, request):
         # 验证Token参数
-        data = request.GET.dict()
+        data = request.GET.dict() or {}
+        token_name = getattr(settings, "BK_COOKIE_NAME", "bk_token")
+        if token_name not in data:
+            data.update({token_name: request.COOKIES.get(token_name)})
         is_valid, user, message = validate_bk_token(data)
         if not is_valid:
             return ApiV1FailJsonResponse(message, code=ApiErrorCodeEnum.PARAM_NOT_VALID)
@@ -35,6 +39,15 @@ class CheckLoginView(LoginExemptMixin, View):
 
 class GetVxWorkConfigView(LoginExemptMixin, View):
     def get(self, request):
+        # 仅允许已登录用户或内部 ESB 调用；登录页渲染企业微信配置走 auth-config 白名单，
+        # 不依赖本接口。
+        if not is_request_from_esb(request):
+            data = request.GET.dict()
+            token_name = getattr(settings, "BK_COOKIE_NAME", "bk_token")
+            data.setdefault(token_name, request.COOKIES.get(token_name))
+            is_valid, _user, message = validate_bk_token(data)
+            if not is_valid:
+                return ApiV1FailJsonResponse(_("用户未登录或登录已过期"), code=ApiErrorCodeEnum.PARAM_NOT_VALID)
         domain = request.GET.get("domain", "")
         res, data = OpsAnyRbacUserAuth().get_vx_work_config(domain)
         if res:
@@ -48,10 +61,12 @@ class GetVxWorkConfigView(LoginExemptMixin, View):
 class GetAuthConfigView(LoginExemptMixin, View):
     def get(self, request):
         auth_type = request.GET.get("auth_type", "")
-        res, data = OpsAnyRbacUserAuth().get_auth_config(auth_type)
+        language = normalize_login_language(request.COOKIES.get("opsany_language"))
+        res, data = OpsAnyRbacUserAuth().get_auth_config(auth_type, language=language)
         if res:
+            from login.login_views import _sanitize_auth_config
             return ApiV1OKJsonResponse(_("获取配置信息成功"), data={
-                "data": data
+                "data": _sanitize_auth_config(data)
             })
         return ApiV1FailJsonResponse(data, code=ApiErrorCodeEnum.PARAM_NOT_VALID)
 

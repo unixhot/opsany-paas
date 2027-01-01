@@ -15,22 +15,7 @@ from django.test.client import RequestFactory
 
 from account.models import BkUser
 from common.utils import setup_view
-from guide.views import NewbieView, ServiceIntroductionView
-
-
-class ServiceIntroductionViewTestCase(TestCase):
-    def setUp(self):
-        self.factory = RequestFactory()
-        self.user = BkUser.objects.create_user('test', password='test123')
-
-    def test_get(self):
-        request = self.factory.get('/guide/services/')
-        request.user = self.user
-
-        view = ServiceIntroductionView.as_view()
-        response = view(request)
-
-        self.assertEqual(response.status_code, 200)
+from guide.views import NewbieView
 
 
 class NewbieTestCase(TestCase):
@@ -44,7 +29,7 @@ class NewbieTestCase(TestCase):
         request.user = self.user
 
         # test requests
-        view = ServiceIntroductionView.as_view()
+        view = NewbieView.as_view()
         response = view(request)
         self.assertEqual(response.status_code, 200)
 

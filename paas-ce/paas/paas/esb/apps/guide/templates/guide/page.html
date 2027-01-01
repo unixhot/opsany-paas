@@ -2,14 +2,24 @@
 {% load i18n %}
 
 {% block header %}
-    <link href='{{ STATIC_URL }}esb/css/md2html.{{CSS_SUFFIX}}' rel="stylesheet">
+    <style>
+    /* 独立访问时保持原来的 1200px 版式；
+       被开发中心内嵌时（见 paas 的 esb_portal）改成自适应宽度 */
+    .guide-layout { width: 1200px; }
+    .guide-layout .guide-layout-side { width: 200px !important; }
+    .guide-layout .guide-layout-main { width: 1000px !important; }
+    html.in-embed .guide-layout { width: auto; }
+    html.in-embed .guide-layout .guide-layout-side { width: 200px !important; }
+    html.in-embed .guide-layout .guide-layout-main { width: auto !important; }
+    </style>
+    <link href='{{ STATIC_URL }}esb/css/md2html.{{CSS_SUFFIX}}?v={{ STATIC_VERSION }}' rel="stylesheet">
 {% endblock %}
 
 {% block main %}
 <div class="panel panel-default">
     <div class="panel-body" style="padding: 0">
-        <div  style="display: table; margin: 0;width: 1200px !important;">
-            <div class="col-md-2 table-cell" style="padding: 0; background: #f9f9f9; border-right: 1px solid #e6e6e6;width: 200px !important; overflow:hidden;">
+        <div class="guide-layout" style="display: table; margin: 0;">
+            <div class="col-md-2 table-cell guide-layout-side" style="padding: 0; background: #f9f9f9; border-right: 1px solid #e6e6e6; overflow:hidden;">
                 <div class="left-sidebar">
                     <ul class="nav nav-sidebar left-nav-menus" style="padding-top: 0;">
                         {% for name, title in pages %}
@@ -27,7 +37,7 @@
                 </script>
             </div>
 
-            <div class="col-md-10 table-cell" style="width: 1000px !important;">
+            <div class="col-md-10 table-cell guide-layout-main">
                 <div class="document">
                     <div class="padding-body">
                         {{ html_part|safe }}

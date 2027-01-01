@@ -20,14 +20,9 @@ class UserAuthValidator(BaseValidator):
         super(UserAuthValidator, self).__init__(*args, **kwargs)
 
     def validate(self, request):
+        request.auth_by_user_token = False
         kwargs = request.kwargs
         app_code = request.app_code
-
-        access_token = kwargs.get('bk_access_token')
-        if access_token:
-            token_info = self.validate_access_token(app_code, access_token)
-            self.sync_current_username(request, token_info['username'])
-            return
 
         bk_token = kwargs.get('bk_token')
         if bk_token:
@@ -36,13 +31,19 @@ class UserAuthValidator(BaseValidator):
             if not check_result['result']:
                 msg = check_result.get("message")
                 raise ValidationError(f'User authentication failed, please check if the bk_token is valid({msg})')
+            request.auth_by_user_token = True
             self.sync_current_username(request, check_result.get('data', {}).get('username', ''))
             return
 
         username = kwargs.get('bk_username') or kwargs.get('username')
-        if username and FunctionControllerClient.is_skip_user_auth(app_code):
+        app_secret = request.kwargs.get('bk_app_secret') or request.kwargs.get('app_secret')
+        if app_code and app_secret:
             self.sync_current_username(request, username)
             return
+
+        # if username and FunctionControllerClient.is_skip_user_auth(app_code, username):
+        #     self.sync_current_username(request, username)
+        #     return
 
         raise ValidationError('User authentication failed, please provide a valid user identity, such as bk_token, bk_username')  # noqa
 

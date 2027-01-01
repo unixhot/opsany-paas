@@ -13,6 +13,8 @@ class GetMetricInstallPackageLogToProm(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取安装指标采集日志") }}
+
     ### 功能描述
 
     获取数据接入，下载指标插件安装包日志
@@ -28,7 +30,13 @@ class GetMetricInstallPackageLogToProm(Component):
     | log_type | string | 是  | 日志类型 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_metric_install_package_log_to_prom/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&request_id=xxx&log_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class GetMetricInstallPackageLogToProm(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_metric_install_package_log_to_prom/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&request_id=xxx&log_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

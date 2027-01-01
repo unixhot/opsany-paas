@@ -50,11 +50,47 @@ class OpsAnyApi:
         self.session.verify = False
         self.username = username
         self.password = password
-        self.init_alert_rule_url = "/{}/prom//api/prom/v0_1/init-alert-rule/"
-        self.init_notify_policy_url = "/{}/prom//api/prom/v0_1/init-notify-policy/"
         self.run_env = "o" if env == "prod" else "t"
         self.login_url = self.paas_domain + "/login/api/v3/login/"
         self.status, self.token, self.csrfmiddlewaretoken = self.login()
+        # 社区版 4.0 把「应用监控(prom)」并入了 monitor，接口挂在
+        # /{o}/monitor/api/monitor/v0_1/prom/ 下；企业版 prom 仍是独立 SaaS，
+        # 路径为 /{o}/prom//api/prom/v0_1/。这里按实际可达性自动选择，两边共用本脚本。
+        self.api_prefix = self.detect_api_prefix()
+        self.init_alert_rule_url = self.api_prefix + "init-alert-rule/"
+        self.init_notify_policy_url = self.api_prefix + "init-notify-policy/"
+
+    def api_prefix_candidates(self):
+        return [
+            "/{}/monitor/api/monitor/v0_1/prom/".format(self.run_env),
+            "/{}/prom//api/prom/v0_1/".format(self.run_env),
+        ]
+
+    def detect_api_prefix(self):
+        for prefix in self.api_prefix_candidates():
+            url = self.paas_domain + prefix + "get-prom-tree/"
+            try:
+                resp = self.session.get(url, verify=False, timeout=15)
+                if (resp.text or "").lstrip().startswith("{"):
+                    return prefix
+            except Exception:
+                continue
+        # 都探测不到（比如登录失败）时按社区版路径继续，让后续调用打印明确的错误
+        return self.api_prefix_candidates()[0]
+
+    def sync_prom(self):
+        """把「管控平台 - 数据接入」维护的 Prometheus 实例同步到 prom 自己的实例表。
+
+        新装环境 prom_controller_prom 是空表（实例原本由独立 prom SaaS 自己建），
+        不同步的话初始化会报「Prometheus Server不存在」。接口本身幂等，可重复调用。
+        """
+        url = self.paas_domain + self.api_prefix + "get-prom-tree/"
+        try:
+            self.session.get(url, verify=False, timeout=60)
+            return True
+        except Exception as e:
+            print("Sync prometheus instance failed: {}".format(str(e)))
+            return False
 
     def login(self, verify_code=""):
         try:
@@ -80,7 +116,7 @@ class OpsAnyApi:
 
 
     def init_alert_rule(self, prom, name, yml_str):
-        api = self.paas_domain + self.init_alert_rule_url.format(self.run_env)
+        api = self.paas_domain + self.init_alert_rule_url
         try:
             data = {
                 "prom": prom,
@@ -100,7 +136,7 @@ class OpsAnyApi:
 
     def init_notify_policy(self, data):
         name = data.get("name")
-        api = self.paas_domain + self.init_notify_policy_url.format(self.run_env)
+        api = self.paas_domain + self.init_notify_policy_url
         try:
             res = self.session.post(api, data=json.dumps(data), verify=False)
             try:
@@ -129,7 +165,7 @@ class OpsAnyApi:
                     ", ".join(list(target_file_dict.keys())), len(target_file_dict)))
                 return target_file_dict
             else:
-                print("Not find valid file.")
+                print("Not find valid file in {}, please check the directory.".format(target_path))
                 return {}
                 # sys.exit(0)
         except Exception as e:
@@ -138,11 +174,39 @@ class OpsAnyApi:
             return {}
 
 
+def resolve_target_path(target_path):
+    """解析告警规则目录。
+
+    安装脚本在不同目录下调起本脚本（cd /opt/opsany 或 cd /opt/opsany/init），
+    相对路径容易落空，这里按常见位置依次尝试，命中即用。
+    """
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    cwd = os.getcwd()
+    candidates = [
+        target_path,
+        os.path.join(cwd, "init", "alert-rules"),
+        os.path.join(cwd, "alert-rules"),
+        os.path.join(script_dir, "alert-rules"),
+        os.path.join(os.path.dirname(script_dir), "init", "alert-rules"),
+    ]
+    for path in candidates:
+        if path and os.path.isdir(path):
+            return os.path.abspath(path)
+    return target_path
+
+
 def run(domain, paas_username, paas_password, prom_name, notify_name, target_path="./alert-rules", env="prod"):
     api = OpsAnyApi(domain, paas_username, paas_password, env=env)
+    if not api.status:
+        print("初始化应用监控失败: 登录 OpsAny 失败, {}".format(api.token))
+        return
+
+    # 先把「数据接入」里的 Prometheus 实例同步到 prom 实例表，否则后面会报
+    # 「Prometheus Server不存在」（新装环境该表是空的）
+    api.sync_prom()
 
     # 初始化应用监控告警规则
-    alert_yml_dict = api.get_alert_rule_list(target_path)
+    alert_yml_dict = api.get_alert_rule_list(resolve_target_path(target_path))
     success, error = 0, 0
     error_message = ""
     for k, v in alert_yml_dict.items():
@@ -176,7 +240,7 @@ if __name__ == "__main__":
     options = parameter.parse_args()
     prom_name = "内置Prometheus"  # 管控平台-采控管理-Prometheus实例名称
     notify_name = "默认通知策略"  # 应用监控-通知规则-名称
-    rules_path = "alert-rules"
+    rules_path = "init/alert-rules"
     run(options.domain, options.paas_username, options.paas_password, prom_name, notify_name, target_path=rules_path, env="prod")
     # 初始化 告警规则和通知规则
     # python init_alert_rule.py  --domain https://DOMAIN --paas_username admin --paas_password 123456

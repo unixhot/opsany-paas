@@ -20,8 +20,10 @@ LOG_LEVEL = 'ERROR'
 # import logging
 # logging.getLogger('app').setLevel('INFO')
 
-#GUACD_HOST = '127.0.0.1'
-#GUACD_PORT = '4822'
+# 发布主机连通性检测由 bastion 直连 guacd（不经 websocket）；
+# 容器部署时由安装脚本替换为宿主机地址（与 websocket 侧 GUACD_HOST 同源）。
+GUACD_HOST = os.getenv('GUACD_HOST', 'BASTION_GUACD_HOST')
+GUACD_PORT = os.getenv('GUACD_PORT', '4822')
 FOOT_CLIENT_IP = "BASTION_FOOT_CLIENT_IP"
 FOOT_CLIENT_PORT = "BASTION_FOOT_CLIENT_PORT"
 FOOT_MYSQL_CLIENT_PORT = "33060"
@@ -127,3 +129,10 @@ FRONTEND_ELASTIC_APM = {
     "FRONTEND_ENABLED": 'false',
     'FRONTEND_ENVIRONMENT': 'prod',
 }
+
+# ---- CORS 收紧：生产同源部署，禁止任意源携带凭据（缺陷 D-01）----
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False      # 旧名兼容：django-cors-headers 4.7 仍会读取该别名
+CORS_ALLOWED_ORIGINS = ()
+CORS_ORIGIN_WHITELIST = ()
+CORS_ALLOW_CREDENTIALS = False

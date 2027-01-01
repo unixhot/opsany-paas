@@ -69,12 +69,14 @@ ApiErrorCodeEnumV2 = enum(
 
 LanguageEnum = enum(
     ZH_CN='zh-hans',
+    ZH_TW='zh-hant',
     EN='en'
 )
 
 LANGUAGE_CHOICES = [
-    (LanguageEnum.ZH_CN, _("中文")),
-    (LanguageEnum.EN, _("英文"))
+    (LanguageEnum.ZH_CN, _("简体中文")),
+    (LanguageEnum.ZH_TW, _("繁體中文")),
+    (LanguageEnum.EN, _("English"))
 ]
 
 TIME_ZONE_LIST = pytz.common_timezones

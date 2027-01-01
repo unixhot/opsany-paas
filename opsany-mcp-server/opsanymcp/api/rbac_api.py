@@ -30,6 +30,13 @@ class RbacApi(BaseObj):
         "domain": "登录域",
     }
 
+    def _user_headers(self, extend=False):
+        """按需叠加扩展字段表头（返回副本，避免污染类属性）"""
+        headers = dict(self.user_headers)
+        if extend:
+            headers.update(self.extend_headers)
+        return headers
+
     def opsany_rbac_get_or_search_all_user(self, **kwargs):
         fun_name = inspect.currentframe().f_code.co_name
         tool_timeout = kwargs.pop("tool_timeout", 30)
@@ -50,25 +57,16 @@ class RbacApi(BaseObj):
             "search_username_or_chname": kwargs.get("search_username_or_chname"),
             "extend": extend,
         }
-        if extend:
-            self.user_headers.update(self.extend_headers)
-        status, user_list, mess = self.call(fun_name, "GET", params=params, body={})
+        status, user_list, mess = self.call(fun_name, "GET", params=params, body={}, timeout=tool_timeout)
         if not status:
             return self.to_json(False, mess)
 
-        if self.real_data_type == "table_header":
-            result = {"columns": self.user_headers, "rows": user_list}
-        else:
-            result = []
-            new_user_list = []
-            for i in user_list:
-                new_user_list.append([str(i.get(h) or "") for h in self.user_headers])
-            for row in new_user_list:
-                row_dict = dict(zip(self.user_headers.values(), row))
-                result.append(row_dict)
-        if not result:
-            return self.to_json(False, "获取当前资源数据为空", result)
-        return self.to_json(True, mess, result)
+        if isinstance(user_list, list) and limit and len(user_list) > limit:
+            # 平台用户可能上千，全量返回会严重消耗上下文；截断时显式告知调用方
+            mess = "{}（共 {} 条，已按 limit={} 截断，需要更多请调大 limit 或使用搜索参数）".format(
+                mess, len(user_list), limit)
+            user_list = user_list[:limit]
+        return self._rows_to_result(user_list, self._user_headers(extend), mess, flatten=False)
 
     def opsany_rbac_get_my_user_info(self, **kwargs):
         fun_name = inspect.currentframe().f_code.co_name
@@ -79,112 +77,50 @@ class RbacApi(BaseObj):
             "username": self.bk_username,
             "extend": extend,
         }
-        if extend:
-            self.user_headers.update(self.extend_headers)
         status, user_list, mess = self.call(fun_name, "GET", params=params, body={}, timeout=tool_timeout)
         if not status:
             return self.to_json(False, mess)
+        return self._rows_to_result(user_list, self._user_headers(extend), mess, flatten=False)
 
-        if self.real_data_type == "table_header":
-            result = {"columns": self.user_headers, "rows": user_list}
-        else:
-            result = []
-            new_user_list = []
-            for i in user_list:
-                new_user_list.append([str(i.get(h) or "") for h in self.user_headers])
-            for row in new_user_list:
-                row_dict = dict(zip(self.user_headers.values(), row))
-                result.append(row_dict)
-        if not result:
-            return self.to_json(False, "获取当前资源数据为空", result)
-        return self.to_json(True, mess, result)
+    def _write_users(self, fun_name, kwargs, action, timeout_default=60):
+        """创建/修改/删除用户的公共流程：入参都是 user_info_list"""
+        tool_timeout = kwargs.pop("tool_timeout", timeout_default)
+        body = {"user_info_list": kwargs.get("user_info_list")}
+        status, user_list, mess = self.call(fun_name, "POST", params={}, body=body, timeout=tool_timeout)
+        if not status:
+            return self.to_json(False, mess)
+        result_headers = {
+            "success_dict": "{}成功信息".format(action),
+            "error_dict": "{}失败信息".format(action),
+        }
+        return self._rows_to_result(user_list, result_headers, mess, flatten=False)
 
     def opsany_rbac_create_user(self, **kwargs):
-        fun_name = inspect.currentframe().f_code.co_name
-        tool_timeout = kwargs.pop("tool_timeout", 60)
-        user_info_list = kwargs.get("user_info_list") or []
-        body = {
-            "user_info_list": user_info_list,
-        }
-        status, user_list, mess = self.call(fun_name, "POST", params={}, body=body, timeout=tool_timeout)
-        if not status:
-            return self.to_json(False, mess)
-
-        result_headers = {
-            "success_dict": "创建成功信息",
-            "error_dict": "创建失败信息",
-        }
-
-        if self.real_data_type == "table_header":
-            result = {"columns": result_headers, "rows": user_list}
-        else:
-            result = []
-            new_user_list = []
-            for i in user_list:
-                new_user_list.append([str(i.get(h) or "") for h in self.user_headers])
-            for row in new_user_list:
-                row_dict = dict(zip(self.user_headers.values(), row))
-                result.append(row_dict)
-        if not result:
-            return self.to_json(False, "获取当前资源数据为空", result)
-        return self.to_json(True, mess, result)
+        return self._write_users(inspect.currentframe().f_code.co_name, kwargs, "创建")
 
     def opsany_rbac_update_user(self, **kwargs):
-        fun_name = inspect.currentframe().f_code.co_name
-        tool_timeout = kwargs.pop("tool_timeout", 60)
-        user_info_list = kwargs.get("user_info_list")
-        body = {
-            "user_info_list": user_info_list,
-        }
-        status, user_list, mess = self.call(fun_name, "POST", params={}, body=body, timeout=tool_timeout)
-        if not status:
-            return self.to_json(False, mess)
-
-        result_headers = {
-            "success_dict": "修改成功信息",
-            "error_dict": "修改失败信息",
-        }
-
-        if self.real_data_type == "table_header":
-            result = {"columns": result_headers, "rows": user_list}
-        else:
-            result = []
-            new_user_list = []
-            for i in user_list:
-                new_user_list.append([str(i.get(h) or "") for h in self.user_headers])
-            for row in new_user_list:
-                row_dict = dict(zip(self.user_headers.values(), row))
-                result.append(row_dict)
-        if not result:
-            return self.to_json(False, "获取当前资源数据为空", result)
-        return self.to_json(True, mess, result)
+        return self._write_users(inspect.currentframe().f_code.co_name, kwargs, "修改")
 
     def opsany_rbac_delete_user(self, **kwargs):
+        return self._write_users(inspect.currentframe().f_code.co_name, kwargs, "删除")
+
+    def opsany_rbac_auth_config(self, **kwargs):
+        """
+        获取平台授权类型（仅供服务端探测 licence，不注册为 MCP 工具）。
+        注意：必须先判断请求状态，失败时 call 返回的 data 是 []，直接 .get 会抛异常。
+        """
         fun_name = inspect.currentframe().f_code.co_name
         tool_timeout = kwargs.pop("tool_timeout", 60)
-        user_info_list = kwargs.get("user_info_list")
-        body = {
-            "user_info_list": user_info_list,
+        params = {
+            "bk_username": self.super_username,
+            "username": "admin",
+            "data_type": "licence_type",
         }
-        status, user_list, mess = self.call(fun_name, "POST", params={}, body=body, timeout=tool_timeout)
+        status, data_dict, mess = self.call(fun_name, "GET", params=params, body={}, timeout=tool_timeout)
         if not status:
             return self.to_json(False, mess)
-
-        result_headers = {
-            "success_dict": "删除成功信息",
-            "error_dict": "删除失败信息",
-        }
-
-        if self.real_data_type == "table_header":
-            result = {"columns": result_headers, "rows": user_list}
-        else:
-            result = []
-            new_user_list = []
-            for i in user_list:
-                new_user_list.append([str(i.get(h) or "") for h in self.user_headers])
-            for row in new_user_list:
-                row_dict = dict(zip(self.user_headers.values(), row))
-                result.append(row_dict)
-        if not result:
-            return self.to_json(False, "获取当前资源数据为空", result)
+        if not isinstance(data_dict, dict):
+            return self.to_json(False, "获取平台授权信息失败: 返回结构异常 {}".format(data_dict))
+        result = {"columns": {"licence_type": "平台授权类型"},
+                  "rows": {"licence_type": data_dict.get("licence_type")}}
         return self.to_json(True, mess, result)

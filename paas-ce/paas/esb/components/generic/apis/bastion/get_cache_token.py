@@ -14,6 +14,8 @@ class GetCacheToken(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取外平台连接堡垒机用Token") }}
+
     ### 功能描述
 
     根据用户输入内容获取堡垒机连接用token
@@ -36,6 +38,23 @@ class GetCacheToken(Component):
 
     ### 请求参数示例
 
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "ip": "xxx",
+        "name": "xxx",
+        "ssh_port": 1,
+        "system_type": "xxx",
+        "username": "xxx",
+        "ssh_key_id": 1,
+        "password": "xxx",
+        "network_proxy": "xxx",
+        "timeout": "xxx"
+    }
+    ```
+
     ### 返回结果示例
 
     ```python
@@ -53,6 +72,15 @@ class GetCacheToken(Component):
         "network_proxy": 1,
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/bastion/get_cache_token/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "ip": "xxx", "name": "xxx", "ssh_port": 1, "system_type": "xxx", "username": "xxx", "ssh_key_id": 1, "password": "xxx", "network_proxy": "xxx", "timeout": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -254,6 +254,12 @@ class GuacamoleClient(object):
                 # we are still waiting for instruction termination
                 try:
                     buf = self.client.recv(BUF_LEN)
+                except socket.timeout:
+                    # 读超时 ≠ 断连。socket.timeout 是 socket.error 的子类，这里必须
+                    # 先单独接住再往外抛：桌面静止时 guacd 可能十几秒不发任何指令
+                    # （1.6.0 尤其明显），若按断连处理会把正常会话直接掐掉。
+                    # 上层 GuacamoleThread 已经 `except socket.timeout: continue`。
+                    raise
                 except socket.error:
                     # 另一个线程关闭了 socket（比如 disconnect），不打印噪音日志
                     self.close()

@@ -1,0 +1,70 @@
+groups:
+- name: Tomcat告警规则
+  rules:
+  - alert: Tomcat状态告警
+    annotations:
+      description: '{{$labels.instance}}:Tomcat 服务停止运行'
+      summary: '{{ $labels.alias }} Tomcat服务已停止，当前状态{{ $value }}'
+    expr: tomcat_up == 0
+    for: '0'
+    labels:
+      severity: Average
+  - alert: Jvm内存告警
+    annotations:
+      description: Jvm内存占用超过 (> 90%)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels
+        }}"
+      summary: Jvm内存占用过高(instance {{ $labels.instance }})
+    expr: (sum by (instance, job, show_name, host_ip, visible_name, model_code, consul_service_id)(jvm_memory_used_bytes{area="heap"}) / sum by (instance, job, show_name, host_ip, visible_name, model_code, consul_service_id)(jvm_memory_max_bytes{area="heap"})) * 100 > 90
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Tomcat线程数异常
+    annotations:
+      description: Tomcat当前工作线程数超过阈值（500）
+      summary: Tomcat线程数异常
+    expr: tomcat_threads_current > 500
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Tomcat内存告警
+    annotations:
+      description: Tomcat连接池中的工作线程占用率超过阈值（90%）
+      summary: Tomcat连接池耗尽
+    expr: tomcat_threads_busy / tomcat_threads_max > 0.9
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Tomcat连接池耗尽
+    annotations:
+      description: Tomcat连接池中的工作线程占用率超过阈值（90%）
+      summary: Tomcat连接池耗尽
+    expr: tomcat_threads_busy / tomcat_threads_max > 0.9
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: 堆内存使用告警
+    annotations:
+      description: '"ns:{{ $labels.namespace }} pod:{{ $labels.pod }} ip:{{ $labels.instance
+        }} 堆内存使用率>90%，当前值({{ $value }}%)"'
+      summary: '{{ $labels.app }} 堆内存使用>90%'
+    expr: jvm_memory_bytes_used{area="heap"} / jvm_memory_bytes_max * 100 > 90
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: GC告警
+    annotations:
+      description: '"ns:{{ $labels.namespace }} pod:{{ $labels.pod }} ip:{{ $labels.instance
+        }} 1分钟GC次数>30次，当前值({{ $value }})"'
+      summary: ' "{{ $labels.app }} 1分钟GC次数>30次"'
+    expr: increase(jvm_gc_collection_seconds_count[1m]) > 30
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Jvm线程数告警
+    annotations:
+      description: '"JVM线程数超过200 (instance {{ $labels.instance }})"'
+      summary: '"线程数过高"'
+    expr: jvm_threads_live > 200
+    for: '0'
+    labels:
+      severity: Warning

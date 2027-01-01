@@ -13,6 +13,8 @@ class GetMonitorResourceInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取已经监控纳管的主机等实例（云管平台）") }}
+
     ### 功能描述
 
     获取已经监控纳管的主机等实例（云管平台）
@@ -20,7 +22,22 @@ class GetMonitorResourceInfo(Component):
     ### 请求参数
     {{ common_args_desc }}
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | resource_type | string | 否 | - |
+    | monitor_type | string | 否 | - |
+    | data_type | string | 否 | - |
+    | load_info | string | 否 | - |
+    | params | string | 否 | - |
+    | filter | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_monitor_resource_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&resource_type=xxx&monitor_type=xxx&data_type=xxx&load_info=xxx&params=xxx&filter=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -31,6 +48,13 @@ class GetMonitorResourceInfo(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_monitor_resource_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&resource_type=xxx&monitor_type=xxx&data_type=xxx&load_info=xxx&params=xxx&filter=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

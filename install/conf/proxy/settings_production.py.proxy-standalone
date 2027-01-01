@@ -21,8 +21,7 @@ DATABASES = {
         'PORT': "MYSQL_SERVER_PORT",
         'PASSWORD': "MYSQL_OPSANY_PASSWORD",
         'OPTIONS': {
-                "init_command": "SET default_storage_engine=INNODB;\
-                                 SET sql_mode='STRICT_TRANS_TABLES';",
+                "init_command": "SET default_storage_engine=INNODB, sql_mode='STRICT_TRANS_TABLES'",
         }
     },
 }
@@ -77,8 +76,8 @@ FILE_ROOT = "/srv/salt/"
 PILLAR_ROOT = "/srv/pillar/"
 
 # 用于Agent从Proxy获取文件
-PROXY_URL = "http://local-proxy.opsany.com:8012"
-PROXY_PUBLIC_URL = "http://public-proxy.opsany.com:8012"
+PROXY_URL = "https://local-proxy.opsany.com:8011"
+PROXY_PUBLIC_URL = "https://public-proxy.opsany.com:8011"
 
 # 告警规则路径---该路径需要挂载到与Prometheus配置文件规则挂载路径一致，通过在Proxy目录写入规则方式使Prometheus能读取到该告警目录
 PROM_ALERT_RULE_PATH = "/opt/opsany/uploads/prometheus-config/rules"

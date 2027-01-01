@@ -63,7 +63,7 @@ class OpsAnyApi:
             try:
                 res.json()
             except:
-                print("更新用户失败app_code: ", app_code)
+                print("Update user failed, app_code: ", app_code)
                 Exception(res.content.decode())
             if res.status_code == 200 and res.json().get("code") == 200:
                 print("Update {} director success.".format(app_code))

@@ -13,6 +13,8 @@ class SyncUserInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("同步应用平台用户信息") }}
+
     ### 功能描述
 
     同步用户信息
@@ -43,6 +45,13 @@ class SyncUserInfo(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/devops/sync_user_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -13,6 +13,8 @@ class GetPromGraph(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取prom图表视图指标数据") }}
+
     ### 功能描述
 
     从Prometheus获取图表视图的指标数据
@@ -32,7 +34,23 @@ class GetPromGraph(Component):
     | params | string | 否 | 其他查询参数 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "query": "xxx",
+        "start": "xxx",
+        "end": "xxx",
+        "step": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -43,6 +61,15 @@ class GetPromGraph(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/get_prom_graph/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "query": "xxx", "start": "xxx", "end": "xxx", "step": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

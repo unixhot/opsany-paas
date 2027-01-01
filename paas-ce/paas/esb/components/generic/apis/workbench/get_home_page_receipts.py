@@ -13,6 +13,8 @@ class GetHomePageReceipts(Component):
     """
     apiMethod Get
 
+    apiLabel {{ _("获取概览页卡片待办事项") }}
+
     ### 功能描述
 
     获取概览页卡片-待办事项
@@ -20,6 +22,8 @@ class GetHomePageReceipts(Component):
     ### 请求参数
     {{ common_args_desc }}
 
+
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
 
     ### 请求参数示例
 
@@ -43,6 +47,12 @@ class GetHomePageReceipts(Component):
         "data":  [
 	    ]
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_home_page_receipts/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
     ```
 
     """

@@ -30,6 +30,36 @@
       html,body{
           height: 100%;
       }
+
+      /* 头部 logo：OpsAny 字标 + 文字标题。
+         原来第二段是图片（logo_user_02.png / _en.png），只有中英两套、繁体只能回落中文，
+         两张图高度也不同（40 vs 33）并排时基线对不齐。改成文字后三语自动跟随。 */
+      .logo_bk{
+          padding-top: 0;
+      }
+      .logo_bk > a{
+          display: flex;
+          align-items: center;
+          height: 60px;
+          text-decoration: none;
+      }
+      .logo_bk .logo_opsany{
+          display: block;
+          height: 32px;
+          width: auto;
+      }
+      .logo_bk .logo_title{
+          margin-left: 12px;
+          padding-left: 12px;
+          border-left: 1px solid #d9dadc;
+          font-size: 18px;
+          color: #333;
+          line-height: 1;
+          white-space: nowrap;
+      }
+      .logo_bk > a:hover .logo_title{
+          color: #44b549;
+      }
     </style>
 </head>
 
@@ -40,11 +70,9 @@
         <div class="head_box">
             <div class="inner wrp">
                 <span class="logo_bk">
-                    <a title="{% trans '蓝鲸智云工作台' %}" href="/">
-                      <img src="{{STATIC_URL}}{% trans 'img/logo/logo_user_01.png' %}"/>
-                    </a>
-                    <a title="{% trans '蓝鲸智云用户管理' %}" href="{{SITE_URL}}accounts/user/list/">
-                      <img src="{{STATIC_URL}}{% trans 'img/logo/logo_user_02.png' %}"/>
+                    <a title="{% trans '蓝鲸智云用户管理' %}" href="/">
+                      <img class="logo_opsany" src="{{STATIC_URL}}img/logo/logo_user_01.png" alt="OpsAny"/>
+                      <span class="logo_title">{% trans '用户管理' %}</span>
                     </a>
                 </span>
                 <input type='hidden' name='csrfmiddlewaretoken' value='{{csrf_token}}'>

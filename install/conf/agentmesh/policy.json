@@ -1,0 +1,16 @@
+{
+  "roles": [
+    {
+      "name": "mesh:role:router",
+      "allowed_services": ["*"],
+      "allowed_targets": ["*"]
+    },
+    {
+      "name": "mesh:role:node",
+      "allowed_services": ["system://mesh.catalog", "a2a://opsmini.*", "mcp://opsmini.*"],
+      "allowed_targets": ["*"],
+      "allowed_publish": ["a2a://opsmini.*", "mcp://opsmini.*"],
+      "allowed_labels": ["role=*", "site=*", "agent_id=*"]
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
-	"script_name": "查看Linux系统有登录权限的用户",
-	"version": "admin-20241114144025502067",
-	"version_remarks": "初始化内置，用于排查Linux系统中拥有合法登录权限（排除nologin和false）的用户列表。脚本会汇总展示用户的登录名、家目录路径以及最后一次登录系统的时间，常用于系统安全审计、僵尸账号排查及权限梳理。",
-	"script_type": "sh",
-	"visible": "2",
-	"script": "#!/bin/bash\n# Description:  Get Linux 有登录权限的用户,家目录，最后登录时间\n\necho -e \"------ 有登录权限的用户 ------\"\nUSER=`cat /etc/passwd |awk -F \":\" '{print $1,$NF}'|grep  \"bash\"|awk '{print $1}'`\necho -e  \"登录的用user： \" \"\\n${USER}\"\necho -e \"------ 有登录权限的用户的家目录 ------\"\nHOMEDIR=`cat /etc/passwd |awk -F \":\" '{print $1,$6,$NF}'|grep  \"bash\"|awk '{print $2}'`\n\necho -e \"登录用户的家目录： \" \"\\n${HOMEDIR}\"\n\necho -e \"------ 有登录权限的用户及最后登录时间 ------\"\nLASTLOGIN=`for n in ${USER}; do lastlog -u $n|awk 'NR > 1 {print $1,$2,$4,$5,$6,$7,$8,$9}';done`\n\necho -e \"登录用户及最后登录时间： \" \"\\n${LASTLOGIN}\"\n"
+    "script_name": "查看Linux系统有登录权限的用户",
+    "version": "admin-20241114144025502067",
+    "version_remarks": "初始化内置，用于排查Linux系统中拥有合法登录权限（排除nologin和false）的用户列表。脚本会汇总展示用户的登录名、家目录路径以及最后一次登录系统的时间，常用于系统安全审计、僵尸账号排查及权限梳理。",
+    "script_type": "sh",
+    "visible": "2",
+    "script": "#!/bin/bash\n# Description:  Get Linux 有登录权限的用户,家目录，最后登录时间\n\necho -e \"------ 有登录权限的用户 ------\"\nUSER=`cat /etc/passwd |awk -F \":\" '{print $1,$NF}'|grep  \"bash\"|awk '{print $1}'`\necho -e  \"登录的用user： \" \"\\n${USER}\"\necho -e \"------ 有登录权限的用户的家目录 ------\"\nHOMEDIR=`cat /etc/passwd |awk -F \":\" '{print $1,$6,$NF}'|grep  \"bash\"|awk '{print $2}'`\n\necho -e \"登录用户的家目录： \" \"\\n${HOMEDIR}\"\n\necho -e \"------ 有登录权限的用户及最后登录时间 ------\"\n# 🔴 Ubuntu 24.04+ / RHEL 9+ 已移除 lastlog（原 login 包），直接调用会输出\n#    \"lastlog: command not found\"，这一列永远是空的。缺失时退化为 last。\nif command -v lastlog >/dev/null 2>&1; then\n    LASTLOGIN=`for n in ${USER}; do lastlog -u $n|awk 'NR > 1 {print $1,$2,$4,$5,$6,$7,$8,$9}';done`\nelse\n    LASTLOGIN=`for n in ${USER}; do\n        t=\\`last -n 1 \"$n\" 2>/dev/null | head -1\\`\n        if [ -n \"$t\" ]; then echo \"$t\"; else echo \"$n 无登录记录\"; fi\n    done`\nfi\n\necho -e \"登录用户及最后登录时间： \" \"\\n${LASTLOGIN}\"\n"
 }

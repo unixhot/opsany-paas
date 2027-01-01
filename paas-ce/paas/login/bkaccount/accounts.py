@@ -201,20 +201,26 @@ class Account(AccountSingleton):
         elif login_type == "api_token":
             auth_platform = query.auth_platform or []
             auth_platform.extend(["login", "paas"])
+            scope_list = getattr(settings, "API_TOKEN_SCOPE", [])
+            auth_platform += scope_list if isinstance(scope_list, list) else [scope_list]
+
             if not request_api_from:
                 return False, None, "此APIToken验证需要授权平台参数：request_api_from"
 
             if request_api_from not in ["esb", "login", "paas", "web", "saas"]:
                 return False, None, "此APIToken授权平台来源不明确：{}".format(request_api_from)
-            if request_api_from in ["esb", "login", "paas"] and request_api_from not in auth_platform:
+            if request_api_from in ["esb", "login", "paas"] and request_api_from not in auth_platform:  # paas验证
                 msg = "此APIToken未授权该平台：{}".format(request_api_from)
                 if url_app_code and request_api_from != url_app_code:
                     msg += f"({url_app_code})"
                 return False, None, msg
-            elif request_api_from in ["web", "saas"] and url_app_code not in auth_platform:
+            elif request_api_from in ["web", "saas"]:  # saas验证
                 if not url_app_code:
                     return False, None, "此APIToken验证需要授权平台参数：url_app_code"
-                return False, None, "此APIToken未授权该平台：{}({})".format(request_api_from, url_app_code or "-")
+                elif "all" in auth_platform:  # 支持全部
+                    pass
+                elif url_app_code not in auth_platform:  # 授权平台
+                    return False, None, f"此APIToken未授权该平台：{request_api_from or '-'}({url_app_code or '-'})"
         else:
             return False, None, "Token解析失败，请登录后重试！"
         return True, username, ""
@@ -234,6 +240,7 @@ class Account(AccountSingleton):
         if response is not None:
             # delete cookie
             response.delete_cookie(self.BK_COOKIE_NAME, domain=settings.BK_COOKIE_DOMAIN)
+            response.delete_cookie("is_login", domain=settings.BK_COOKIE_DOMAIN)
             return response
         return None
 
@@ -581,9 +588,10 @@ class Account(AccountSingleton):
                 user.delete()
             return None
 
-    def logout(self, request, next_page=None):
+    def logout(self, request, next_page=None, logout_type=None):
         """
         登出并重定向到登录页面
+        type:'mobile:  手机端退出登录 不重定向 直接返回退出成功
         """
         redirect_field_name = self.REDIRECT_FIELD_NAME
         auth_logout(request)
@@ -595,12 +603,13 @@ class Account(AccountSingleton):
             if not self.is_safe_url(url=next_page, host=request.get_host()):
                 next_page = request.path
 
-        if next_page:
-            # Redirect to this page until the session has been cleared.
-            response = HttpResponseRedirect(next_page)
+        if not next_page:
+            next_page = "%2F"
+        c_url = "{}?{}&{}={}".format(self.BK_LOGIN_URL, "is_from_logout=1", redirect_field_name, next_page)
+        if logout_type == "mobile":
+            response = JsonResponse({"code": 200, "successcode": 20000, "message": "退出登录成功", "c_url": c_url})
         else:
-            # Redirect to login url.
-            response = HttpResponseRedirect("{}?{}".format(self.BK_LOGIN_URL, "is_from_logout=1"))
+            response = HttpResponseRedirect(c_url)
 
         # 将登录票据设置为不合法
         response = self.set_bk_token_invalid(request, response)
@@ -650,6 +659,10 @@ class Account(AccountSingleton):
                             expires=expire_time,
                             domain=settings.BK_COOKIE_DOMAIN,
                             httponly=True)
+        response.set_cookie("is_login", "1",
+                            expires=expire_time,
+                            domain=settings.BK_COOKIE_DOMAIN,
+                            httponly=False)
         self.record_login_log(request, user, app_id, bk_token)
         # NOTE: DO NOT SET THE LANGUAGE COOKIE HERE BEFORE I18N is AVAILABLE
         # set cookie for app or platform
@@ -678,6 +691,10 @@ class Account(AccountSingleton):
                             expires=expire_time,
                             domain=settings.BK_COOKIE_DOMAIN,
                             httponly=True)
+        response.set_cookie("is_login", "1",
+                            expires=expire_time,
+                            domain=settings.BK_COOKIE_DOMAIN,
+                            httponly=False)
         user = BkUser.objects.filter(username=username).first()
         self.record_login_log(request, user, "", bk_token)
         return response

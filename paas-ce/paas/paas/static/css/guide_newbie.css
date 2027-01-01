@@ -8,7 +8,7 @@
 @charset "utf-8";
 
 .main-nav{margin:0 -15px;padding:15px 0 20px 0;border-bottom:1px solid #ddd}
-.king-bg-blue{background-color: #62a8ea !important;}
+.king-bg-blue{background-color: #0ba360 !important;}
 
 /*===================================================*
  * 步骤流程
@@ -16,13 +16,13 @@
 .king-pearls{margin-bottom:22px;}
 .king-pearls.row{display:block;margin: 0 -60px;}
 .king-pearl{position:relative;float:left;width:20%;padding:0;margin:0;text-align:center;}
-.king-pearl:after,.king-pearl:before{position:absolute;top:17px;z-index:0;width:50%;height:2px;content:"";background-color:#62a8ea;}
+.king-pearl:after,.king-pearl:before{position:absolute;top:17px;z-index:0;width:50%;height:2px;content:"";background-color:#0ba360;}
 .king-pearl:before{left:0}
 .king-pearl:after{right:0}
 .king-pearl:first-child:before,
 .king-pearl:last-child:after{display:none!important}
 .king-pearl-icon,
-.king-pearl-number{position:relative;z-index:1;display:inline-block;width:36px;height:36px;line-height:30px;color:#62a8ea;text-align:center;background:#fff;border-radius:50%;border:3px solid #62a8ea}
+.king-pearl-number{position:relative;z-index:1;display:inline-block;width:36px;height:36px;line-height:30px;color:#0ba360;text-align:center;background:#fff;border-radius:50%;border:3px solid #0ba360}
 .king-pearl-number{font-size:18px}
 .king-pearl-icon{font-size:18px}
 .king-pearl-title{margin:.5em auto;display:block;width:80px;font-size:14px;color:#526069;margin-bottom:0;overflow:hidden;text-overflow:ellipsis;word-wrap:normal;white-space:nowrap}

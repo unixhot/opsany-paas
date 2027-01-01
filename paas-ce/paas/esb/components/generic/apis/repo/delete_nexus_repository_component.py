@@ -13,6 +13,8 @@ class DeleteNexusRepositoryComponent(Component):
     """
     apiMethod DELETE
 
+    apiLabel {{ _("删除制品") }}
+
     ### 功能描述
 
     删除制品
@@ -29,7 +31,20 @@ class DeleteNexusRepositoryComponent(Component):
     | component_id | str | 是 | 制品id |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "code": 1,
+        "repository_id": "xxx",
+        "component_id": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +54,15 @@ class DeleteNexusRepositoryComponent(Component):
         "data": ""
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/repo/delete_nexus_repository_component/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "code": 1, "repository_id": "xxx", "component_id": "xxx"}'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

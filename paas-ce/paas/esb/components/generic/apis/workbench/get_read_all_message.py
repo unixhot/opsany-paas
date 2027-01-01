@@ -13,12 +13,16 @@ class GetReadAllMessage(Component):
     """
     apiMethod Get
 
+    apiLabel {{ _("全部已读") }}
+
     ### 功能描述
 
     更新节点的Agent情况
 
     ### 请求参数
     {{ common_args_desc }}
+
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
 
     ### 请求参数示例
 
@@ -42,6 +46,12 @@ class GetReadAllMessage(Component):
         "data":  [
 	    ]
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_read_all_message/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
     ```
 
     """

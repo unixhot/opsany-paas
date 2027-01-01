@@ -13,6 +13,8 @@ class UpdateAllBusiness(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新所有业务信息") }}
+
     ### 功能描述
 
     更新所有业务.应用.服务数据
@@ -28,7 +30,18 @@ class UpdateAllBusiness(Component):
 
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "business_list": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +52,15 @@ class UpdateAllBusiness(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/update_all_business/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "business_list": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

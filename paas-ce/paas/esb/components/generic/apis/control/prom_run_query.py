@@ -13,6 +13,8 @@ class PromRunQuery(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("根据Prom执行指标查询语句并获取到数据") }}
+
     ### 功能描述
 
     根据Prom执行指标查询语句并获取到数据
@@ -28,7 +30,20 @@ class PromRunQuery(Component):
     | query | str | 是    |  promQL |
     | params | list | 是    | 其他参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "query": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +54,15 @@ class PromRunQuery(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_run_query/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "query": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

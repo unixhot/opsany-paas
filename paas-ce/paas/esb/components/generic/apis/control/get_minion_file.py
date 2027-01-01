@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import json
+import os
 
 from django import forms
 
@@ -8,10 +9,17 @@ from components.component import Component
 from .toolkit import configs
 from .toolkit.tools import base_execution_api_url
 
+# 从受管主机拉文件是「一个请求搬完整个文件」，ESB 默认出站超时 30s（REQUEST_TIMEOUT_SECS）
+# 对大文件必然 ReadTimeout（实测 50MB 的包 30s 拉不完）。文件类接口单独放宽，
+# 默认 30 分钟，可用环境变量 ESB_FILE_TIMEOUT_SECS 覆盖。
+FILE_TRANSFER_TIMEOUT = int(os.getenv("ESB_FILE_TIMEOUT_SECS", "1800"))
+
 
 class GetMinionFile(Component):
     """
     apiMethod POST
+
+    apiLabel {{ _("获取Agent主机文件") }}
 
     ### 功能描述
 
@@ -53,6 +61,15 @@ class GetMinionFile(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/get_minion_file/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_name": "xxx", "file_path": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名
@@ -80,6 +97,7 @@ class GetMinionFile(Component):
             path='{}get-minion-file/'.format(base_execution_api_url),
             data=json.dumps(params),
             cookies=self.request.wsgi_request.COOKIES,
+            timeout=FILE_TRANSFER_TIMEOUT,
         )
         # 对结果进行解析
         code = response['code']

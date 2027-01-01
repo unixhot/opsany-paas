@@ -16,6 +16,8 @@ class ModelDataGet(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("资源仓库获取指定模型数据") }}
+
     ### 功能描述
 
     资源仓库获取指定模型数据
@@ -37,7 +39,13 @@ class ModelDataGet(Component):
     | code        | int | 否    | 获取单条 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/model_data_get/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&page=xxx&per_page=xxx&search_type=xxx&search_data=xxx&find_fields=xxx&find_value=xxx&code=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -50,6 +58,13 @@ class ModelDataGet(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/model_data_get/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&page=xxx&per_page=xxx&search_type=xxx&search_data=xxx&find_fields=xxx&find_value=xxx&code=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

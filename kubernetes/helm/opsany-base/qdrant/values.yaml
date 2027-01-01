@@ -1,0 +1,47 @@
+# Default values for qdrant.
+# OpsAny LLMOps 知识库的向量库；与 docker 版 opsany-base-qdrant 对应。
+
+replicaCount: 1
+
+image:
+  repository: PAAS_DOCKER_REG/qdrant
+  pullPolicy: IfNotPresent
+  # 留空则使用 Chart.appVersion（v1.20.2）；升级时由脚本 --set image.tag 覆盖
+  tag: ""
+
+imagePullSecrets: __IMAGE_PULL_SECRETS__
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  type: ClusterIP
+  # REST / HTTP API
+  httpPort: 6333
+  # gRPC API
+  grpcPort: 6334
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: "nfs-sc-opsany"
+  accessModes:
+    - ReadWriteOnce
+  # 向量索引随知识库文档增长，生产环境按需调大
+  size: 10Gi
+  mountPath: /qdrant/storage
+
+resources: {}
+  # limits:
+  #   cpu: 1000m
+  #   memory: 2Gi
+  # requests:
+  #   cpu: 200m
+  #   memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

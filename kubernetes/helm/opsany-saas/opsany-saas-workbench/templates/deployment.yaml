@@ -30,7 +30,15 @@ spec:
         - name: migrate
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["python", "/opt/opsany/workbench/manage.py","migrate"] 
+          # migrate 之后补跑 djcelery → django_celery_beat 周期任务迁移
+          # （celery 3→5 换库后 migrate 只建表不搬数据；命令幂等，无旧表自动跳过；
+          #   迁移失败只告警、不阻断 pod 启动）
+          command:
+            - /bin/sh
+            - -c
+            - >-
+              python /opt/opsany/workbench/manage.py migrate &&
+              (python /opt/opsany/workbench/manage.py migrate_djcelery_tasks || echo "[WARN] migrate_djcelery_tasks failed")
           env:  
             - name: BK_ENV
               value: "production"

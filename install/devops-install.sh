@@ -12,7 +12,7 @@ CTIME=$(date "+%Y-%m-%d-%H-%M")
 # Shell Envionment Variables
 CDIR=$(pwd)
 SHELL_NAME="zabbix-install.sh"
-SHELL_LOG="${SHELL_NAME}.log"
+SHELL_LOG="${CDIR}/${SHELL_NAME}.log"
 
 # Install Inspection
 if [ ! -f ./install.config ];then

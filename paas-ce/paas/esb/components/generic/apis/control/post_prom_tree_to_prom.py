@@ -13,6 +13,8 @@ class PostPromTreeToProm(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取全部Prometheus Server") }}
+
     ### 功能描述
 
     获取全部Prometheus Server数据（含分组）
@@ -27,7 +29,19 @@ class PostPromTreeToProm(Component):
     | filters | dict | 否    | 筛选条件  {"name": "MySQL"}|
     | output | dict | 否    | 输出字段 "all" ["id", "name"] |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "filters": "xxx",
+        "output": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +52,15 @@ class PostPromTreeToProm(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_prom_tree_to_prom/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "filters": "xxx", "output": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

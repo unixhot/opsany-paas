@@ -13,6 +13,8 @@ class MonitorEventAcknowledge(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("Zabbix告警事件的操作") }}
+
     ### 功能描述
 
     Zabbix告警事件的操作
@@ -59,6 +61,15 @@ class MonitorEventAcknowledge(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/monitor_event_acknowledge/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "event_id": "xxx", "host_id": "xxx", "zabbix_host_id": "xxx", "device_type": "xxx", "action": "xxx", "message": "xxx", "severity": "xxx", "suppress_until": "xxx", "event_params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

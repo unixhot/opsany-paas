@@ -13,6 +13,8 @@ class GetMonitorAlertInfo(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("Zabbbix获取告警") }}
+
     ### 功能描述
 
     Zabbbix获取告警
@@ -28,7 +30,20 @@ class GetMonitorAlertInfo(Component):
     | output | list | 是    | 输出字段 |
     | param | list | 是    | 参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "zabbix_id": "xxx",
+        "output": "xxx",
+        "param": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +54,15 @@ class GetMonitorAlertInfo(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/get_monitor_alert_info/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "zabbix_id": "xxx", "output": "xxx", "param": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

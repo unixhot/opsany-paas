@@ -120,8 +120,14 @@ class BkUserManager(BaseUserManager):
     def get_all_user(self, role):
         """
         获取所有用户
+
+        prefetch_related('role') 是必须的：_get_user_info 里取的是 role_code，
+        而 role_code 属性会查一次用户角色表。不预取就是 N 个用户 N 次查询
+        （14 个用户 ≈ 14 次，库在远端时整个接口要 4 秒）。
         """
-        users = self.all()
+        # select_related('userinfo')：_get_user_info 里要取 wx_userid / language /
+        # time_zone，它们是 userinfo 上的字段，不预取就每个用户一次查询
+        users = list(self.select_related('userinfo').prefetch_related('role').all())
         if role.isdigit() and int(role) in ROLECODE_LIST:
             users = [user for user in users if user.role_code == int(role)]
         return [self._get_user_info(user) for user in users]
@@ -130,7 +136,9 @@ class BkUserManager(BaseUserManager):
         """
         获取所有用户
         """
-        users = self.all()
+        # select_related('userinfo')：_get_user_info 里要取 wx_userid / language /
+        # time_zone，它们是 userinfo 上的字段，不预取就每个用户一次查询
+        users = list(self.select_related('userinfo').prefetch_related('role').all())
         if role.isdigit() and int(role) in ROLECODE_LIST:
             users = [user for user in users if user.role_code == int(role)]
         return [self._get_user_info_v2(user) for user in users]

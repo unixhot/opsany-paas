@@ -4,7 +4,14 @@
 DEBUG = False
 
 # Log settings
+# 生产环境只记 ERROR。
+# conf/default.py 里 LOGGING 的级别是 import 时就定好的（那里 root 用的 LOGGER_LEVEL
+# 已经是 ERROR），这里再统一压一遍，避免以后有人改 default 的级别把生产带偏；
+# 光设 LOG_LEVEL 变量不会影响已经构建好的 LOGGING。
 LOG_LEVEL = 'ERROR'
+from conf.default import LOGGING  # noqa: E402
+for _logger_conf in LOGGING['loggers'].values():
+    _logger_conf['level'] = LOG_LEVEL
 
 # use the static root 'static' in production envs
 if not DEBUG:
@@ -36,7 +43,14 @@ BK_COOKIE_AGE = 60 * 60 * 24
 BK_COOKIE_DOMAIN = ''
 
 # CSRF Cookie
-CSRF_COOKIE_HTTPONLY = True
+# 🔴 必须为 False。paas 前端 static/js/csrftoken.js 是从 document.cookie 读
+#    bk_csrftoken 再写进 X-CSRFToken 请求头的。Django 官方文档明确：一旦开启
+#    CSRF_COOKIE_HTTPONLY，JS 就读不到该 cookie，必须改成从 DOM 里的 csrf_token
+#    取值——而本项目是 Mako 模板、没有渲染该字段，两者互斥。
+#    开着它的后果是所有 POST（保存主机、部署应用、删除等）一律 403，
+#    且前端提示是「请求失败，请确认应用引擎服务正常」，完全指不到 CSRF 上。
+#    CSRF token 本身不是认证凭据，HttpOnly 带来的实际收益有限。
+CSRF_COOKIE_HTTPONLY = False
 CSRF_TRUSTED_ORIGINS = [
     'https://DOMAIN_NAME',
     'https://DOMAIN_NAME',
@@ -46,12 +60,19 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Appengine
 ENGINE_HOST = "http://PAAS_APPENGINE_IP:8000"
+# 与 appengine 共享的 /v1/ 部署引擎 API token（安装脚本强制替换）
+ENGINE_API_TOKEN = '__REPLACE_AT_INSTALL_ENGINE_TOKEN__'
 
 # Login
 LOGIN_HOST = "http://PAAS_LOGIN_IP:8003"
 
-# Secret key
-SECRET_KEY = 'XEz7VLlQNdIq9iFl1t6LtWobQEcG4ayoPa2esHwatkHZxiuDf0'
+# Secret key（安装脚本替换为随机值；升级由 security-rotate-default-secrets.sh 从持久化文件恢复）
+SECRET_KEY = '__REPLACE_AT_INSTALL_PAAS_SECRET_KEY__'
+if not DEBUG and SECRET_KEY in (
+    'XEz7VLlQNdIq9iFl1t6LtWobQEcG4ayoPa2esHwatkHZxiuDf0',
+    '__REPLACE_AT_INSTALL_PAAS_SECRET_KEY__',
+):
+    raise RuntimeError('paas SECRET_KEY is still a default/placeholder value; run security-rotate-default-secrets.sh')
 
-# ESB Token
-ESB_TOKEN = '41f076b7-afce-46eb-9e85-dab245eb0931'
+# ESB Token（安装脚本强制替换为随机值；保留占位符时会被轮换脚本处理）
+ESB_TOKEN = '__REPLACE_AT_INSTALL_ESB_TOKEN__'

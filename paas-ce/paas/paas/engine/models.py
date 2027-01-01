@@ -17,6 +17,8 @@ from django.db import models
 from common.log import logger
 from engine.constants import (SERVER_CATEGORY_CHOICES,
                               THIRD_SERVER_CATEGORY_CHOICES,
+                              HOST_TYPE_CHOICES, HOST_TYPE_AGENT,
+                              HOST_STATUS_CHOICES, AUTH_TYPE_CHOICES, AUTH_TYPE_PASSWORD,
                               ServerCategoryEnum, ExternalServerCategoryEnum)
 from engine.manager import BkServerManager, ExternalServerManager
 
@@ -101,7 +103,52 @@ class BkServer(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # ==================== 4.1 容器化改造 ====================
+    # 这些列由 appengine 的 Django 迁移创建（两边是同一张表 engine_servers），
+    # paas 侧只在模型层认识它们，用于页面展示与编辑，不再单独维护迁移。
+    # 老数据 host_type 默认 agent，升级后行为与改造前完全一致。
+    host_type = models.CharField('主机类型', max_length=16, choices=HOST_TYPE_CHOICES,
+                                 default=HOST_TYPE_AGENT)
+    ssh_port = models.IntegerField('SSH端口', default=22)
+    ssh_user = models.CharField('SSH用户', max_length=64, default='', blank=True)
+    auth_type = models.CharField('认证方式', max_length=16, choices=AUTH_TYPE_CHOICES,
+                                 default=AUTH_TYPE_PASSWORD)
+    credential_enc = models.TextField('加密凭据', null=True, blank=True)
+    data_root = models.CharField('数据目录', max_length=255, default='/opt/opsany/apps')
+    k8s_api = models.CharField('K8s API地址', max_length=255, default='', blank=True)
+    k8s_namespace = models.CharField('K8s命名空间', max_length=64, default='default')
+    kubeconfig_enc = models.TextField('加密kubeconfig', null=True, blank=True)
+    route_mode = models.CharField('路由方式', max_length=16, default='nodeport')
+    status = models.CharField('状态', max_length=16, choices=HOST_STATUS_CHOICES,
+                              default='unknown')
+    last_check_at = models.DateTimeField('最后检测时间', null=True, blank=True)
+    last_error = models.CharField('最后错误', max_length=500, default='', blank=True)
+
+    # ==================== 4.1.1 主机角色 ====================
+    # 一台机器可以同时承载测试与正式两套环境；category 仅作旧接口兼容。
+    # 这两列同样由 appengine 的迁移创建，paas 侧只认字段、不维护迁移。
+    is_test_host = models.BooleanField('可作为测试环境', default=False)
+    is_prod_host = models.BooleanField('可作为生产环境', default=False)
+
     objects = BkServerManager()
+
+    def roles(self):
+        result = set()
+        if self.is_test_host:
+            result.add("test")
+        if self.is_prod_host:
+            result.add("prod")
+        return result
+
+    def apply_category_roles(self):
+        """老调用方只给 category 时按类别推导角色（只在两个标记都没设时生效）。"""
+        if not self.is_test_host and not self.is_prod_host:
+            self.is_test_host = self.category != ServerCategoryEnum.PROD.value
+            self.is_prod_host = self.category != ServerCategoryEnum.TEST.value
+
+    def save(self, *args, **kwargs):
+        self.apply_category_roles()
+        super(BkServer, self).save(*args, **kwargs)
 
     class Meta:
         db_table = "engine_servers"
@@ -220,7 +267,9 @@ class BkAppEventLog(models.Model):
     class Meta:
         db_table = "engine_app_event_logs"
         verbose_name = "app event log"
-        ordering = ('created_at',)
+        # 同一秒内会写入多条日志，只用 created_at 排序会导致部署日志顺序错乱，
+        # 加上自增 id 作为第二排序键才是稳定的先后顺序。
+        ordering = ('created_at', 'id')
 
     def __str__(self):
         return "{0}-{1}".format(self.id, self.log)

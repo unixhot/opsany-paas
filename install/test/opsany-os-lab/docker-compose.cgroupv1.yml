@@ -1,0 +1,35 @@
+# ============================================================================
+# cgroup v1 老宿主机 override（内核 < 4.15 / CentOS 7 宿主机 / stat -fc %T 返回 tmpfs）
+#
+# lab.sh 会自动检测宿主机 cgroup 版本并加载本文件，一般无需手工指定。
+# 手工用法：docker compose -f docker-compose.yml -f docker-compose.cgroupv1.yml up -d
+#
+# cgroup v2 主机不要加载本文件：主 compose 已不挂 /sys/fs/cgroup，
+# 由 Docker 自动提供可写的私有 cgroup2 层级（手工 bind 会覆盖它导致 systemd 起不来）。
+# ============================================================================
+x-v1-volumes: &v1vol
+  volumes:
+    # init/*.sh 等 4 个挂载由主 compose 提供，这里只追加 v1 必需的 cgroup 挂载
+    - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    - /sys/fs/cgroup/systemd:/sys/fs/cgroup/systemd:rw
+
+services:
+  centos7:        { <<: *v1vol }
+  centos-stream9: { <<: *v1vol }
+  rocky8:         { <<: *v1vol }
+  rocky9:         { <<: *v1vol }
+  alma8:          { <<: *v1vol }
+  alma9:          { <<: *v1vol }
+  oracle9:        { <<: *v1vol }
+  amzn2023:       { <<: *v1vol }
+  fedora41:       { <<: *v1vol }
+  ubuntu2004:     { <<: *v1vol }
+  ubuntu2204:     { <<: *v1vol }
+  ubuntu2404:     { <<: *v1vol }
+  debian11:       { <<: *v1vol }
+  debian12:       { <<: *v1vol }
+  opensuse15:     { <<: *v1vol }
+  openeuler22:    { <<: *v1vol }
+  openeuler24:    { <<: *v1vol }
+  anolis8:        { <<: *v1vol }
+  anolis23:       { <<: *v1vol }

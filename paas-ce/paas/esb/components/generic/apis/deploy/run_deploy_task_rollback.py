@@ -13,6 +13,8 @@ class RunDeployTaskRollback(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("执行持续部署任务回调") }}
+
     ### 功能描述
 
     执行持续部署任务回调
@@ -50,6 +52,15 @@ class RunDeployTaskRollback(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/run_deploy_task_rollback/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "log_id": "xxx", "params": "xxx"}'
+    ```
+
     """
 
 

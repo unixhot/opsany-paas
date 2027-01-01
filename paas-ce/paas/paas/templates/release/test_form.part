@@ -3,7 +3,7 @@
         <div class="form-group error alert alert-danger" id="test_form_error" style="display: none"></div>
 
         <div class="form-group">
-            <label for="inputEmail3" class="col-xs-2 control-label">部署版本</label>
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("部署版本")}</label>
             <div class="col-xs-6">
               <input type="text" class="form-control" disabled="" value="${vcs_url}">
             </div>
@@ -11,9 +11,9 @@
         </div>
 
         <div class="form-group">
-            <label for="inputEmail3" class="col-xs-2 control-label">启用服务</label>
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("启用服务")}</label>
 
-              % if is_service_rabbitmq_active:
+              % if is_service_celery_broker_active:
               <div class="col-xs-6">
                 <label class="mr20">
                   % if app.is_use_celery:
@@ -21,7 +21,7 @@
                   % else:
                   <input type="checkbox" id="is_use_celery" />
                   % endif
-                  启用celery</label>
+                  ${_("启用celery")}</label>
 
                 <label class="mr20">
                   % if app.is_use_celery_beat:
@@ -29,33 +29,75 @@
                   % else:
                   <input type="checkbox" id="is_use_celery_beat" />
                   % endif
-                  启用周期性任务</label>
+                  ${_("启用周期性任务")}</label>
               </div>
               <div class="col-xs-4"></div>
               % else:
               <div class="col-xs-9">
                 <label class="mr20">
                   <input type="checkbox" id="is_use_celery" disabled/>
-                  <S>启用celery</S></label>
+                  <S>${_("启用celery")}</S></label>
 
                 <label class="mr20">
                   <input type="checkbox" id="is_use_celery_beat" disabled/>
-                  <S>启用周期性任务</S></label>
+                  <S>${_("启用周期性任务")}</S></label>
                 <br>
-                <font color='red'> 未注册激活第三方服务: Rabbitmq. 无法启用celery和周期性任务.</font><a href="${SITE_URL}engine/external_server/"> [开发者中心-第三方服务] </a>
+                <font color='red'> ${_("未注册激活第三方服务（Redis 或 RabbitMQ）. 无法启用celery和周期性任务.")}</font><a href="${SITE_URL}engine/external_server/"> ${_("[开发者中心-第三方服务]")} </a>
               </div>
               % endif
         </div>
+
+        <!--构建方式（仅在主机是 SSH / Kubernetes 时出现；PaaSAgent 不渲染这一块）-->
+        % if deploy_meta:
+        <div class="form-group">
+            <label class="col-xs-2 control-label">${_("构建方式")}</label>
+            <div class="col-xs-9">
+                <select class="form-control" id="build_mode">
+                    % for m in deploy_meta['build_modes']:
+                    <option value="${m['value']}" ${'selected' if m['value'] == deploy_meta['default_build_mode'] else ''}>${m['label']}</option>
+                    % endfor
+                </select>
+                <input class="form-control mt10 build-mode-extra" id="deploy_image" style="display:none;"
+                       placeholder="${_('镜像地址，例如 registry.opsany.cn/opsany-app/')}${app_code}:v1.0.0"/>
+                <input class="form-control mt10 build-mode-extra" id="deploy_image_tar" style="display:none;"
+                       placeholder="${_('目标主机上的绝对路径，例如 /data/uploads/demo.tar')}"/>
+                <!-- 分支：仅「平台构建镜像」需要，默认带出仓库的默认分支 -->
+                <div class="mt10" id="deploy_branch_box">
+                  <input class="form-control" id="deploy_branch" list="deploy_branch_list"
+                         placeholder="${_('分支，例如 main')}"/>
+                  <datalist id="deploy_branch_list"></datalist>
+                  <p class="help-block mb0" id="deploy_branch_tip">
+                    ${_("从该分支拉代码构建；不填则使用仓库默认分支。")}
+                  </p>
+                </div>
+                <p class="help-block mb0">
+                  ${_("当前测试环境主机类型：")}<b>${deploy_meta['host_type']}</b>
+                  ${_("内网无法访问外网依赖源时，建议在本地构建好镜像后用“导入”或“直接使用已有镜像”。")}
+                </p>
+            </div>
+        </div>
+        % endif %}
 
         <!--测试部署操作-->
         <div class="form-group">
             <label for="inputEmail3" class="col-xs-2 control-label"></label>
             <div class="col-xs-10">
                 <button type="button" id="app_test" n_btn='deploy' class="
-                % if app.state in [8, 9, 10]:
+                % if is_builtin or app.state in [8, 9, 10]:
                 disabled
                 % endif
-                btn btn-success btn-lg deploy_btn">一键部署</button>
+                btn btn-success btn-lg deploy_btn"
+                % if is_builtin:
+                disabled="disabled"
+                % endif
+                >${_("一键部署")}</button>
+                % if is_builtin:
+                <p class="text-danger mt10" style="font-size:13px;">
+                  <span class="glyphicon glyphicon-info-sign"></span>
+                  ${_("该应用为内置应用，运行时由安装脚本以容器方式管理，不支持在界面上部署。")}
+                  ${_("升级请使用 saas-ce-install.sh / opsany-ce-update.sh。")}
+                </p>
+                % endif
             </div>
         </div>
         <!--测试部署详情-->
@@ -66,5 +108,5 @@
         </div>
         </form>
 % else:
-    <div>获取测试部署信息失败！</div>
+    <div>${_("获取测试部署信息失败！")}</div>
 % endif

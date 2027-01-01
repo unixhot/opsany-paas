@@ -12,6 +12,8 @@ class GetUserGoogleAuthStatus(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取当前用户的MFA验证状态") }}
+
     ### 功能描述
 
     获取当前用户的MFA验证状态
@@ -20,10 +22,46 @@ class GetUserGoogleAuthStatus(Component):
     {{ common_args_desc }}
 
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | username | string | 是 | - |
+    | auth_type | string | 否 | - |
 
-    ```python
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "username": "xxx",
+        "auth_type": "xxx"
+    }
     ```
+
+### 返回结果示例
+
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/rbac/get_user_google_auth_status/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "username": "xxx", "auth_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

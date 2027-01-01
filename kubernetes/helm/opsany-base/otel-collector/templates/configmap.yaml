@@ -1,0 +1,13 @@
+{{- $node := .Values.ingestNode | default (include "otel-collector.fullname" .) -}}
+{{/* 主配置与拨测配置由安装脚本从 install/conf/otel-collector 复制到 files/，这里只做占位符替换 */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "otel-collector.fullname" . }}-config
+  labels:
+    {{- include "otel-collector.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+{{ .Files.Get "files/config.yaml" | replace "CLICKHOUSE_SERVER_IP" .Values.clickhouse.host | replace "CLICKHOUSE_METRICS_PORT" (toString .Values.clickhouse.metricsPort) | replace "OBSERVE_WRITER_PASSWORD" .Values.auth.writerPassword | replace "OBSERVE_READER_PASSWORD" .Values.auth.readerPassword | replace "OBSERVE_INGEST_NODE" $node | indent 4 }}
+  probe.yaml: |
+{{ .Files.Get "files/probe.yaml" | default "{}" | indent 4 }}

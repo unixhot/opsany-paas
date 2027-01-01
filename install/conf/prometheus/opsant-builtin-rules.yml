@@ -1,0 +1,83 @@
+groups:
+  - name: opsant-builtin
+    rules:
+      - alert: 节点宕机
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 节点 {{ $labels.instance }} 宕机
+          description: 节点 {{ $labels.instance }} 已宕机，持续 1 分钟以上
+      - alert: CPU 使用率过高
+        expr: 100 - (avg(irate(node_cpu_seconds_total{mode="idle"}[5m])) by (instance) * 100) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: CPU 使用率超过 90%
+          description: 实例 {{ $labels.instance }} 的 CPU 使用率已超过 90%，持续 5 分钟
+      - alert: 内存使用率过高
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 内存使用率超过 90%
+          description: 实例 {{ $labels.instance }} 的内存使用率已超过 90%，持续 5 分钟
+      - alert: 磁盘使用率过高
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|iso9660"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|iso9660"}) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 磁盘使用率超过 85%
+          description: 实例 {{ $labels.instance }} 挂载点 {{ $labels.mountpoint }} 的磁盘使用率已超过 85%
+      - alert: 磁盘剩余空间不足
+        expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|vfat|iso9660"} / 1024 / 1024 / 1024 < 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 磁盘剩余空间不足 10GB
+          description: 实例 {{ $labels.instance }} 挂载点 {{ $labels.mountpoint }} 剩余空间不足 10GB
+      - alert: 系统负载过高
+        expr: node_load1 / count(node_cpu_seconds_total{mode="idle"}) > 4
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 系统 1 分钟平均负载过高
+          description: 实例 {{ $labels.instance }} 的 1 分钟平均负载超过 4
+      - alert: 可用内存不足
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100 < 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 可用内存不足 10%
+          description: 实例 {{ $labels.instance }} 的可用内存不足 10%
+      - alert: 磁盘 IO 繁忙
+        expr: rate(node_disk_io_time_seconds_total[5m]) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 磁盘 IO 使用率超过 80%
+          description: 实例 {{ $labels.instance }} 设备 {{ $labels.device }} 的磁盘 IO 使用率已超过 80%
+      - alert: 网络接收错误
+        expr: rate(node_network_receive_errs_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 网络接口出现接收错误
+          description: 实例 {{ $labels.instance }} 网卡 {{ $labels.device }} 出现接收错误
+      - alert: 文件系统只读
+        expr: node_filesystem_readonly == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 文件系统变为只读
+          description: 实例 {{ $labels.instance }} 挂载点 {{ $labels.mountpoint }} 已变为只读

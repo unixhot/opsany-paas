@@ -12,6 +12,8 @@ class GetAlert(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取应用监控告警") }}
+
     ### 功能描述
 
     获取应用监控告警
@@ -28,7 +30,13 @@ class GetAlert(Component):
     | severity | string | 否  | 告警级别 |
     | params | string | 否  | 额外参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/prom/get_alert/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&page=xxx&page_size=xxx&alert_type=xxx&severity=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class GetAlert(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/prom/get_alert/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&page=xxx&page_size=xxx&alert_type=xxx&severity=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

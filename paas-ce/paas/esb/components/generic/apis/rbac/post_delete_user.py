@@ -14,6 +14,8 @@ class PostDeleteUser(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("删除用户") }}
+
     ### 功能描述
 
     批量删除用户
@@ -41,6 +43,28 @@ class PostDeleteUser(Component):
 
     ### 返回结果示例
 
+
+    
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/rbac/post_delete_user/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "user_info_list": "xxx"}'
+    ```
 
     """
 

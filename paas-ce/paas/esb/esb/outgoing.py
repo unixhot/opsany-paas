@@ -280,8 +280,13 @@ class HttpClient(BasicHttpClient):
             from .exdb.bkpaas import AppSecureInfo
             app_token = ""
             app_code = str(self.component.sys_name).lower()
+            # 🔴 task（OpsAny 作业平台）与 job（蓝鲸作业平台）在 PaaS 只注册了 job 应用，
+            #    取密钥时按 job 查；X-APP-CODE 仍发 task，下游作业平台中间件会把
+            #    task 映射成 job 再校验。少了这层别名，取到的 token 是空串，
+            #    作业平台判「不是 ESB 调用」返回 40366，工作台作业大屏统计全为 0。
+            lookup_code = "job" if app_code == "task" else app_code
             try:
-                app_info = AppSecureInfo.get_by_app_code(app_code)
+                app_info = AppSecureInfo.get_by_app_code(lookup_code)
                 if app_info:
                     app_token_list = app_info.get("secure_key_list", [])
                     if app_token_list:

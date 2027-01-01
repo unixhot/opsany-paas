@@ -29,6 +29,9 @@ urlpatterns = [
         # 下架
         path('offline/', views.ReleaseOfflineView.as_view()),
 
+        # 部署页：读取仓库分支列表
+        path('branches/', views.ReleaseBranchesView.as_view()),
+
         # 删除
         path('delete/', views.ApplicationDeleteView.as_view()),
 

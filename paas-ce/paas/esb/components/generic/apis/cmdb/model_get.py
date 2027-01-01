@@ -16,6 +16,8 @@ class ModelGet(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("资源模型获取模型列表") }}
+
     ### 功能描述
 
     资源模型获取模型列表
@@ -34,7 +36,13 @@ class ModelGet(Component):
     | is_stop | string | 否    | 是否停用 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/model_get/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_group=xxx&model_type=xxx&name=xxx&model_code=xxx&is_stop=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -47,6 +55,13 @@ class ModelGet(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/model_get/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_group=xxx&model_type=xxx&name=xxx&model_code=xxx&is_stop=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

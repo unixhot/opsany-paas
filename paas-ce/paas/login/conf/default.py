@@ -31,6 +31,12 @@ ALLOWED_HOSTS = ['*']
 
 CSRF_COOKIE_NAME = 'bklogin_csrftoken'
 
+# all(API网关+saas页面端API): all ["all"] ["workbench", "cmdb"]
+# 指定saas页面端API: ["workbench", "cmdb"]
+API_TOKEN_SCOPE = []
+# 跳转路径手机端路径 /phone https://PHONE_DOMAIN_NAME/phone (当检测到时手机端工作台也会跳转但是多了几个重定向, 这里配置直接从定向一次)
+PHONE_URL = ""
+
 # Application definition
 INSTALLED_APPS = (
     'django.contrib.admin',
@@ -60,6 +66,9 @@ MIDDLEWARE = (
     'bk_i18n.middlewares.LanguageMiddleware',
     'bk_i18n.middlewares.ApiLanguageMiddleware',
     'bk_i18n.middlewares.TimezoneMiddleware',
+    # /api/ 下的 404 / 405 统一返回 JSON（回归 BUG-04）；
+    # 放在最后，才能在其它中间件/路由都没处理时兜底
+    'login.api_errors.ApiErrorJsonMiddleware',
 )
 
 REST_FRAMEWORK = {
@@ -212,6 +221,7 @@ _ = lambda s: s  # noqa
 LANGUAGES = (
     ('en', _('English')),
     ('zh-hans', _('简体中文')),
+    ('zh-hant', _('繁體中文')),
 )
 LANGUAGE_CODE = 'zh-hans'
 LANGUAGE_COOKIE_DOMAIN = SimpleLazyObject(lambda: getattr(getattr(sys.modules['django.conf'], 'settings'),
@@ -327,16 +337,18 @@ MIDDLEWARE = (
 
 # 添加本地服务地址
 CORS_ALLOWED_ORIGINS = [
-    "http://192.168.0.9:8000"
+    "http://192.168.0.9:8000",
+    "http://192.168.0.8:8000",
+    "http://192.168.0.8:8001",
 ]
+
+LOG_LEVEL = 'INFO'
+DEBUG = True
 """
 
 
-
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = [
-    "http://192.168.0.9:8000"
-]
+CORS_ALLOW_CREDENTIALS = False
+CORS_ALLOWED_ORIGINS = ()
 CORS_ALLOW_METHODS = (
         'DELETE',
         'GET',

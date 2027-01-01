@@ -93,7 +93,7 @@ def _save_record(record, event_id=None, operate_id=None, message=None, is_tips=N
     record.save()
 
 
-def _build_relase_data(app, mode, is_saas=None, saas_settings=None):
+def _build_relase_data(app, mode, is_saas=None, saas_settings=None, deploy_options=None):
     """
     构造release_app中data字段的数据结构
     """
@@ -119,6 +119,20 @@ def _build_relase_data(app, mode, is_saas=None, saas_settings=None):
     data = dict(envs=envs, triggers=triggers, services=services, mode=mode,
                 deploy_token=deploy_token, deploy_vars=deploy_vars)
 
+    # 4.1：容器类型主机（SSH / Kubernetes）的构建方式。
+    # PaaSAgent 场景下 deploy_options 为空，data 里不会多出任何字段，
+    # appengine 侧取默认值，行为与升级前一致。
+    options = dict(deploy_options or {})
+
+    # 分支：引擎从 deploy_vars 里读 VCS_VERSION，所以这里换个位置放。
+    # 只有「平台构建」需要它（要 clone 代码）；导入镜像/已有镜像时忽略。
+    branch = options.pop("branch", "")
+    if branch and options.get("build_mode") in (None, "", "build"):
+        deploy_vars["VCS_VERSION"] = branch
+
+    for key, value in options.items():
+        data[key] = value
+
     if is_saas is not None:
         data["is_saas"] = is_saas
     if saas_settings is not None:
@@ -132,7 +146,7 @@ def _build_relase_data(app, mode, is_saas=None, saas_settings=None):
 def _call_release_app(app_code, app, app_old_state, to_state,
                       operate_user, in_operate_id, to_operate_id, mode,
                       is_tips=None, features=None, bugs=None,
-                      is_saas=None, saas_settings=None):
+                      is_saas=None, saas_settings=None, deploy_options=None):
     """
     call release app
 
@@ -153,7 +167,8 @@ def _call_release_app(app_code, app, app_old_state, to_state,
         App.objects.to_state(app_code, to_state)
 
         # 开始提测流程
-        data = _build_relase_data(app, mode=mode, is_saas=is_saas, saas_settings=saas_settings)
+        data = _build_relase_data(app, mode=mode, is_saas=is_saas, saas_settings=saas_settings,
+                                  deploy_options=deploy_options)
         ok, event_info = release_app(app_code=app_code, mode=mode, auth_token=auth_token, data=data)
 
         # 对release_app的参数拆包
@@ -214,7 +229,7 @@ def _call_release_app(app_code, app, app_old_state, to_state,
         return False, None, message
 
 
-def app_to_test_task(app_code, app, username):
+def app_to_test_task(app_code, app, username, deploy_options=None):
     """
     提测后台任务
     """
@@ -228,12 +243,13 @@ def app_to_test_task(app_code, app, username):
                                               in_operate_id=OperateIDEnum.IN_TEST.value,
                                               to_operate_id=OperateIDEnum.TO_TEST.value,
                                               mode='test',
+                                              deploy_options=deploy_options,
                                               )
 
     return ok, event_id, message
 
 
-def app_to_online_task(app_code, app, username, is_tips, features, bugs):
+def app_to_online_task(app_code, app, username, is_tips, features, bugs, deploy_options=None):
     """
     上线操作后台任务
     """
@@ -247,6 +263,7 @@ def app_to_online_task(app_code, app, username, is_tips, features, bugs):
                                               to_operate_id=OperateIDEnum.TO_ONLINE.value,
                                               mode='prod',
                                               is_tips=is_tips, features=features, bugs=bugs,
+                                              deploy_options=deploy_options,
                                               )
     return ok, event_id, message
 
@@ -262,16 +279,17 @@ def app_to_offline_task(app_code, auth_token, username, mode, app_old_state):
         App.objects.to_state(app_code, AppStateEnum.IN_OFFLINE.value)
 
         # NOTE: 可能存在多个event_id
-        ok, event_ids = unrelease_app(app_code, auth_token, mode)
+        ok, reason, event_ids = unrelease_app(app_code, auth_token, mode)
         if not ok:
-            message = "[app:{}] {}".format(app_code, "下架事件提交失败")
+            message = "[app:{}] 下架失败：{}".format(
+                app_code, reason or "下架事件提交失败")
             logger.info(message)
             # 失败, 改为原来的状态
             App.objects.to_state(app_code, app_old_state)
 
             _save_record(record=record, operate_id=OperateIDEnum.TO_OFFLINE.value, message=message, is_success=False)
 
-            return False, None
+            return False, None, message
 
         message = "[app:{}] {}".format(app_code, "下架事件提交成功")
         logger.info(message)
@@ -284,7 +302,7 @@ def app_to_offline_task(app_code, auth_token, username, mode, app_old_state):
         extra_data = {"mode": mode, "task_detail": '', "event_ids": event_ids}
         _save_record(record, event_id=event_ids[0], message=message, extra_data=extra_data)
 
-        return True, event_ids[0]
+        return True, event_ids[0], message
     except Exception as e:
         logger.info("[app:%s] %s", app_code, "下架事件提交失败")
         message = "[app:{}] 下架任务失败 error：{}".format(app_code, e)
@@ -293,6 +311,8 @@ def app_to_offline_task(app_code, auth_token, username, mode, app_old_state):
         App.objects.to_state(app_code, app_old_state)
 
         _save_record(record, operate_id=OperateIDEnum.TO_OFFLINE.value, message=message, is_success=False)
+        # 原先这里没有 return，调用方解包时会 TypeError，把真实原因盖掉
+        return False, None, message
 
         return False, None
 

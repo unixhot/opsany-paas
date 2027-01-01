@@ -12,7 +12,7 @@ CTIME=$(date "+%Y-%m-%d-%H-%M")
 # Shell Envionment Variables
 CDIR=$(pwd)
 SHELL_NAME="st2-install.sh"
-SHELL_LOG="${SHELL_NAME}.log"
+SHELL_LOG="${CDIR}/${SHELL_NAME}.log"
 ST2_VERSION="3.8.0"
 
 # Install Inspection
@@ -284,6 +284,9 @@ st2_init(){
     # DOMAIN_NAME(192.168.56.11) ADMIN_PASSWORD DEVOPS_SECRET_KEY
     if [ -z "$ADMIN_PASSWORD" ];then
         source ${INSTALL_PATH}/conf/.passwd_env
+    fi
+    if [ -z "$ADMIN_PASSWORD" ];then
+        export ADMIN_PASSWORD="admin"
     fi
     if [ -z "$DEVOPS_SECRET_KEY"];then
         DEVOPS_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.devops_secret_key)

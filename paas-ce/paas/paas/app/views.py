@@ -9,10 +9,14 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 
 
+import re
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.db import transaction
 from django.http import HttpResponseRedirect, JsonResponse
+from django.utils.translation import gettext as _gt
 from django.views.generic import View
 
 from app.constants import (DB_TYPE_CHOICES, VCS_TYPE_CHOICES, AppOpenEnum,
@@ -33,6 +37,102 @@ from components.login import get_all_users
 from release.utils import sync_app_state
 
 
+# 负责人下拉的用户列表。整份列表只有「新建应用」弹窗用得到，
+# 但它在列表页渲染时就要准备好（弹窗随页面一起渲染），
+# 而 get_all_user 是一次跨服务的全量用户查询，实测 3.8s —— 每次刷列表页都付这个代价。
+# 用户增删不频繁，缓存 5 分钟（settings.ALL_USERS_CACHE_TTL，设 0 可关）。
+ALL_USERS_CACHE_KEY = 'paas:all_users_for_select'
+
+
+def get_users_for_select(request):
+    """获取应用负责人下拉所需的用户列表
+
+    优先从统一登录接口获取，接口异常时回落到本地用户表。
+    """
+    ttl = getattr(settings, 'ALL_USERS_CACHE_TTL', 300)
+    if ttl:
+        cached = cache.get(ALL_USERS_CACHE_KEY)
+        if cached is not None:
+            return cached
+
+    bk_token = request.COOKIES.get(settings.BK_COOKIE_NAME, None)
+    try:
+        ok, users = get_all_users(bk_token)
+    except Exception:
+        logger.exception("从统一登录获取用户列表失败，回落到本地用户表")
+        ok, users = False, []
+    # 接口返回出错则直接从数据库获取
+    if not ok:
+        users = list(get_user_model().objects.all().values('username'))
+        # 失败结果不缓存，下次请求再试
+        return users
+
+    if ttl:
+        cache.set(ALL_USERS_CACHE_KEY, users, ttl)
+    return users
+
+
+# 用户名的合法字符集。统一登录里大量用户是 username@domain 这种写法，
+# 这里只做「别把明显不是用户名的东西写进用户表」的粗筛，不做业务校验。
+USERNAME_SAFE_PATTERN = re.compile(r'^[A-Za-z0-9_.@+\-]{1,128}$')
+
+
+def resolve_developers(usernames, request=None):
+    """把「应用负责人」的用户名解析成本地 BkUser 对象列表。
+
+    背景：负责人下拉的候选来自统一登录（login 的 get_all_user），而保存时是往
+    paas 本地 account_bkuser 里查的。本地表只有「登录过开发中心」的用户才有记录，
+    所以选了 zhaoshundong@opsany 这类用户时经常查不到 —— 原来 except 里只记了日志，
+    应用照样创建成功，结果就是「应用创建好了、负责人是空的」。
+
+    现在：本地查不到 → 拿统一登录的用户列表确认一次 → 存在就补一条本地记录
+    （与登录时 BkBackend 里 create_user 的行为一致，密码为空，该用户下次登录时补全）。
+    还是解析不出来的返回给调用方报错，不再静默丢弃。
+
+    返回 (users, unresolved_names)，users 按传入顺序排列。
+    """
+    names = []
+    for name in usernames or []:
+        name = (name or '').strip()
+        if name and name not in names:
+            names.append(name)
+    if not names:
+        return [], []
+
+    user_model = get_user_model()
+    found = {u.username: u for u in user_model.objects.filter(username__in=names)}
+    missing = [name for name in names if name not in found]
+    if not missing:
+        return [found[name] for name in names], []
+
+    ok = False
+    remote_names = set()
+    try:
+        bk_token = None
+        if request is not None:
+            bk_token = request.COOKIES.get(settings.BK_COOKIE_NAME, None)
+        ok, users = get_all_users(bk_token)
+        remote_names = {u.get('username') for u in (users or []) if u.get('username')}
+    except Exception:
+        logger.exception("解析应用负责人时获取统一登录用户列表失败")
+
+    unresolved = []
+    for name in missing:
+        # 统一登录确认存在的 → 补本地记录；
+        # 统一登录暂时不可用时，名字形态合法也补（下拉里的名字本来就从统一登录来）
+        if name in remote_names or (not ok and USERNAME_SAFE_PATTERN.match(name)):
+            try:
+                found[name] = user_model.objects.create_user(name)
+            except Exception:
+                logger.exception("为应用负责人补建本地用户[%s]失败", name)
+                unresolved.append(name)
+        else:
+            unresolved.append(name)
+
+    users_in_order = [found[name] for name in names if name in found]
+    return users_in_order, unresolved
+
+
 class CheckAppCodeView(JsonView):
     """检查新的app_code是否已经存在
     """
@@ -42,7 +142,8 @@ class CheckAppCodeView(JsonView):
 
         form = CheckAppCodeForm(request.GET)
         if not form.is_valid():
-            message = first_error_message(form)
+            # 只回错误文案，不带 "app_code: " 字段前缀，前端直接展示在输入框后面
+            message = list(form.errors.as_data().values())[0][0].message
             context.update({'result': False, 'message': message})
             return context
 
@@ -69,29 +170,28 @@ class CreateAppView(MakoTemplateView):
     """创建应用.
 
     Get请求到创建页面，post页面则保存应用信息后到基本信息页面
+
+    应用创建入口已收进「我的应用」页面右上角的弹窗，弹窗通过 AJAX 提交到这里：
+    带 X-Requested-With / Accept: application/json 时返回 JSON，否则保持原来的跳转行为（向后兼容）。
     """
     template_name = 'app/create.html'
+
+    @staticmethod
+    def _wants_json(request):
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return True
+        return 'application/json' in request.headers.get('Accept', '')
 
     def get_context_data(self, **kwargs):
         context = super(CreateAppView, self).get_context_data(**kwargs)
         request = self.request
         # app_code = self.kwargs["app_code"]
 
-        user_model = get_user_model()
-        # users = user_model.objects.all().values('username', 'chname')
-        # 用户信息从统一登录接口获取
-        bk_token = request.COOKIES.get(settings.BK_COOKIE_NAME, None)
-        ok, users = get_all_users(bk_token)
-        # 接口返回出错则直接从数据库获取
-        if not ok:
-            users = user_model.objects.all().values('username')
-
         error = request.GET.get('error', '')
         data = dict(
             error=error,
             db_type_choices=DB_TYPE_CHOICES,
             vcs_type_choices=VCS_TYPE_CHOICES,
-            users=users,
         )
         context.update(data)
         return context
@@ -100,12 +200,19 @@ class CreateAppView(MakoTemplateView):
         """新建应用
         """
         creater = request.user.username
+        wants_json = self._wants_json(request)
         # validate
         error_url = "%sapp/error/?error={error}" % settings.SITE_URL
+
+        def fail(message):
+            if wants_json:
+                return JsonResponse({'result': False, 'message': message, 'data': {}})
+            return HttpResponseRedirect(error_url.format(error=message))
+
         form = AppCreateForm(request.POST)
         if not form.is_valid():
             message = first_error_message(form)
-            return HttpResponseRedirect(error_url.format(error=message))
+            return fail(message)
 
         # get params
         code = form.cleaned_data["code"]
@@ -121,16 +228,29 @@ class CreateAppView(MakoTemplateView):
         vcs_url = form.cleaned_data["vcs_url"]
         vcs_username = form.cleaned_data["vcs_username"]
         vcs_password = form.cleaned_data["vcs_password"]
+        vcs_auth_type = form.cleaned_data.get("vcs_auth_type") or "password"
+        vcs_private_key = (form.cleaned_data.get("vcs_private_key") or "").strip()
+
+        if vcs_auth_type == "key" and not vcs_private_key:
+            return fail("使用 SSH 私钥认证时，私钥不能为空")
+        # 账号密码模式留着私钥没有意义，还多存一份敏感信息
+        if vcs_auth_type != "key":
+            vcs_private_key = ""
 
         developer = form.cleaned_data["developer"]
         if not developer:
             developer = creater
         developer_list = developer.split(';') if developer else []
+        # 负责人先解析成用户对象：本地表没有的（username@domain 这类）会去统一登录确认，
+        # 解析不出来就直接报错返回，避免应用建好了但负责人是空的
+        dev_users, missing_devs = resolve_developers(developer_list, request)
+        if missing_devs:
+            return fail(_gt("负责人[%s]不存在，请重新选择") % "、".join(missing_devs))
 
         # 注册应用信息
         ok, message, token = register_app(code, name, language)
         if not ok:
-            return HttpResponseRedirect(error_url.format(error=message))
+            return fail(message)
 
         # 保存应用信息到数据库
         try:
@@ -146,14 +266,8 @@ class CreateAppView(MakoTemplateView):
                     tags=app_tags,
                 )
                 # 保存开发负责人信息
-                if developer_list:
-                    user_model = get_user_model()
-                    for dev in developer_list:
-                        try:
-                            d_user = user_model.objects.get(username=dev)
-                            app.developer.add(d_user)
-                        except Exception as e:
-                            logger.exception("获取用户[username:%s]异常:%s", dev, e)
+                for d_user in dev_users:
+                    app.developer.add(d_user)
                 # 保存源码等需要跟App Engine交互的信息
                 SecureInfo.objects.create(
                     app_code=code,
@@ -161,11 +275,15 @@ class CreateAppView(MakoTemplateView):
                     vcs_url=vcs_url,
                     vcs_username=vcs_username,
                     vcs_password=vcs_password,
+                    vcs_auth_type=vcs_auth_type,
+                    vcs_private_key=vcs_private_key,
                 )
         except Exception as e:
             logger.exception("创建应用时，保存应用基本信息出错:%s", e)
-            return HttpResponseRedirect(error_url.format(error="保存应用基本信息出错"))
+            return fail("保存应用基本信息出错")
         url = '{}app/{}/info/'.format(settings.SITE_URL, code)
+        if wants_json:
+            return JsonResponse({'result': True, 'message': "创建成功", 'data': {'url': url}})
         return HttpResponseRedirect(url)
 
 
@@ -224,11 +342,26 @@ class ModifyAppView(AppDeveloperRequiredMixin, View):
         vcs_url = vcs_info_form.cleaned_data["vcs_url"]
         vcs_username = vcs_info_form.cleaned_data["vcs_username"]
         vcs_password = vcs_info_form.cleaned_data["vcs_password"]
+        vcs_auth_type = vcs_info_form.cleaned_data.get("vcs_auth_type") or "password"
+        vcs_private_key = (vcs_info_form.cleaned_data.get("vcs_private_key") or "").strip()
+
+        current = SecureInfo.objects.filter(app_code=app_code).first()
+        if vcs_auth_type == "key":
+            # 私钥框留空 = 不修改已有私钥（避免"编辑别的字段把密钥清空"）
+            if current is not None and hasattr(current, "vcs_private_key")                     and not vcs_private_key and current.vcs_private_key:
+                vcs_private_key = current.vcs_private_key
+            if not vcs_private_key:
+                raise BadRequestException("使用 SSH 私钥认证时，私钥不能为空")
+        else:
+            # 改成 HTTP(S) 后私钥不再需要，顺手清掉，别留一份不用的密钥
+            vcs_private_key = ""
 
         SecureInfo.objects.filter(app_code=app_code).update(
             vcs_url=vcs_url,
             vcs_username=vcs_username,
-            vcs_password=vcs_password
+            vcs_password=vcs_password,
+            vcs_auth_type=vcs_auth_type,
+            vcs_private_key=vcs_private_key,
         )
 
     def _update_base_info(self, request, app_code):
@@ -248,6 +381,10 @@ class ModifyAppView(AppDeveloperRequiredMixin, View):
         if not is_valid:
             raise BadRequestException(message)
         developer_list = developer.split(';') if developer else []
+        # 同创建：本地表查不到的负责人去统一登录确认，解析不出来直接报错
+        dev_users, missing_devs = resolve_developers(developer_list, request)
+        if missing_devs:
+            raise BadRequestException(_gt("负责人[%s]不存在，请重新选择") % "、".join(missing_devs))
         # 保存用户基本信息
         with transaction.atomic():
             app.name = name
@@ -257,9 +394,7 @@ class ModifyAppView(AppDeveloperRequiredMixin, View):
             # 保存开发负责人信息
             if developer_list:
                 app.developer.clear()
-                user_model = get_user_model()
-                for dev in developer_list:
-                    d_user = user_model.objects.get(username=dev)
+                for d_user in dev_users:
                     app.developer.add(d_user)
 
     def _update_introduction(self, request, app_code):
@@ -272,10 +407,37 @@ class ModifyAppView(AppDeveloperRequiredMixin, View):
         app.save()
 
 
+class AppUsersView(JsonView):
+    """负责人下拉的用户列表（异步拉取）
+
+    原来在列表页 / 创建页渲染时同步调 login 拉全量用户，页面要白等 1~3s，
+    而这份数据只有「创建应用」表单里的下拉用得到。
+    现在改成表单渲染出来后再异步取，页面渲染完全不依赖它。
+    """
+    def get_context_data(self, **kwargs):
+        context = super(AppUsersView, self).get_context_data(**kwargs)
+        users = get_users_for_select(self.request)
+        context.update({
+            'result': True,
+            'data': [u['username'] for u in users if u.get('username')],
+        })
+        return context
+
+
 class AppListPageView(MakoTemplateView):
     """应用列表页
+
+    页面右上角的「创建应用」改为弹窗，创建表单（create_detail.part）在这里一并渲染，
+    因此需要提供负责人下拉所需的用户列表和代码仓库类型选项。
     """
     template_name = 'app/list.html'
+
+    def get_context_data(self, **kwargs):
+        context = super(AppListPageView, self).get_context_data(**kwargs)
+        context.update({
+            'vcs_type_choices': VCS_TYPE_CHOICES,
+        })
+        return context
 
 
 class AppListView(View):
@@ -352,14 +514,8 @@ class AppInfoView(AppDeveloperRequiredMixin, MakoTemplateView):
             app_secure_info = None
 
         # 获取所有的用户信息
-        user_model = get_user_model()
-        # 用户信息从统一登录接口获取
-        bk_token = request.COOKIES.get(settings.BK_COOKIE_NAME, None)
         # FIXME: do not get all user now, get from frontend
-        ok, users = get_all_users(bk_token)
-        # 接口返回出错则直接从数据库获取
-        if not ok:
-            users = user_model.objects.all().values('username')
+        users = get_users_for_select(request)
 
         # 获取应用分类列表
         tags = AppTags.objects.all()
@@ -378,6 +534,8 @@ class AppInfoView(AppDeveloperRequiredMixin, MakoTemplateView):
             'creater': app.creater or '',
             'name': app.name or '',
             'state': app.state,
+            'is_already_test': app.is_already_test,
+            'is_already_online': app.is_already_online,
             'tags': app.tags.name if app.tags else '',
             'tags_code': app.tags.code if app.tags else '',
             'app_test_url': app.app_test_url,
@@ -391,6 +549,10 @@ class AppInfoView(AppDeveloperRequiredMixin, MakoTemplateView):
             'vcs_url': app_secure_info.vcs_url if app_secure_info else '',
             'vcs_username': app_secure_info.vcs_username if app_secure_info else '',
             'vcs_password': app_secure_info.vcs_password if app_secure_info else '',
+            'vcs_auth_type': (getattr(app_secure_info, 'vcs_auth_type', 'password')
+                              if app_secure_info else 'password') or 'password',
+            'has_vcs_private_key': bool(getattr(app_secure_info, 'vcs_private_key', '')
+                                        if app_secure_info else ''),
             'developers_value_name': developers_value_name,
             'developers_value_name_list': developers_value_name_list or [],
             'users': users,

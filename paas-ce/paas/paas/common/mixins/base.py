@@ -105,7 +105,7 @@ def _redirect_not_developer(request, error_id, app_code):
     1   应用不存在
     2   当前用户没有管理该应用的权限，权限包括：creater,developer,is_superuser
     """
-    if not request.is_ajax():
+    if not request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
         template = 'error/app_error{}.html'.format(error_id)
         return render_mako_context(request, template, {'app_code': app_code})
 

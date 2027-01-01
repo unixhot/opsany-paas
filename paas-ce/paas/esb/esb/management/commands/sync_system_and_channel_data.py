@@ -10,8 +10,6 @@ Unless required by applicable law or agreed to in writing, software distributed 
 update system and channel data to db
 """
 import json
-from optparse import make_option
-
 from django.core.management.base import BaseCommand
 
 from esb.bkcore.models import ComponentSystem, ESBChannel, SystemDocCategory, ESBBuffetComponent
@@ -24,12 +22,14 @@ logger = logging.getLogger(__name__)
 
 class Command(BaseCommand):
 
-    option_list = BaseCommand.option_list + (
-        make_option('--force', action='store_true', dest='force', help='Force data update to db'),
-    )
+    # 🔴 Django 1.x 的 option_list/optparse 写法在 Django 4.2 下直接 AttributeError
+    #    （BaseCommand.option_list 已删除），命令根本跑不起来 → 新增的 ESB 组件注册不了通道。
+    def add_arguments(self, parser):
+        parser.add_argument('--force', action='store_true', dest='force',
+                            help='Force data update to db')
 
     def handle(self, *args, **options):
-        self.force = options['force']
+        self.force = options.get('force', False)
         self.warning_msgs = []
 
         self.update_systems()
@@ -47,10 +47,16 @@ class Command(BaseCommand):
 
         conf_client = conf_tools.ConfClient()
         for system in conf_client.systems:
-            component_system, created = ComponentSystem.objects.get_or_create(
-                name=system['name'],
-                defaults=self.get_by_fields(system, default_update_fields + force_update_fields)
-            )
+            # 🔴 系统名大小写不敏感：组件 sys_name 一直是小写（cmdb/control/...），
+            #    而历史库里既有 CMDB 这类大写、也有 rbac/log 小写。
+            #    直接 get_or_create(name=...) 会建出重复系统，或在 update_channels 里
+            #    ComponentSystem.get(name='cmdb') 直接 DoesNotExist。
+            component_system = ComponentSystem.objects.filter(name__iexact=system['name']).first()
+            created = component_system is None
+            if created:
+                component_system = ComponentSystem(
+                    **self.get_by_fields(system, default_update_fields + force_update_fields))
+                component_system.name = system['name']
             if created:
                 logger.info('add system: %s', system['name'])
             else:
@@ -73,17 +79,25 @@ class Command(BaseCommand):
 
         conf_client = conf_tools.ConfClient()
         for system_name, channels in list(conf_client.channels.items()):
-            system = ComponentSystem.objects.get(name=system_name)
+            system = ComponentSystem.objects.filter(name__iexact=system_name).first()
+            if not system:
+                logger.error('channel system not found, skip: %s', system_name)
+                self.warning_msgs.append('system not found: %s' % system_name)
+                continue
             for channel in channels:
                 is_hidden = channel.get('is_hidden', False)
                 is_deprecated = channel.get('is_deprecated', False)
                 is_hidden = is_hidden or is_deprecated
 
                 channel['name'] = channel['component_label']
-                channel['type'] = 2 if channel['component_type'] == API_TYPE_Q else 1
+                # 组件没有 api_type 时，命令会一律推断成 1(execute)；
+                # 声明里显式给了 type 就以声明为准（历史通道 1/2 是混的，不能靠推断）
+                channel['type'] = int(channel['type']) if channel.get('type') in (1, 2, '1', '2')                     else (2 if channel['component_type'] == API_TYPE_Q else 1)
                 channel['is_hidden'] = is_hidden
                 channel['component_system_id'] = system.id
                 channel['component_codename'] = channel['comp_codename']
+                # 超时时间：库里为空而声明里有值时就补上（不强制覆盖已有手工配置）
+                conf_timeout = channel.get('timeout_time')
                 channel['extra_info'] = {
                     'is_confapi': channel.get('is_confapi', False),
                     'label_en': channel.get('label_en', ''),
@@ -117,6 +131,8 @@ class Command(BaseCommand):
                         esb_channel.comp_conf = json.dumps(channel['comp_conf_to_db'])
                     if self.force:
                         esb_channel.__dict__.update(self.get_by_fields(channel, force_update_fields))
+                    elif conf_timeout and not esb_channel.timeout_time:
+                        esb_channel.timeout_time = conf_timeout
                     esb_channel.save()
 
     def update_doc_category(self):

@@ -13,6 +13,8 @@ class DeployTaskCreate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("创建部署任务") }}
+
     ### 功能描述
 
     创建部署任务
@@ -54,6 +56,15 @@ class DeployTaskCreate(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/deploy_task_create/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "application": "xxx", "description": "xxx", "name": "xxx", "parameter_list": "xxx", "step_list": "xxx"}'
+    ```
+
     """
 
 

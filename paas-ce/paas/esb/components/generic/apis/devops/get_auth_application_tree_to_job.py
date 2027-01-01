@@ -13,6 +13,8 @@ class GetAuthApplicationTreeToJob(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取授权过的应用树") }}
+
     ### 功能描述
 
     获取业务树，过滤权限，作业平台通过应用维度选择主机
@@ -21,7 +23,21 @@ class GetAuthApplicationTreeToJob(Component):
     {{ common_args_desc }}
 
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | token_data | string | 是 | - |
+    | data_type | string | 否 | - |
+    | tree_depth | string | 否 | - |
+    | search_type | string | 否 | - |
+    | search_data | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/devops/get_auth_application_tree_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&data_type=xxx&tree_depth=xxx&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -32,6 +48,13 @@ class GetAuthApplicationTreeToJob(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/devops/get_auth_application_tree_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&data_type=xxx&tree_depth=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

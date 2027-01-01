@@ -12,6 +12,8 @@ class PostServiceCheckForAppApm(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("通过app唯一标识获取应用监控关联的组件监控") }}
+
     ### 功能描述
 
     通过app唯一标识获取APM监控关联的服务拨测
@@ -27,7 +29,20 @@ class PostServiceCheckForAppApm(Component):
     | output | list or str | 否   | 输出字段 |
     | filters | dict | 否    | 筛选 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "app_name_list": "xxx",
+        "output": "xxx",
+        "filters": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +53,15 @@ class PostServiceCheckForAppApm(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/apm/post_service_check_for_app_apm/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "app_name_list": "xxx", "output": "xxx", "filters": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

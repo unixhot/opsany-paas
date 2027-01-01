@@ -16,6 +16,13 @@ PROXY_LOCAL_IP="opsany-paas-openresty"
 
 #For Aliyun
 PAAS_DOCKER_REG="registry.cn-beijing.aliyuncs.com/opsany"
+# 私有镜像仓库的 imagePullSecrets 名称（多个用英文逗号分隔，例如 "default-secret" 或 "s1,s2"）；
+# 留空表示不配置（Chart 渲染为 imagePullSecrets: []）。
+# 安装/升级脚本会把 Chart values.yaml 中的 PAAS_DOCKER_REG / __IMAGE_PULL_SECRETS__ 占位符
+# 替换为实际值；imagePullSecrets 会写成 Helm 标准语法：
+#   imagePullSecrets:
+#     - name: default-secret
+IMAGE_PULL_SECRETS=""
 #PAAS_DOCKER_REG="registry-vpc.cn-beijing.aliyuncs.com/opsany"
 
 ###opsany_paas
@@ -86,7 +93,7 @@ TERMINAL_TIMEOUT="1800"
 
 ###websocket
 # Websocket
-WEBSOCKET_GUACD_HOST="opsany-base-guacd"
+WEBSOCKET_GUACD_HOST="opsany-paas-guacd"
 
 ###zabbix
 # Zabbix
@@ -96,7 +103,6 @@ ZABBIX_DB_PASSWORD="OpsAny@2020"
 ZABBIX_API_PASSWORD="OpsAny@2020"
 ZABBIX_ADMIN_PASSWORD="OpsAny@2020"
 ZABBIX_SERVER_HOST="opsany-zabbix-server"
-GRAFANA_ADMIN_PASSWORD="OpsAny@2020"
 
 ###prometheus
 # Prometheus
@@ -134,8 +140,40 @@ MONGO_PROM_PASSWORD="OpsAny@2020"
 MYSQL_OPSANY_KBASE_PASSWORD="OpsAny@2020"
 MONGO_KBASE_PASSWORD="OpsAny@2020"
 
+# itam IT 资产管理（只用 MySQL，库名 itam，Service 端口 7023）
+MYSQL_OPSANY_ITAM_PASSWORD="OpsAny@2020"
+
 # k8s
 MYSQL_OPSANY_K8S_PASSWORD="OpsAny@2020"
 
 # log
 MYSQL_OPSANY_LOG_PASSWORD="OpsAny@2020"
+
+# qdrant（LLMOps 知识库向量库，独立 chart：opsany-base/qdrant）
+QDRANT_VERSION="v1.20.2"
+
+# observe（可观测平台：APM / RUM / Metrics / Logs）
+MYSQL_OPSANY_OBSERVE_PASSWORD="OpsAny@2020"
+# 节点 IP（用于生成外部 Kubernetes 集群上报 OTLP 的接入地址）
+OBSERVE_SERVER_IP="192.168.56.11"
+# ClickHouse（独立 chart：opsany-base/clickhouse）
+CLICKHOUSE_VERSION="26.8.36.3-jammy"
+CLICKHOUSE_PORT="8123"
+CLICKHOUSE_NATIVE_PORT="9000"
+CLICKHOUSE_METRICS_PORT="9363"
+CLICKHOUSE_PASSWORD="OpsAny@2020"
+OBSERVE_WRITER_PASSWORD="OpsAny@2020"
+# observe 只读查询账号（Django 查询使用）
+OBSERVE_READER_PASSWORD="OpsAny@2020"
+# 数据保留策略 DDL 账号（ALTER），留空回退 OBSERVE_WRITER_PASSWORD
+OBSERVE_ADMIN_PASSWORD=""
+# OTel Collector 网关（独立 chart：opsany-base/otel-collector）
+OTEL_COLLECTOR_VERSION="0.166.0-nightly.b9425f2"
+# RUM 浏览器上报直接反代到网关的 OTLP/HTTP 端口
+OTLP_GRPC_PORT="4317"
+OTLP_HTTP_PORT="4318"
+# 拨测探针 blackbox-exporter（独立 chart：opsany-base/blackbox-exporter）
+BLACKBOX_VERSION="v0.25.0"
+OBSERVE_BLACKBOX_PORT="19115"
+# Kubernetes 存储类（NFS provisioner 创建，新 chart 的 PVC 使用）
+K8S_STORAGE_CLASS="nfs-sc-opsany"

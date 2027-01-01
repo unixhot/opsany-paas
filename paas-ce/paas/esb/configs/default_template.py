@@ -26,8 +26,8 @@ DATABASES = {
 # Log settings
 LOG_LEVEL = 'INFO'
 
-# esb app_token
-ESB_TOKEN = '41f076b7-afce-46eb-9e85-dab245eb0931'
+# esb app_token（仅本地开发占位；生产必须由安装脚本生成随机值）
+ESB_TOKEN = 'DEV_ONLY_ESB_TOKEN_NOT_FOR_PRODUCTION'
 
 # Third party system host
 

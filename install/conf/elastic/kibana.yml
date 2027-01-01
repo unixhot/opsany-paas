@@ -8,4 +8,11 @@ xpack.fleet.packages:
   - name: apm
     version: 8.11.1
 xpack.apm.enabled: true
+# 🔴 拨测告警（APM 平台的 service_check 规则）依赖 Uptime 插件：
+#    规则的 rule_type_id 是 xpack.uptime.alerts.monitorStatus，Kibana 通过
+#    /api/uptime/* 读取 heartbeat 数据来判定 monitor 状态。
+#    不显式打开时，规则照样能创建、execution_status 也是 ok，
+#    但永远匹配不到任何 monitor —— 结果就是「规则建好了、一条告警都不产生」，
+#    排查时极易误判成 webhook 或回调链路的问题（本次踩过）。
+xpack.uptime.enabled: true
 

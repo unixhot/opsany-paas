@@ -13,6 +13,8 @@ class ImportServerFromControlV2(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("同步管控新建主机v2(资源授权认证)") }}
+
     ### 功能描述
 
     同步管控新建主机v2(资源授权认证)
@@ -60,6 +62,14 @@ class ImportServerFromControlV2(Component):
             ...
         }
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/import_server_from_control_v2/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data": "xxx"}'
     ```
 
     """

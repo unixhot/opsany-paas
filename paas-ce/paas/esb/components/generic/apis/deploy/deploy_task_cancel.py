@@ -13,6 +13,8 @@ class DeployTaskCancel(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("取消执行任务") }}
+
     ### 功能描述
 
     取消执行任务
@@ -51,6 +53,15 @@ class DeployTaskCancel(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/deploy_task_cancel/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "task_code": "xxx", "task_log_code": "xxx"}'
+    ```
+
     """
 
 

@@ -15,12 +15,6 @@ from common.views.mako import MakoTemplateView
 from engine.models import BkServer
 
 
-class ServiceIntroductionView(MakoTemplateView):
-    """服务介绍
-    """
-    template_name = 'guide/services.html'
-
-
 class NewbieView(MakoTemplateView):
     """新手指南
     """

@@ -5,12 +5,12 @@
 replicaCount: 1
 
 image:
-  repository: registry.cn-beijing.aliyuncs.com/opsany/opsany-paas-appengine
+  repository: PAAS_DOCKER_REG/opsany-paas-appengine
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: ""
 
-imagePullSecrets: []
+imagePullSecrets: __IMAGE_PULL_SECRETS__
 nameOverride: ""
 fullnameOverride: ""
 

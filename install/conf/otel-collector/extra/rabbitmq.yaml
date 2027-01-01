@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------------------
+# OpsAny 可观测平台 — RabbitMQ 监控接入（附加配置）
+#
+# 前置条件：RabbitMQ 必须启用 management 插件（官方 3.8+ 镜像带 -management 即已启用）
+#   rabbitmq-plugins enable rabbitmq_management
+# ---------------------------------------------------------------------------
+receivers:
+  rabbitmq:
+    endpoint: http://127.0.0.1:15672
+    username: otel_monitor
+    password: CHANGE_ME
+    collection_interval: 30s
+    metrics:
+      # 队列级指标默认开启（message.current / consumer.count 等）。
+      # 节点级指标默认全部关闭，要显式打开下面这几个才有资源水位可看。
+      rabbitmq.node.mem_used:
+        enabled: true
+      rabbitmq.node.disk_free:
+        enabled: true
+      rabbitmq.node.fd_used:
+        enabled: true
+      rabbitmq.node.sockets_used:
+        enabled: true
+
+processors:
+  resource/rabbitmq:
+    attributes:
+      - key: db.system
+        value: rabbitmq
+        action: upsert
+      - key: db.instance
+        value: "127.0.0.1:15672"
+        action: upsert
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, hostmetrics, rabbitmq]
+      processors: [memory_limiter, resource/agent, resource/rabbitmq, batch]
+      exporters: [otlphttp/gateway]
+
+# ---------------------------------------------------------------------------
+# 采集账号（需要有 monitoring tag 才能读 management API）：
+#
+#   rabbitmqctl add_user otel_monitor CHANGE_ME
+#   rabbitmqctl set_user_tags otel_monitor monitoring
+#   rabbitmqctl set_permissions -p / otel_monitor "^$" "^$" "^$"
+#
+# 接入后可在面板看到：
+#   就绪消息数、未确认消息数、消费者数、
+#   节点内存与磁盘水位、文件描述符与 socket 使用
+#
+# ⚠️ 发布/投递/确认速率（rabbitmq.message.published 等）属于队列级细粒度统计，
+#    receiver 默认不产出（未开 queue 白名单时只有 node.* + message.current + consumer.count）。
+#    面板 KPI 因此不承诺速率项，避免长期显示 0 被误判成采集故障。
+# ---------------------------------------------------------------------------

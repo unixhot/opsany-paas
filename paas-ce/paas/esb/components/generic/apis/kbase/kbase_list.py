@@ -12,6 +12,8 @@ class KbaseList(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("知识库列表") }}
+
     ### 功能描述
 
     知识库列表
@@ -31,7 +33,13 @@ class KbaseList(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/kbase/kbase_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&search_type=xxx&search_data=xxx&kbase_role=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -47,6 +55,13 @@ class KbaseList(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/kbase/kbase_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&search_type=xxx&search_data=xxx&kbase_role=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

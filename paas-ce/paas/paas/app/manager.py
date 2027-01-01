@@ -77,11 +77,16 @@ class SecureInfoManager(models.Manager):
             return {}
 
         info = info[0]
-        return {"VCS_TYPE": info.vcs_type_text,
+        data = {"VCS_TYPE": info.vcs_type_text,
                 "VCS_PATH": info.vcs_url,
                 "VCS_USERNAME": info.vcs_username,
                 "VCS_PASSWORD": info.vcs_password,
+                "VCS_AUTH_TYPE": getattr(info, "vcs_auth_type", "password") or "password",
                 }
+        # 私钥只在 key 模式下下发，避免无谓地把密钥带到下游
+        if data["VCS_AUTH_TYPE"] == "key":
+            data["VCS_PRIVATE_KEY"] = getattr(info, "vcs_private_key", "") or ""
+        return data
 
     def get_db_info(self, app_code):
         info = self.filter(app_code=app_code)

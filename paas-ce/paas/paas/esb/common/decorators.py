@@ -24,7 +24,7 @@ def is_user_super(view_func):
         if request.user.is_superuser:
             return view_func(self, request, *args, **kwargs)
         else:
-            if request.is_ajax():
+            if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
                 return JsonResponse({
                     'error_message': _('您没有访问权限，请联系系统管理员添加！'),
                     'data': None

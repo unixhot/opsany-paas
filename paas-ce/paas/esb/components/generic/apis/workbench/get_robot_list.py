@@ -13,12 +13,19 @@ class GetRobotList(Component):
     """
     apiMethod Get
 
+    apiLabel {{ _("获取群机器人列表") }}
+
     ### 功能描述
 
     获取群机器人列表
 
     ### 请求参数
     {{ common_args_desc }}
+
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | robot_type | string | 否 | - |
+    | params | string | 否 | - |
 
     ### 请求参数示例
 
@@ -42,6 +49,12 @@ class GetRobotList(Component):
         "data":  [
 	    ]
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_robot_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&robot_type=xxx&params=xxx'
     ```
 
     """

@@ -16,6 +16,8 @@ class GetHostByInstance(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("根据实例获取实例主机") }}
+
     ### 功能描述
 
     获取实例关联的主机以及其他信息
@@ -32,7 +34,13 @@ class GetHostByInstance(Component):
     | var_list | array | 否   | 参数列表 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_host_by_instance/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&instances=xxx&var_list=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -46,6 +54,13 @@ class GetHostByInstance(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_host_by_instance/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&instances=xxx&var_list=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

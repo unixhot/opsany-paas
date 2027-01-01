@@ -1,0 +1,63 @@
+# Default values for clickhouse.
+# 与 docker 版 opsany-observe-clickhouse 对应；配置模板来自 install/conf/clickhouse。
+
+replicaCount: 1
+
+image:
+  repository: PAAS_DOCKER_REG/clickhouse
+  pullPolicy: IfNotPresent
+  # 留空则使用 Chart.appVersion
+  tag: ""
+
+imagePullSecrets: __IMAGE_PULL_SECRETS__
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+
+# ClickHouse 官方镜像默认以 clickhouse 用户运行
+podSecurityContext:
+  fsGroup: 101
+securityContext: {}
+
+service:
+  type: ClusterIP
+  httpPort: 8123
+  nativePort: 9000
+  # 内置 Prometheus /metrics 端点（供网关 Collector 抓取）
+  metricsPort: 9363
+
+auth:
+  adminUser: opsany
+  adminPassword: "OpsAny@2020"
+  # OTel Collector 网关写入账号（INSERT）
+  writerPassword: "OpsAny@2020"
+  # Django 只读查询账号（SELECT）
+  readerPassword: "OpsAny@2020"
+  # 数据保留策略 DDL 账号（ALTER）；留空回退 writerPassword
+  ddlPassword: ""
+
+config:
+  # 单机起步规格内存上限（字节），默认 600MiB，与 docker 版一致
+  maxServerMemoryUsage: 629145600
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: "nfs-sc-opsany"
+  accessModes:
+    - ReadWriteOnce
+  size: 20Gi
+  mountPath: /var/lib/clickhouse
+
+resources: {}
+  # limits:
+  #   cpu: 2000m
+  #   memory: 1280Mi
+  # requests:
+  #   cpu: 500m
+  #   memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

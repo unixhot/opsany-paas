@@ -13,6 +13,8 @@ class GetPromMetadata(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("Prom获取指标信息") }}
+
     ### 功能描述
 
     Prom获取指标信息
@@ -27,7 +29,19 @@ class GetPromMetadata(Component):
     | prom_id | str | 是    |  prom ID |
     | params | list | 是    | 参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +52,15 @@ class GetPromMetadata(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/get_prom_metadata/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

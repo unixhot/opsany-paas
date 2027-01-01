@@ -12,6 +12,8 @@ class ServiceCheckExport(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("服务拨测导出") }}
+
     ### 功能描述
 
     服务拨测导出
@@ -26,7 +28,19 @@ class ServiceCheckExport(Component):
     | id_list | dict | 是    |  导出数据ID |
     | params | str | 是    | 参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "id_list": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +51,15 @@ class ServiceCheckExport(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/service_check_export/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "id_list": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

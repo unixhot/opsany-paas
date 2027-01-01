@@ -1,0 +1,2243 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%s"
+msgstr "%s"
+
+msgid "(一般不需要更改)"
+msgstr "(一般不需要更改)"
+
+msgid "(应用ID)"
+msgstr "(應用ID)"
+
+msgid "(应用TOKEN)"
+msgstr "(應用TOKEN)"
+
+msgid "..."
+msgstr "..."
+
+msgid "1 创建应用"
+msgstr "1. 創建應用"
+
+msgid "2 应用部署"
+msgstr "2. 應用部署"
+
+msgid "API ID"
+msgstr "API ID"
+
+msgid "API 网关"
+msgstr "API 網關"
+
+msgid "API列表"
+msgstr "API 列表"
+
+msgid "API名称"
+msgstr "API 名稱"
+
+msgid "API地址"
+msgstr "API 位址"
+
+msgid "API文档"
+msgstr "API 文檔"
+
+msgid "API查询"
+msgstr "API 查詢"
+
+msgid "API类型"
+msgstr "API 類型"
+
+msgid "API网关"
+msgstr "API 網關"
+
+msgid "API网关 | 技术运营中台"
+msgstr "API 網關 | 技術運營中台"
+
+msgid "API网关 | 数字化运维平台"
+msgstr "API 網關 | 數字化運維平台"
+
+msgid "API网关介绍"
+msgstr "API 網關介紹"
+
+msgid "API网关接入方式简述"
+msgstr "API 網關接入方式簡述"
+
+msgid "API网关简介"
+msgstr "API 網關簡介"
+
+msgid "API请求异常，请联系管理员处理"
+msgstr "API 請求異常，請聯繫管理員處理"
+
+msgid "API调用说明"
+msgstr "API 調用說明"
+
+msgid "APP API权限"
+msgstr "APP API 權限"
+
+msgid "APP上线"
+msgstr "APP 上線"
+
+msgid "APP下架"
+msgstr "APP 下架"
+
+msgid "APP创建"
+msgstr "APP 創建"
+
+msgid "APP提测"
+msgstr "APP 提測"
+
+msgid "APP最后访问时间"
+msgstr "APP 最後訪問時間"
+
+msgid "APP访问API过期时间"
+msgstr "APP 訪問 API 過期時間"
+
+msgid "Agent 端口"
+msgstr "Agent 端口"
+
+msgid "App 端口"
+msgstr "App 端口"
+
+msgid "CMSI消息组件"
+msgstr "CMSI 消息組件"
+
+msgid "Contact info"
+msgstr "聯絡信息"
+
+msgid "Django数据库操作"
+msgstr "Django 資料庫操作"
+
+msgid "HTTP请求类型"
+msgstr "HTTP 請求類型"
+
+msgid "Important dates"
+msgstr "重要日期"
+
+msgid "JSON格式数据"
+msgstr "JSON 格式數據"
+
+msgid "Kubernetes（暂未开放）"
+msgstr "Kubernetes（暫未開放）"
+
+msgid "Migration的使用（"
+msgstr "Migration 的使用（"
+
+msgid "Permissions"
+msgstr "權限"
+
+msgid "Personal info"
+msgstr "個人信息"
+
+msgid "Python开发框架（2.0.0）："
+msgstr "Python 開發框架（2.0.0）："
+
+msgid "RabbitMQ服务可部署在任意一台服务器上，但需保证"
+msgstr "RabbitMQ 服務可部署在任意一台伺服器上，但需保證"
+
+msgid "RabbitMQ服务是用来做应用后台任务（celery任务）的消息队列"
+msgstr "RabbitMQ 服務是用來做應用後台任務（celery 任務）的消息隊列"
+
+msgid "SSH 主机"
+msgstr "SSH 主機"
+
+msgid "SSH 主机（Linux + Docker）"
+msgstr "SSH 主機（Linux + Docker）"
+
+msgid "SSH 主机：目标机器只需 sshd + docker，平台会通过 SSH 在上面构建镜像并启动容器"
+msgstr "SSH 主機：目標機器只需 sshd + docker，平台會通過 SSH 在上面構建鏡像並啟動容器"
+
+msgid "SSH 密码"
+msgstr "SSH 密碼"
+
+msgid "SSH 用户"
+msgstr "SSH 用戶"
+
+msgid "SSH 私钥"
+msgstr "SSH 私鑰"
+
+msgid "SSH 端口"
+msgstr "SSH 端口"
+
+msgid "SVN代码初始化"
+msgstr "SVN 代碼初始化"
+
+msgid "[开发者中心-第三方服务]"
+msgstr "[開發者中心-第三方服務]"
+
+msgid "config/__init__.py 文件"
+msgstr "config/__init__.py 檔案"
+
+msgid "config/__init__.py 文件: BK_URL 的值设置为:"
+msgstr "config/__init__.py 檔案：BK_URL 的值設置為："
+
+msgid "config/default.py 文件：CELERY_IMPORTS（添加celery任务模块）"
+msgstr "config/default.py 檔案：CELERY_IMPORTS（添加 celery 任務模組）"
+
+msgid "config/default.py 文件：IS_USE_CELERY的值设置为:"
+msgstr "config/default.py 檔案：IS_USE_CELERY 的值設置為："
+
+msgid "config/dev.py 文件：BROKER_URL（请创建本地开发的 celery消息队列，并修改配置信息，推荐使用 RabbitMQ）"
+msgstr "config/dev.py 檔案：BROKER_URL（請創建本地開發的 celery 訊息佇列，並修改配置訊息，推薦使用 RabbitMQ）"
+
+msgid "config/dev.py 文件：DATABASES（请创建本地开发数据库，并修改配置信息）;"
+msgstr "config/dev.py 檔案：DATABASES（請創建本地開發資料庫，並修改配置訊息）;"
+
+msgid "config/prod.py 文件：DATABASES（请创建正式环境数据库，并修改配置信息）。"
+msgstr "config/prod.py 檔案：DATABASES（請創建正式環境資料庫，並修改配置訊息）。"
+
+msgid "config/stag.py 文件：DATABASES（请创建测试环境数据库，并修改配置信息）;"
+msgstr "config/stag.py 檔案：DATABASES（請創建測試環境資料庫，並修改配置訊息）;"
+
+msgid "date joined"
+msgstr "加入日期"
+
+msgid "esb/img/logo_esb_01.png"
+msgstr "esb/img/logo_esb_01.png"
+
+msgid "esb/img/logo_esb_02.png"
+msgstr "esb/img/logo_esb_02.png"
+
+msgid "token内容"
+msgstr "token 內容"
+
+msgid "token过期时间"
+msgstr "token 過期時間"
+
+msgid "user"
+msgstr "用戶"
+
+msgid "users"
+msgstr "用戶"
+
+msgid "。启用新机器后，之后的部署都会在新机器上进行。"
+msgstr "。啟用新機器後，之後的部署都會在新機器上進行。"
+
+msgid "《 返回我的应用"
+msgstr "《 返回我的應用"
+
+msgid "一键部署"
+msgstr "一鍵部署"
+
+msgid "上一页"
+msgstr "上一頁"
+
+msgid "上线"
+msgstr "上線"
+
+msgid "上线记录"
+msgstr "上線記錄"
+
+msgid "上线部署失败"
+msgstr "上線部署失敗"
+
+msgid "上线部署成功"
+msgstr "上線部署成功"
+
+msgid "下一页"
+msgstr "下一頁"
+
+msgid "下架"
+msgstr "下架"
+
+msgid "下架失败"
+msgstr "下架失敗"
+
+msgid "下架应用"
+msgstr "下架應用"
+
+msgid "下架成功"
+msgstr "下架成功"
+
+msgid "下架操作：系统将应用代码从您选择的环境上撤销部署，届时用户将无法访问该应用，但是该应用的数据库依然保留。"
+msgstr "下架操作：系統將應用代碼從您選擇的環境上撤銷部署，屆時用戶將無法訪問該應用，但是該應用的資料庫依然保留。"
+
+msgid "下架环境"
+msgstr "下架環境"
+
+msgid "下架记录"
+msgstr "下架記錄"
+
+msgid "下载"
+msgstr "下載"
+
+msgid "下载本地安装包"
+msgstr "下載本地安裝包"
+
+msgid "不存在该微信二维码的扫描用户"
+msgstr "不存在該微信二維碼的掃描用戶"
+
+msgid "不支持的界面语言"
+msgstr "不支援的介面語言"
+
+msgid "与"
+msgstr "與"
+
+msgid "两次输入的新密码不一致"
+msgstr "兩次輸入的新密碼不一致"
+
+msgid "个人信息"
+msgstr "個人信息"
+
+msgid "个人设置"
+msgstr "個人設定"
+
+msgid "个应用"
+msgstr "個應用"
+
+msgid "中文名只能包含数字、字母、中文汉字、下划线，长度在1-16个字符"
+msgstr "中文名只能包含數字、字母、中文漢字、底線，長度在 1-16 個字元"
+
+msgid "中文名："
+msgstr "中文名："
+
+msgid "主机"
+msgstr "主機"
+
+msgid "主机总数"
+msgstr "主機總數"
+
+msgid "主机管控"
+msgstr "主機管控"
+
+msgid "主机管理"
+msgstr "主機管理"
+
+msgid "主机类型"
+msgstr "主機類型"
+
+msgid "于"
+msgstr "於"
+
+msgid "仅支持中国大陆手机号码（11位数字）"
+msgstr "僅支援中國大陸手機號碼（11 位數字）"
+
+msgid "从开发框架开始"
+msgstr "從開發框架開始"
+
+msgid "仓库地址"
+msgstr "倉庫位址"
+
+msgid "代码仓库"
+msgstr "代碼倉庫"
+
+msgid "代码仓库："
+msgstr "代碼倉庫："
+
+msgid "以斜杠开头，只能包含斜杠、大小写字母、数字、下划线，如：\"/host/get_host_list/\"，可额外包含路径变量，如 \"/users/{username}/\"；注册到的请求类型+注册到的API路径，在自助接入中需全局唯一"
+msgstr "以斜杠開頭，只能包含斜杠、大小寫字母、數字、下劃線，如：\"/host/get_host_list/\"，可額外包含路徑變量，如 \"/users/{username}/\"；註冊到的請求類型 + 註冊到的 API 路徑，在自助接入中需全局唯一"
+
+msgid "企业微信"
+msgstr "企業微信"
+
+msgid "优先级"
+msgstr "優先級"
+
+msgid "作业平台"
+msgstr "作業平台"
+
+msgid "作业平台（Job）是一套基于蓝鲸智云管控平台Agent管道之上的基础操作平台，具备大并发处理能力；除了支持脚本执行、文件拉取/分发、定时任务等一系列可实现的基础运维场景以外，还运用流程化的理念很好的将零碎的单个任务组装成一个作业流程；而每个任务都可做为一个原子节点，提供给其它系统和平台调度，实现调度自动化。"
+msgstr "作業平台（Job）是一套基於管控平台 Agent 管道之上的基礎操作平台，具備大並發處理能力；除了支持腳本執行、文件拉取/分發、定時任務等基礎運維場景以外，還運用流程化的理念將零碎的單個任務組裝成一個作業流程；每個任務都可做為一個原子節點，提供給其它系統和平台調度。"
+
+msgid "使用指南"
+msgstr "使用指南"
+
+msgid "使用说明"
+msgstr "使用說明"
+
+msgid "例如 10.0.0.5"
+msgstr "例如 10.0.0.5"
+
+msgid "保存"
+msgstr "保存"
+
+msgid "保存失败，请稍后重试"
+msgstr "儲存失敗，請稍後重試"
+
+msgid "保存成功"
+msgstr "保存成功"
+
+msgid "修复BUG："
+msgstr "修復BUG："
+
+msgid "修改bug"
+msgstr "修改 bug"
+
+msgid "修改个人信息"
+msgstr "修改個人資訊"
+
+msgid "修改系统"
+msgstr "修改系統"
+
+msgid "修改通道"
+msgstr "修改通道"
+
+msgid "值"
+msgstr "值"
+
+msgid "全部记录"
+msgstr "全部記錄"
+
+msgid "共"
+msgstr "共"
+
+msgid "内网无法访问外网依赖源时，建议在本地构建好镜像后用“导入”或“直接使用已有镜像”。"
+msgstr "內網無法訪問外網依賴源時，建議在本地構建好鏡像後用「導入」或「直接使用已有鏡像」。"
+
+msgid "内置"
+msgstr "內置"
+
+msgid "内置应用"
+msgstr "內置應用"
+
+msgid "内置应用运行时由安装脚本以容器方式管理，请使用 saas-ce-install.sh / opsany-ce-update.sh 升级"
+msgstr "內置應用執行時由安裝腳本以容器方式管理，請使用 saas-ce-install.sh / opsany-ce-update.sh 升級"
+
+msgid "凭据在保存时由应用引擎加密存储，页面上不会回显"
+msgstr "憑據在保存時由應用引擎加密存儲，頁面上不會回顯"
+
+msgid "凭证"
+msgstr "憑證"
+
+msgid "凭证过期时间"
+msgstr "憑證過期時間"
+
+msgid "分类名称"
+msgstr "分類名稱"
+
+msgid "创建一个"
+msgstr "創建一個"
+
+msgid "创建应用"
+msgstr "創建應用"
+
+msgid "创建应用失败，请稍后重试"
+msgstr "創建應用失敗，請稍後重試"
+
+msgid "创建新系统"
+msgstr "創建新系統"
+
+msgid "创建时间"
+msgstr "創建時間"
+
+msgid "创建者"
+msgstr "創建者"
+
+msgid "创建者："
+msgstr "創建者："
+
+msgid "创建记录失败，请联系系统管理员处理"
+msgstr "創建記錄失敗，請聯繫系統管理員處理"
+
+msgid "初始化APP代码"
+msgstr "初始化 APP 代碼"
+
+msgid "删除"
+msgstr "刪除"
+
+msgid "删除APP"
+msgstr "刪除 APP"
+
+msgid "删除主机"
+msgstr "刪除主機"
+
+msgid "删除应用"
+msgstr "刪除應用"
+
+msgid "刷新"
+msgstr "刷新"
+
+msgid "刷新：重新检测并更新状态"
+msgstr "刷新：重新檢測並更新狀態"
+
+msgid "功能code"
+msgstr "功能 code"
+
+msgid "功能名称"
+msgstr "功能名稱"
+
+msgid "功能描述"
+msgstr "功能描述"
+
+msgid "功能测试白名单"
+msgstr "功能測試白名單"
+
+msgid "加载更多"
+msgstr "加載更多"
+
+msgid "十分钟跑通第一个应用"
+msgstr "十分鐘跑通第一個應用"
+
+msgid "升级/维护请使用"
+msgstr "升級/維護請使用"
+
+msgid "升级请使用"
+msgstr "升級請使用"
+
+msgid "升级请使用 saas-ce-install.sh / opsany-ce-update.sh。"
+msgstr "升級請使用 saas-ce-install.sh / opsany-ce-update.sh。"
+
+msgid "单位秒，未设置时以所属系统超时时长为准"
+msgstr "單位秒，未設置時以所屬系統超時時長為準"
+
+msgid "单位秒，未设置时超时时长为30秒"
+msgstr "單位秒，未設置時超時時長為 30 秒"
+
+msgid "发布历史"
+msgstr "發布歷史"
+
+msgid "发布日期："
+msgstr "發布日期："
+
+msgid "发布者："
+msgstr "發布者："
+
+msgid "发布记录"
+msgstr "發布記錄"
+
+msgid "发布部署"
+msgstr "發布部署"
+
+msgid "取消"
+msgstr "取消"
+
+msgid "变量值"
+msgstr "變數值"
+
+msgid "变量名"
+msgstr "變數名"
+
+msgid "变量名和变量的值均以大小写英文字母，数字或者下划线组成，变量名最大长度为50字符，值的最大长度为1000字符。"
+msgstr "變數名和變數的值均以大小寫英文字母、數字或者下劃線組成，變數名最大長度為 50 字元，值的最大長度為 1000 字元。"
+
+msgid "只有创建人能删除该应用，请在删除前与其他同事提前沟通，确定"
+msgstr "只有創建人能刪除該應用，請在刪除前與其他同事提前溝通，確定"
+
+msgid "只有开发中的应用才能删除，提测和上线过的应用不能删除！"
+msgstr "只有開發中的應用才能刪除，提測和上線過的應用不能刪除！"
+
+msgid "只有未部署的应用才能删除，已部署过的应用不能删除！"
+msgstr "只有未部署的應用才能刪除，已部署過的應用不能刪除！"
+
+msgid "只有管理员可以管理主机信息。"
+msgstr "只有管理員可以管理主機信息。"
+
+msgid "只有管理员可以管理第三方服务信息"
+msgstr "只有管理員可以管理第三方服務信息"
+
+msgid "只能添加一台RabbitMQ服务"
+msgstr "只能添加一台 RabbitMQ 服務"
+
+msgid "可使用 http://domain.com/users/{username}/ 形式的路径变量"
+msgstr "可使用 http://domain.com/users/{username}/ 形式的路徑變量"
+
+msgid "可用"
+msgstr "可用"
+
+msgid "同一个变量, 仅允许配置到"
+msgstr "同一個變數，僅允許配置到"
+
+msgid "名称"
+msgstr "名稱"
+
+msgid "后台获取公众号二维码失败，请联系系统管理员检查微信配置"
+msgstr "後台獲取公眾號二維碼失敗，請聯繫系統管理員檢查微信配置"
+
+msgid "否"
+msgstr "否"
+
+msgid "启用"
+msgstr "啟用"
+
+msgid "启用celery"
+msgstr "啟用 celery"
+
+msgid "启用周期性任务"
+msgstr "啟用週期性任務"
+
+msgid "启用服务"
+msgstr "啟用服務"
+
+msgid "启用：先检测，通过后设为该类别当前生效的主机"
+msgstr "啟用：先檢測，通過後設為該類別當前生效的主機"
+
+msgid "和"
+msgstr "和"
+
+msgid "在django的models.py中建立数据库模型后，执行manage.py makemigrations yourappname;"
+msgstr "在 django 的 models.py 中建立資料庫模型後，執行 manage.py makemigrations yourappname;"
+
+msgid "在工程中新增app，只需再次执行2—4的步骤即可;"
+msgstr "在工程中新增 app，只需再次執行 2—4 的步驟即可;"
+
+msgid "在您的应用中可以执行"
+msgstr "在您的應用中可以執行"
+
+msgid "在线自助接入流程"
+msgstr "線上自助接入流程"
+
+msgid "在线自助接入：通过在线配置接口信息，提供API服务。适用于将HTTP协议、无需特殊处理的接口，直接对接的场景。"
+msgstr "線上自助接入：透過線上配置接口訊息，提供 API 服務。適用於將 HTTP 協議、無需特殊處理的接口，直接對接的場景。"
+
+msgid "地址："
+msgstr "位址："
+
+msgid "基本信息"
+msgstr "基本信息"
+
+msgid "基本信息 中可以查看到这两个值的信息）;"
+msgstr "基本信息 中可以查看到這兩個值的訊息）;"
+
+msgid "基本信息填写"
+msgstr "基本信息填寫"
+
+msgid "基本信息注册"
+msgstr "基本信息註冊"
+
+msgid "基本信息管理"
+msgstr "基本信息管理"
+
+msgid "基础用户服务"
+msgstr "基礎用戶服務"
+
+msgid "填写应用信息，创建应用"
+msgstr "填寫應用訊息，創建應用"
+
+msgid "填写应用基本注册信息（应用 ID、代码仓库信息等）;"
+msgstr "填寫應用基本註冊訊息（應用 ID、代碼倉庫訊息等）;"
+
+msgid "备注"
+msgstr "備註"
+
+msgid "复制到剪贴板"
+msgstr "複製到剪貼簿"
+
+msgid "失败"
+msgstr "失敗"
+
+msgid "如需停止运行，请使用 docker stop / docker rm 处理对应容器。"
+msgstr "如需停止執行，請使用 docker stop / docker rm 處理對應容器。"
+
+msgid "安装环境"
+msgstr "安裝環境"
+
+msgid "完成"
+msgstr "完成"
+
+msgid "完成接入"
+msgstr "完成接入"
+
+msgid "容器化部署，无需安装代理"
+msgstr "容器化部署，無需安裝代理"
+
+msgid "密码"
+msgstr "密碼"
+
+msgid "密码重置成功"
+msgstr "密碼重設成功"
+
+msgid "密码："
+msgstr "密碼："
+
+msgid "对应 ESBChannel 中的组件ID"
+msgstr "對應 ESBChannel 中的組件 ID"
+
+msgid "对应的组件代号，该组件必须注册到API网关中，例如 \"generic.host.get_host_list\""
+msgstr "對應的組件代號，該組件必須註冊到 API 網關中，例如 \"generic.host.get_host_list\""
+
+msgid "对应组件代号"
+msgstr "對應組件代號"
+
+msgid "对请求参数应用mapping"
+msgstr "對請求參數應用 mapping"
+
+msgid "对返回结果应用mapping"
+msgstr "對返回結果應用 mapping"
+
+msgid "展开菜单"
+msgstr "展開選單"
+
+msgid "展示时，数字小的展示在前面"
+msgstr "展示時，數字小的展示在前面"
+
+msgid "工作台"
+msgstr "工作台"
+
+msgid "工作台 | OpsAny"
+msgstr "工作台 | OpsAny"
+
+msgid "已上线"
+msgstr "已上線"
+
+msgid "已下架"
+msgstr "已下架"
+
+msgid "已关闭"
+msgstr "已關閉"
+
+msgid "已接入"
+msgstr "已接入"
+
+msgid "已注册的应用"
+msgstr "已註冊的應用"
+
+msgid "帐号："
+msgstr "帳號："
+
+msgid "帮助"
+msgstr "幫助"
+
+msgid "常用功能"
+msgstr "常用功能"
+
+msgid "常用操作："
+msgstr "常用操作："
+
+msgid "常用邮箱："
+msgstr "常用郵箱："
+
+msgid "常用链接"
+msgstr "常用鏈接"
+
+msgid "平台设置"
+msgstr "平台設置"
+
+msgid "应用"
+msgstr "應用"
+
+msgid "应用 ID"
+msgstr "應用 ID"
+
+msgid "应用 ID&nbsp&nbsp："
+msgstr "應用 ID&nbsp;&nbsp;："
+
+msgid "应用 ID："
+msgstr "應用 ID："
+
+msgid "应用ID"
+msgstr "應用 ID"
+
+msgid "应用ID："
+msgstr "應用ID："
+
+msgid "应用TOKEN："
+msgstr "應用TOKEN："
+
+msgid "应用Token"
+msgstr "應用 Token"
+
+msgid "应用中心"
+msgstr "應用中心"
+
+msgid "应用使用Django自带的Migration来管理数据库。Migration是django自带的同步models和数据库的数据迁移工具，Migration能够检测对models的更改并同步到数据库。"
+msgstr "應用使用 Django 自帶的 Migration 來管理資料庫。Migration 是 django 自帶的同步 models 和資料庫的資料遷移工具，Migration 能夠檢測對 models 的更改並同步到資料庫。"
+
+msgid "应用创建"
+msgstr "應用創建"
+
+msgid "应用创建失败，请重新填写！错误信息："
+msgstr "應用創建失敗，請重新填寫！錯誤訊息："
+
+msgid "应用名称"
+msgstr "應用名稱"
+
+msgid "应用名称，长度小于20个字符。"
+msgstr "應用名稱，長度小於 20 個字元。"
+
+msgid "应用名称："
+msgstr "應用名稱："
+
+msgid "应用已上线，请重新测试部署后，再执行正式部署操作！"
+msgstr "應用已上線，請重新測試部署後，再執行正式部署操作！"
+
+msgid "应用已上线，请重新测试部署后，再进行正式部署"
+msgstr "應用已上線，請重新測試部署後，再進行正式部署"
+
+msgid "应用已下架，请重新测试部署后，再执行正式部署操作！"
+msgstr "應用已下架，請重新測試部署後，再執行正式部署操作！"
+
+msgid "应用已下架，请重新测试部署后，再进行正式部署"
+msgstr "應用已下架，請重新測試部署後，再進行正式部署"
+
+msgid "应用引擎"
+msgstr "應用引擎"
+
+msgid "应用总数"
+msgstr "應用總數"
+
+msgid "应用未上线或已下架"
+msgstr "應用未上線或已下架"
+
+msgid "应用未提测或已下架"
+msgstr "應用未提測或已下架"
+
+msgid "应用未进行上线部署或者已经下架，访问入口关闭！"
+msgstr "應用未進行上線部署或者已經下架，訪問入口關閉！"
+
+msgid "应用未进行测试部署或者已经下架，访问入口关闭！"
+msgstr "應用未進行測試部署或者已經下架，訪問入口關閉！"
+
+msgid "应用未进行测试部署，请测试部署后，再执行正式部署操作！"
+msgstr "應用未進行測試部署，請測試部署後，再執行正式部署操作！"
+
+msgid "应用未部署或者已下架，不能进行下架操作"
+msgstr "應用未部署或者已下架，不能進行下架操作"
+
+msgid "应用未部署，请测试部署后，再进行正式部署"
+msgstr "應用未部署，請測試部署後，再進行正式部署"
+
+msgid "应用正在“下架”，请稍后进行其他操作！"
+msgstr "應用正在「下架」，請稍後進行其他操作！"
+
+msgid "应用正在“正式部署”，请稍后进行其他操作！"
+msgstr "應用正在「正式部署」，請稍後進行其他操作！"
+
+msgid "应用正在“测试部署”，请稍后进行其他操作！"
+msgstr "應用正在「測試部署」，請稍後進行其他操作！"
+
+msgid "应用简介"
+msgstr "應用簡介"
+
+msgid "应用简要介绍，长度小于30个字符。"
+msgstr "應用簡要介紹，長度小於 30 個字元。"
+
+msgid "应用管理"
+msgstr "應用管理"
+
+msgid "应用编码"
+msgstr "應用編碼"
+
+msgid "应用部署"
+msgstr "應用部署"
+
+msgid "应用部署”"
+msgstr "應用部署」"
+
+msgid "应用面板"
+msgstr "應用面板"
+
+msgid "建议LOGO大小为100px*100px"
+msgstr "建議 LOGO 大小為 100px*100px"
+
+msgid "开发中"
+msgstr "開發中"
+
+msgid "开发中心"
+msgstr "開發中心"
+
+msgid "开发框架: 可以使用变量"
+msgstr "開發框架：可以使用變數"
+
+msgid "开发框架代码 & 配置修改"
+msgstr "開發框架代碼 & 配置修改"
+
+msgid "开发框架代码&配置修改"
+msgstr "開發框架代碼 & 配置修改"
+
+msgid "开发者自行创建的应用"
+msgstr "開發者自行創建的應用"
+
+msgid "开发语言："
+msgstr "開發語言："
+
+msgid "开发项目"
+msgstr "開發項目"
+
+msgid "开启请求频率限制"
+msgstr "開啟請求頻率限制"
+
+msgid "开始吧"
+msgstr "開始吧"
+
+msgid "异常"
+msgstr "異常"
+
+msgid "当前正式环境主机类型："
+msgstr "當前正式環境主機類型："
+
+msgid "当前测试环境主机类型："
+msgstr "當前測試環境主機類型："
+
+msgid "当前版本信息"
+msgstr "當前版本訊息"
+
+msgid "当前部署文件："
+msgstr "當前部署檔案："
+
+msgid "当前部署版本："
+msgstr "當前部署版本："
+
+msgid "微信APPID"
+msgstr "微信 APPID"
+
+msgid "微信公众号"
+msgstr "微信公眾號"
+
+msgid "微信公众号AccessToken"
+msgstr "微信公眾號 AccessToken"
+
+msgid "微信消息组件"
+msgstr "微信消息組件"
+
+msgid "必填"
+msgstr "必填"
+
+msgid "快捷入口："
+msgstr "快捷入口："
+
+msgid "快捷开始"
+msgstr "快捷開始"
+
+msgid "快速查找接口"
+msgstr "快速查找接口"
+
+msgid "总数"
+msgstr "總數"
+
+msgid "您可以设置应用运行时的环境变量，在进行"
+msgstr "您可以設置應用執行時的環境變數，在進行"
+
+msgid "您已绑定微信，无需再绑定"
+msgstr "您已綁定微信，無需再綁定"
+
+msgid "您没有权限，请联系系统管理员"
+msgstr "您沒有權限，請聯繫系統管理員"
+
+msgid "您没有访问权限，请联系系统管理员添加！"
+msgstr "您沒有訪問權限，請聯繫系統管理員添加！"
+
+msgid "您访问的应用信息不存在！"
+msgstr "您訪問的應用訊息不存在！"
+
+msgid "您还没有应用，"
+msgstr "您還沒有應用，"
+
+msgid "您还没有相关应用信息"
+msgstr "您還沒有相關應用訊息"
+
+msgid "您还没有相关组件系统信息"
+msgstr "您還沒有相關組件系統訊息"
+
+msgid "您还没有相关组件通道信息"
+msgstr "您還沒有相關組件通道訊息"
+
+msgid "您还没有相关自助接入API信息"
+msgstr "您還沒有相關自助接入 API 訊息"
+
+msgid "成功"
+msgstr "成功"
+
+msgid "我的应用"
+msgstr "我的應用"
+
+msgid "或者"
+msgstr "或者"
+
+msgid "所属系统"
+msgstr "所屬系統"
+
+msgid "所有环境"
+msgstr "所有環境"
+
+msgid "所有环境(包含正式/测试)"
+msgstr "所有環境（包含正式/測試）"
+
+msgid "所有系统"
+msgstr "所有系統"
+
+msgid "执行 manage.py migrate;"
+msgstr "執行 manage.py migrate;"
+
+msgid "执行 manage.py migrate（作用是在数据库中创建django自带的表，包括django_migrations的表，用来存放数据库的变更历史）;"
+msgstr "執行 manage.py migrate（作用是在資料庫中創建 django 自帶的表，包括 django_migrations 的表，用來存放資料庫的變更歷史）;"
+
+msgid "执行 manage.py startapp yourappname、添加yourappname到config/default.py文件\"INSTALLED_APPS_CUSTOM\"中;"
+msgstr "執行 manage.py startapp yourappname、添加 yourappname 到 config/default.py 檔案「INSTALLED_APPS_CUSTOM」中;"
+
+msgid "执行 manage.py startapp yourappname、添加yourappname到config/settings_custom.py文件\"INSTALLED_APPS_CUSTOM\"中;"
+msgstr "執行 manage.py startapp yourappname、添加 yourappname 到 config/settings_custom.py 檔案「INSTALLED_APPS_CUSTOM」中;"
+
+msgid "执行API"
+msgstr "執行 API"
+
+msgid "执行manage.py migrate yourappname。"
+msgstr "執行 manage.py migrate yourappname。"
+
+msgid "执行python manage.py runserver 127.0.0.1:8000 启动项目;"
+msgstr "執行 python manage.py runserver 127.0.0.1:8000 啟動項目;"
+
+msgid "执行类超时时长"
+msgstr "執行類超時時長"
+
+msgid "技术运营中台"
+msgstr "技術運營中台"
+
+msgid "折叠菜单"
+msgstr "摺疊選單"
+
+msgid "按指令`重启服务`"
+msgstr "按指令「重啟服務」"
+
+msgid "排序"
+msgstr "排序"
+
+msgid "接入与托管 API"
+msgstr "接入與託管 API"
+
+msgid "控制功能是否对外开放，若选择，则该功能将对外开放"
+msgstr "控制功能是否對外開放，若選擇，則該功能將對外開放"
+
+msgid "提交修改"
+msgstr "提交修改"
+
+msgid "提测"
+msgstr "提測"
+
+msgid "提测记录"
+msgstr "提測記錄"
+
+msgid "搜索"
+msgstr "搜索"
+
+msgid "搜索：按ID、名称"
+msgstr "搜索：按 ID、名稱"
+
+msgid "搜索：按ID、名称、创建者"
+msgstr "搜索：按 ID、名稱、創建者"
+
+msgid "操作"
+msgstr "操作"
+
+msgid "操作人"
+msgstr "操作人"
+
+msgid "操作时会生效。"
+msgstr "操作時會生效。"
+
+msgid "操作时间"
+msgstr "操作時間"
+
+msgid "操作类型"
+msgstr "操作類型"
+
+msgid "操作结果"
+msgstr "操作結果"
+
+msgid "支持两种格式数据，以逗号、分号分隔的字符串，及JSON格式字符串"
+msgstr "支持兩種格式數據，以逗號、分號分隔的字符串，及 JSON 格式字符串"
+
+msgid "支持以下协议：http(s)://, git://"
+msgstr "支持以下協議：http(s)://, git://"
+
+msgid "支持应用下架"
+msgstr "支持應用下架"
+
+msgid "支持部署到测试、正式两个环境"
+msgstr "支持部署到測試、正式兩個環境"
+
+msgid "敏感权限"
+msgstr "敏感權限"
+
+msgid "数据库创建"
+msgstr "資料庫創建"
+
+msgid "数据库授权"
+msgstr "資料庫授權"
+
+msgid "数据目录"
+msgstr "數據目錄"
+
+msgid "文件大小："
+msgstr "檔案大小："
+
+msgid "文档分类"
+msgstr "文檔分類"
+
+msgid "文档分类ID"
+msgstr "文檔分類 ID"
+
+msgid "新密码："
+msgstr "新密碼："
+
+msgid "新手指南"
+msgstr "新手指南"
+
+msgid "无可用资源"
+msgstr "無可用資源"
+
+msgid "无限制"
+msgstr "無限制"
+
+msgid "是"
+msgstr "是"
+
+msgid "是否开启"
+msgstr "是否開啟"
+
+msgid "是否开启该功能"
+msgstr "是否開啟該功能"
+
+msgid "是否显示文档，及是否在权限申请中展示"
+msgstr "是否顯示文檔，及是否在權限申請中展示"
+
+msgid "是否显示新特性"
+msgstr "是否顯示新特性"
+
+msgid "是否校验访问频率"
+msgstr "是否校驗訪問頻率"
+
+msgid "是否跳过用户身份验证"
+msgstr "是否跳過用戶身份驗證"
+
+msgid "是否隐藏"
+msgstr "是否隱藏"
+
+msgid "显示密码"
+msgstr "顯示密碼"
+
+msgid "显示已下架应用"
+msgstr "顯示已下架應用"
+
+msgid "显示新特性"
+msgstr "顯示新特性"
+
+msgid "普通权限"
+msgstr "普通權限"
+
+msgid "暂无bug信息"
+msgstr "暫無bug訊息"
+
+msgid "暂无特性信息"
+msgstr "暫無特性訊息"
+
+msgid "暂无系统简介"
+msgstr "暫無系統簡介"
+
+msgid "更多"
+msgstr "更多"
+
+msgid "更多内容请查看"
+msgstr "更多內容請查看"
+
+msgid "更多详情请查看"
+msgstr "更多詳情請查看"
+
+msgid "更改models.py的内容，只需执行manage.py makemigrations yourappname和 manage.py migrate yourappname即可。"
+msgstr "更改 models.py 的內容，只需執行 manage.py makemigrations yourappname 和 manage.py migrate yourappname 即可。"
+
+msgid "更新时间"
+msgstr "更新時間"
+
+msgid "更新特性"
+msgstr "更新特性"
+
+msgid "更新特性："
+msgstr "更新特性："
+
+msgid "最后更新时间"
+msgstr "最後更新時間"
+
+msgid "最后访问时间"
+msgstr "最後訪問時間"
+
+msgid "最大请求数"
+msgstr "最大請求數"
+
+msgid "最近创建的应用"
+msgstr "最近創建的應用"
+
+msgid "最近操作"
+msgstr "最近操作"
+
+msgid "最近操作："
+msgstr "最近操作："
+
+msgid "最近部署动态"
+msgstr "最近部署動態"
+
+msgid "服务器 IP"
+msgstr "伺服器 IP"
+
+msgid "未检测"
+msgstr "未檢測"
+
+msgid "未注册激活第三方服务: Rabbitmq. 无法启用celery和周期性任务."
+msgstr "未註冊啟用第三方服務: RabbitMQ。無法啟用 celery 和週期性任務。"
+
+msgid "未设置环境变量"
+msgstr "未設置環境變數"
+
+msgid "未部署"
+msgstr "未部署"
+
+msgid "本地启动项目"
+msgstr "本地啟動項目"
+
+msgid "本地开发环境安装"
+msgstr "本地開發環境安裝"
+
+msgid "本地开发环境搭建教程"
+msgstr "本地開發環境搭建教程"
+
+msgid "本地配置host：127.0.0.1 dev.xxx.xxx（注意：必须与PaaS平台主站在同一个一级域名）;"
+msgstr "本地配置 host：127.0.0.1 dev.xxx.xxx（注意：必須與 PaaS 平台主站在同一個一級域名）;"
+
+msgid "权限级别"
+msgstr "權限級別"
+
+msgid "构建方式"
+msgstr "構建方式"
+
+msgid "查看全部"
+msgstr "查看全部"
+
+msgid "查看文档"
+msgstr "查看文檔"
+
+msgid "查看详细使用"
+msgstr "查看詳細使用"
+
+msgid "查询API"
+msgstr "查詢 API"
+
+msgid "查询类超时时长"
+msgstr "查詢類超時時長"
+
+msgid "标准的HTTP链接，多个以分号分隔"
+msgstr "標準的 HTTP 鏈接，多個以分號分隔"
+
+msgid "标准运维"
+msgstr "標準運維"
+
+msgid "根据需求编码组件逻辑"
+msgstr "根據需求編碼組件邏輯"
+
+msgid "概览"
+msgstr "概覽"
+
+msgid "欢迎回来"
+msgstr "歡迎回來"
+
+msgid "正在上传..."
+msgstr "正在上傳..."
+
+msgid "正在上线"
+msgstr "正在上線"
+
+msgid "正在上线部署中不能返回"
+msgstr "正在上線部署中不能返回"
+
+msgid "正在下架"
+msgstr "正在下架"
+
+msgid "正在下架中不能返回"
+msgstr "正在下架中不能返回"
+
+msgid "正在创建应用，请稍后..."
+msgstr "正在創建應用，請稍候..."
+
+msgid "正在努力加载数据..."
+msgstr "正在努力加載數據..."
+
+msgid "正在处理..."
+msgstr "正在處理..."
+
+msgid "正在提测"
+msgstr "正在提測"
+
+msgid "正在测试部署中不能返回"
+msgstr "正在測試部署中不能返回"
+
+msgid "正在运行"
+msgstr "正在運行"
+
+msgid "正在进行上线部署，请稍候..."
+msgstr "正在進行上線部署，請稍候..."
+
+msgid "正在进行下架操作，请稍候..."
+msgstr "正在進行下架操作，請稍候..."
+
+msgid "正在进行测试部署，请稍候..."
+msgstr "正在進行測試部署，請稍候..."
+
+msgid "正式地址"
+msgstr "正式地址"
+
+msgid "正式地址："
+msgstr "正式位址："
+
+msgid "正式服务器"
+msgstr "正式伺服器"
+
+msgid "正式环境"
+msgstr "正式環境"
+
+msgid "正式环境正在运行"
+msgstr "正式環境正在運行"
+
+msgid "正式部署"
+msgstr "正式部署"
+
+msgid "正式部署：将应用代码在正式环境上进行部署，部署成功后就可以在正式环境中使用您的应用。"
+msgstr "正式部署：將應用代碼在正式環境上進行部署，部署成功後就可以在正式環境中使用您的應用。"
+
+msgid "此处请用英文字母"
+msgstr "此處請用英文字母"
+
+msgid "步骤（3）执行成功后再执行manage.py migrate yourappname ，这时候数据库中已经建立了您定义的表;"
+msgstr "步驟（3）執行成功後再執行 manage.py migrate yourappname，這時候資料庫中已經建立了您定義的表;"
+
+msgid "每个蓝鲸应用"
+msgstr "每個藍鯨應用"
+
+msgid "每分钟"
+msgstr "每分鐘"
+
+msgid "每小时"
+msgstr "每小時"
+
+msgid "每秒"
+msgstr "每秒"
+
+msgid "没有主机信息"
+msgstr "沒有主機信息"
+
+msgid "没有第三方服务信息"
+msgstr "沒有第三方服務信息"
+
+msgid "没有记录"
+msgstr "沒有記錄"
+
+msgid "注册信息"
+msgstr "註冊訊息"
+
+msgid "注册到的API路径"
+msgstr "註冊到的 API 路徑"
+
+msgid "注册到的请求类型"
+msgstr "註冊到的請求類型"
+
+msgid "注册系统"
+msgstr "註冊系統"
+
+msgid "注册配置"
+msgstr "註冊配置"
+
+msgid "注意："
+msgstr "注意："
+
+msgid "注意： 必须按上面的步骤顺序执行，在执行第（1）步时最好不要加入自己的app，除非您保证自己的app已经有migration的initial文件。"
+msgstr "注意：必須按上面的步驟順序執行，在執行第（1）步時最好不要加入自己的 app，除非您保證自己的 app 已經有 migration 的 initial 檔案。"
+
+msgid "注意：应用测试、正式部署时会自动安装运行环境，并部署应用"
+msgstr "注意：應用測試、正式部署時會自動安裝執行環境，並部署應用"
+
+msgid "注销"
+msgstr "註銷"
+
+msgid "流程介绍："
+msgstr "流程介紹："
+
+msgid "测试"
+msgstr "測試"
+
+msgid "测试 / 正式环境分别只能启用一台主机"
+msgstr "測試 / 正式環境分別只能啟用一台主機"
+
+msgid "测试与正式环境的部署次数"
+msgstr "測試與正式環境的部署次數"
+
+msgid "测试中"
+msgstr "測試中"
+
+msgid "测试地址"
+msgstr "測試地址"
+
+msgid "测试地址："
+msgstr "測試位址："
+
+msgid "测试服务器"
+msgstr "測試伺服器"
+
+msgid "测试环境"
+msgstr "測試環境"
+
+msgid "测试环境 和 正式环境 的数据库需要对 AppServer 授权"
+msgstr "測試環境 和 正式環境 的資料庫需要對 AppServer 授權"
+
+msgid "测试结果"
+msgstr "測試結果"
+
+msgid "测试连接"
+msgstr "測試連接"
+
+msgid "测试连接：只检测 SSH / docker / 磁盘 / 端口，不改变启用状态"
+msgstr "測試連接：只檢測 SSH / docker / 磁盤 / 端口，不改變啟用狀態"
+
+msgid "测试部署"
+msgstr "測試部署"
+
+msgid "测试部署失败"
+msgstr "測試部署失敗"
+
+msgid "测试部署成功"
+msgstr "測試部署成功"
+
+msgid "测试部署：将应用代码在测试环境上进行部署，部署成功后就可以在测试环境中使用您的应用。"
+msgstr "測試部署：將應用代碼在測試環境上進行部署，部署成功後就可以在測試環境中使用您的應用。"
+
+msgid "消息管理"
+msgstr "消息管理"
+
+msgid "消息管理，用于支持向用户发送多种类型的消息，包括邮件、短信、语音通知等"
+msgstr "消息管理，用於支持向用戶發送多種類型的消息，包括郵件、短信、語音通知等"
+
+msgid "添加API配置"
+msgstr "添加 API 配置"
+
+msgid "添加一行"
+msgstr "添加一行"
+
+msgid "添加主机"
+msgstr "添加主機"
+
+msgid "添加变量"
+msgstr "添加變數"
+
+msgid "添加并激活 AppServer"
+msgstr "添加並激活 AppServer"
+
+msgid "添加新系统"
+msgstr "添加新系統"
+
+msgid "添加新通道"
+msgstr "添加新通道"
+
+msgid "添加第三方服务"
+msgstr "添加第三方服務"
+
+msgid "添加系统"
+msgstr "添加系統"
+
+msgid "添加组件通道"
+msgstr "添加組件通道"
+
+msgid "添加通道"
+msgstr "添加通道"
+
+msgid "源代码管理信息"
+msgstr "原始碼管理訊息"
+
+msgid "满足需求"
+msgstr "滿足需求"
+
+msgid "激活"
+msgstr "激活"
+
+msgid "点击`系统管理`，注册API所属系统"
+msgstr "點擊「系統管理」，註冊 API 所屬系統"
+
+msgid "点击`系统管理`，注册组件所属系统"
+msgstr "點擊「系統管理」，註冊組件所屬系統"
+
+msgid "点击`自助接入`，配置API及对接接口的信息"
+msgstr "點擊「自助接入」，配置 API 及對接接口的訊息"
+
+msgid "点击`通道管理`，注册编码的组件信息"
+msgstr "點擊「通道管理」，註冊編碼的組件訊息"
+
+msgid "点击了解"
+msgstr "點擊了解"
+
+msgid "点击克隆OpsAny开发框架代码"
+msgstr "點擊克隆 OpsAny 開發框架代碼"
+
+msgid "点击左侧导航中的“我的应用”，在页面右上角点击“创建应用”；"
+msgstr "點擊左側導航中的「我的應用」，在頁面右上角點擊「創建應用」；"
+
+msgid "点击更换logo"
+msgstr "點擊更換 logo"
+
+msgid "点击查看详情"
+msgstr "點擊查看詳情"
+
+msgid "版本"
+msgstr "版本"
+
+msgid "版本号："
+msgstr "版本號："
+
+msgid "特殊权限"
+msgstr "特殊權限"
+
+msgid "状态"
+msgstr "狀態"
+
+msgid "环境变量"
+msgstr "環境變數"
+
+msgid "环境变量名都以\"BKAPP_\"为前缀，您输入名字时不需要输入前缀。"
+msgstr "環境變數名都以「BKAPP_」為前綴，您輸入名稱時不需要輸入前綴。"
+
+msgid "生产环境默认使用已有镜像，避免在线上机器上拉代码构建。"
+msgstr "生產環境默認使用已有鏡像，避免在線上機器上拉取代碼構建。"
+
+msgid "生效环境"
+msgstr "生效環境"
+
+msgid "用户信息修改成功"
+msgstr "使用者資訊修改成功"
+
+msgid "用户名"
+msgstr "用戶名"
+
+msgid "用户名："
+msgstr "用戶名："
+
+msgid "用户管理"
+msgstr "用戶管理"
+
+msgid "用户管理："
+msgstr "用戶管理："
+
+msgid "由安装脚本注册，界面不提供部署"
+msgstr "由安裝腳本註冊，介面不提供部署"
+
+msgid "由小写英文字母、连接符(-)或数字组成，长度为3~16个字符, 并且以字母开头。"
+msgstr "由小寫英文字母、連接符(-)或數字組成，長度為 3~16 個字元，並且以字母開頭。"
+
+msgid "申请接入"
+msgstr "申請接入"
+
+msgid "界面语言："
+msgstr "介面語言："
+
+msgid "登记部署用的服务器"
+msgstr "登記部署用的伺服器"
+
+msgid "目标主机上的绝对路径，例如 /data/uploads/demo.tar"
+msgstr "目標主機上的絕對路徑，例如 /data/uploads/demo.tar"
+
+msgid "目标接口地址"
+msgstr "目標接口地址"
+
+msgid "目标接口请求类型"
+msgstr "目標接口請求類型"
+
+msgid "确认修改"
+msgstr "確認修改"
+
+msgid "确认密码："
+msgstr "確認密碼："
+
+msgid "确认添加"
+msgstr "確認添加"
+
+msgid "确认申请"
+msgstr "確認申請"
+
+msgid "示例："
+msgstr "示例："
+
+msgid "立即创建"
+msgstr "立即創建"
+
+msgid "端口"
+msgstr "端口"
+
+msgid "端口 / 连接"
+msgstr "端口 / 連接"
+
+msgid "端口未被占用"
+msgstr "端口未被佔用"
+
+msgid "端口默认"
+msgstr "端口默認"
+
+msgid "第三方服务"
+msgstr "第三方服務"
+
+msgid "第三方服务信息"
+msgstr "第三方服務信息"
+
+msgid "简介"
+msgstr "簡介"
+
+msgid "管控平台"
+msgstr "管控平台"
+
+msgid "管理工具"
+msgstr "管理工具"
+
+msgid "类别"
+msgstr "類別"
+
+msgid "类型"
+msgstr "類型"
+
+msgid "系统"
+msgstr "系統"
+
+msgid "系统下存在通道，不能修改"
+msgstr "系統下存在通道，不能修改"
+
+msgid "系统列表"
+msgstr "系統列表"
+
+msgid "系统名称"
+msgstr "系統名稱"
+
+msgid "系统名称已存在"
+msgstr "系統名稱已存在"
+
+msgid "系统唯一标识，由英文字母、下划线(_)或数字组成，并且以字母开头"
+msgstr "系統唯一標識，由英文字母、下劃線(_)或數字組成，並且以字母開頭"
+
+msgid "系统所属组织"
+msgstr "系統所屬組織"
+
+msgid "系统接口负责人"
+msgstr "系統接口負責人"
+
+msgid "系统文档分类"
+msgstr "系統文檔分類"
+
+msgid "系统标签"
+msgstr "系統標籤"
+
+msgid "系统简要说明"
+msgstr "系統簡要說明"
+
+msgid "系统管理"
+msgstr "系統管理"
+
+msgid "系统管理员未启用微信通知组件"
+msgstr "系統管理員未啟用微信通知組件"
+
+msgid "系统负责人"
+msgstr "系統負責人"
+
+msgid "系统链接"
+msgstr "系統鏈接"
+
+msgid "组件ID"
+msgstr "組件 ID"
+
+msgid "组件代号，只能包含小写字母、数字、下划线或点号，由三部分组成：\"前缀(generic).系统名小写.组件类名小写\"，例如 \"generic.host.get_host_list\""
+msgstr "組件代號，只能包含小寫字母、數字、下劃線或點號，由三部分組成：\"前綴(generic).系統名小寫.組件類名小寫\"，例如 \"generic.host.get_host_list\""
+
+msgid "组件开发负责人"
+msgstr "組件開發負責人"
+
+msgid "组件文档（HTML格式）"
+msgstr "組件文檔（HTML 格式）"
+
+msgid "组件文档（MD格式）"
+msgstr "組件文檔（MD 格式）"
+
+msgid "组件编码"
+msgstr "組件編碼"
+
+msgid "组件编码接入流程"
+msgstr "組件編碼接入流程"
+
+msgid "组件编码接入：编码组件逻辑，并通过注册系统以及组件通道，提供API服务。适用于需自定义处理逻辑的场景。"
+msgstr "組件編碼接入：編碼組件邏輯，並透過註冊系統以及組件通道，提供 API 服務。適用於需自定義處理邏輯的場景。"
+
+msgid "组件英文名"
+msgstr "組件英文名"
+
+msgid "组件通道列表"
+msgstr "組件通道列表"
+
+msgid "组件配置"
+msgstr "組件配置"
+
+msgid "绑定出错，请联系系统管理员"
+msgstr "綁定出錯，請聯繫系統管理員"
+
+msgid "绑定失败，请联系系统管理员"
+msgstr "綁定失敗，請聯繫系統管理員"
+
+msgid "绑定微信"
+msgstr "綁定微信"
+
+msgid "绑定成功"
+msgstr "綁定成功"
+
+msgid "绑定用户微信失败"
+msgstr "綁定用戶微信失敗"
+
+msgid "统一登录"
+msgstr "統一登錄"
+
+msgid "统一登录，管理用户登录验证，及用户信息"
+msgstr "統一登錄，管理用戶登錄驗證，及用戶信息"
+
+msgid "编码POST参数方式"
+msgstr "編碼 POST 參數方式"
+
+msgid "编码具体组件逻辑"
+msgstr "編碼具體組件邏輯"
+
+msgid "编辑"
+msgstr "編輯"
+
+msgid "编辑时留空表示不修改已有凭据"
+msgstr "編輯時留空表示不修改已有憑據"
+
+msgid "编辑时留空表示不修改已有配置"
+msgstr "編輯時留空表示不修改已有配置"
+
+msgid "老版本代理式部署"
+msgstr "舊版代理式部署"
+
+msgid "联系电话："
+msgstr "聯繫電話："
+
+msgid "自助接入"
+msgstr "自助接入"
+
+msgid "自定义配置管理"
+msgstr "自定義配置管理"
+
+msgid "自建"
+msgstr "自建"
+
+msgid "自建应用"
+msgstr "自建應用"
+
+msgid "若需要使用 celery，请修改以下配置："
+msgstr "若需要使用 celery，請修改以下配置："
+
+msgid "获取下架信息失败！"
+msgstr "獲取下架信息失敗！"
+
+msgid "获取正式部署信息失败！"
+msgstr "獲取正式部署信息失敗！"
+
+msgid "获取测试部署信息失败！"
+msgstr "獲取測試部署信息失敗！"
+
+msgid "蓝鲸应用编码"
+msgstr "藍鯨應用編碼"
+
+msgid "蓝鲸智云应用编码"
+msgstr "藍鯨智雲應用編碼"
+
+msgid "解绑微信"
+msgstr "解綁微信"
+
+msgid "解绑用户微信失败"
+msgstr "解綁用戶微信失敗"
+
+msgid "认证方式"
+msgstr "認證方式"
+
+msgid "记录系统接口负责人，以便进行消息通知或直接联系，长度为128字符以内"
+msgstr "記錄系統接口負責人，以便進行消息通知或直接聯繫，長度為 128 字符以內"
+
+msgid "设置容器最大内存, 值为整数, 单位M。"
+msgstr "設置容器最大內存，值為整數，單位 M。"
+
+msgid "访问http://dev.xxx.xxx:8000/ 即可进行本地开发调试。"
+msgstr "訪問 http://dev.xxx.xxx:8000/ 即可進行本地開發調試。"
+
+msgid "访问地址"
+msgstr "訪問位址"
+
+msgid "访问地址："
+msgstr "訪問位址："
+
+msgid "访问您设置的环境变量."
+msgstr "訪問您設置的環境變數。"
+
+msgid "该应用为内置应用，不支持在界面上部署或下架"
+msgstr "該應用為內建應用，不支援在介面上部署或下架"
+
+msgid "该应用为内置应用，不支持在界面上部署或下架。"
+msgstr "該應用為內置應用，不支持在界面上部署或下架。"
+
+msgid "该应用为内置应用，运行时由安装脚本以容器方式管理，不支持在界面上部署。"
+msgstr "該應用為內置應用，執行時由安裝腳本以容器方式管理，不支持在界面上部署。"
+
+msgid "该应用为内置应用，运行时由安装脚本以容器方式管理，界面上不提供部署与下架操作。"
+msgstr "該應用為內置應用，執行時由安裝腳本以容器方式管理，界面上不提供部署與下架操作。"
+
+msgid "说明"
+msgstr "說明"
+
+msgid "请先选择要部署的文件"
+msgstr "請先選擇要部署的檔案"
+
+msgid "请在删除前与其他同事提前沟通，确定"
+msgstr "請在刪除前與其他同事提前溝通，確定"
+
+msgid "请求发出前"
+msgstr "請求發出前"
+
+msgid "请求目的地"
+msgstr "請求目的地"
+
+msgid "请求类型"
+msgstr "請求類型"
+
+msgid "请求路径"
+msgstr "請求路徑"
+
+msgid "请求频率配置"
+msgstr "請求頻率配置"
+
+msgid "请输入内容..."
+msgstr "請輸入內容..."
+
+msgid "请输入密码"
+msgstr "請輸入密碼"
+
+msgid "请输入密码，长度在8-20个字符，可支持数字、字母以及!@#$%^*()_-+=，必须保证密码包含大小写字母和数字"
+msgstr "請輸入密碼，長度在 8-20 個字元，可支持數字、字母以及 !@#$%^*()_-+=，必須保證密碼包含大小寫字母和數字"
+
+msgid "请输入服务器IP"
+msgstr "請輸入伺服器 IP"
+
+msgid "请输入正确的邮箱格式"
+msgstr "請輸入正確的電子郵件格式"
+
+msgid "请输入用户名"
+msgstr "請輸入用戶名"
+
+msgid "请输入端口"
+msgstr "請輸入端口"
+
+msgid "请选择服务器类型"
+msgstr "請選擇伺服器類型"
+
+msgid "负责人"
+msgstr "負責人"
+
+msgid "负责人可以管理、部署该应用"
+msgstr "負責人可以管理、部署該應用"
+
+msgid "负责人，可选多个"
+msgstr "負責人，可選多個"
+
+msgid "负责人："
+msgstr "負責人："
+
+msgid "账号"
+msgstr "帳號"
+
+msgid "资源名称"
+msgstr "資源名稱"
+
+msgid "资源描述"
+msgstr "資源描述"
+
+msgid "超时时长"
+msgstr "超時時長"
+
+msgid "路径 %s 已经被占用了，请修改"
+msgstr "路徑 %s 已經被佔用了，請修改"
+
+msgid "跳转到使用指南"
+msgstr "跳轉到使用指南"
+
+msgid "跳转到浏览器"
+msgstr "跳轉到瀏覽器"
+
+msgid "跳转到组件编码介绍"
+msgstr "跳轉到組件編碼介紹"
+
+msgid "跳转到自助接入介绍"
+msgstr "跳轉到自助接入介紹"
+
+msgid "输入Mappings"
+msgstr "輸入 Mappings"
+
+msgid "输入格式不正确"
+msgstr "輸入格式不正確"
+
+msgid "输入的系统名称不符合要求"
+msgstr "輸入的系統名稱不符合要求"
+
+msgid "输入的组件代号不符合要求"
+msgstr "輸入的組件代號不符合要求"
+
+msgid "输入的路径不符合要求"
+msgstr "輸入的路徑不符合要求"
+
+msgid "输入的通道路径不符合要求"
+msgstr "輸入的通道路徑不符合要求"
+
+msgid "输出Mappings"
+msgstr "輸出 Mappings"
+
+msgid "运行状态"
+msgstr "運行狀態"
+
+msgid "近 7 天部署"
+msgstr "近 7 天部署"
+
+msgid "返回上一层"
+msgstr "返回上一層"
+
+msgid "返回底部"
+msgstr "返回底部"
+
+msgid "返回顶部"
+msgstr "返回頂部"
+
+msgid "还没有应用，"
+msgstr "還沒有應用，"
+
+msgid "这里是开发中心，下面是你当前环境的应用与运行概况。"
+msgstr "這裡是開發中心，下面是你目前環境的應用與執行概況。"
+
+msgid "进行"
+msgstr "進行"
+
+msgid "连接测试"
+msgstr "連接測試"
+
+msgid "退出登录"
+msgstr "登出"
+
+msgid "选填"
+msgstr "選填"
+
+msgid "选择参数"
+msgstr "選擇參數"
+
+msgid "选择文件"
+msgstr "選擇檔案"
+
+msgid "通过Git方式获取应用代码"
+msgstr "通過 Git 方式獲取應用代碼"
+
+msgid "通过以下几个步骤来创建您的应用"
+msgstr "通過以下幾個步驟來創建您的應用"
+
+msgid "通道名称"
+msgstr "通道名稱"
+
+msgid "通道名称，长度限制为64字符，例如\"查询服务器列表\""
+msgstr "通道名稱，長度限制為 64 字符，例如\"查詢伺服器列表\""
+
+msgid "通道管理"
+msgstr "通道管理"
+
+msgid "通道请求路径，例如\"/host/get_host_list/\""
+msgstr "通道請求路徑，例如\"/host/get_host_list/\""
+
+msgid "通道路径"
+msgstr "通道路徑"
+
+msgid "通道路径已存在"
+msgstr "通道路徑已存在"
+
+msgid "通道路径，以斜杠开头，只能包含斜杠、字母、数字、下划线(_)、连接符(-)，一般设置为\"/system_name/component_name/\"，例如\"/host/get_host_list/\"；通道路径需唯一"
+msgstr "通道路徑，以斜杠開頭，只能包含斜杠、字母、數字、下劃線(_)、連接符(-)，一般設置為\"/system_name/component_name/\"，例如\"/host/get_host_list/\"；通道路徑需唯一"
+
+msgid "部署"
+msgstr "部署"
+
+msgid "部署应用"
+msgstr "部署應用"
+
+msgid "部署操作"
+msgstr "部署操作"
+
+msgid "部署文件："
+msgstr "部署檔案："
+
+msgid "部署日志："
+msgstr "部署日誌："
+
+msgid "部署版本"
+msgstr "部署版本"
+
+msgid "部署版本："
+msgstr "部署版本："
+
+msgid "部署项目"
+msgstr "部署項目"
+
+msgid "配置信息："
+msgstr "配置訊息："
+
+msgid "配置修改"
+msgstr "配置修改"
+
+msgid "配置平台"
+msgstr "配置平台"
+
+msgid "配置平台是一款面向应用的CMDB，在ITIL体系里，CMDB是构建其它流程的基石，而在蓝鲸智云体系里，配置平台就扮演着基石的角色，为应用提供了各种运维场景的配置数据服务。"
+msgstr "配置平台是一款面向應用的 CMDB，在 ITIL 體系裡，CMDB 是構建其它流程的基石，為應用提供了各種運維場景的配置數據服務。"
+
+msgid "配置管理"
+msgstr "配置管理"
+
+msgid "重启服务"
+msgstr "重啟服務"
+
+msgid "重置密码"
+msgstr "重置密碼"
+
+msgid "镜像地址，例如 registry.opsany.cn/opsany-app/"
+msgstr "鏡像位址，例如 registry.opsany.cn/opsany-app/"
+
+msgid "限制访问频率，允许多种规则，例如{\"app_ratelimit\": {\"__default\": {\"token\":1000, \"minute\": 1}, \"gcloud\": {\"token\":1000, \"minute\": 1}}}"
+msgstr "限制訪問頻率，允許多種規則，例如{\"app_ratelimit\": {\"__default\": {\"token\":1000, \"minute\": 1}, \"gcloud\": {...}}}"
+
+msgid "隐藏已下架应用"
+msgstr "隱藏已下架應用"
+
+msgid "非创建人不允许删除应用，如需删除请联系创建人。"
+msgstr "非創建人不允許刪除應用，如需刪除請聯繫創建人。"
+
+msgid "频率限制维度"
+msgstr "頻率限制維度"
+
+msgid "额外请求参数"
+msgstr "額外請求參數"
+
+msgid "额外请求头信息"
+msgstr "額外請求頭信息"
+
+msgid "首次上线："
+msgstr "首次上線："
+
+msgid "首次提测："
+msgstr "首次提測："
+
+msgid "马上访问"
+msgstr "馬上訪問"
+
+msgid "验证失败：nonce参数不能为空"
+msgstr "驗證失敗：nonce 參數不能為空"
+
+msgid "验证失败：signature参数不能为空"
+msgstr "驗證失敗：signature 參數不能為空"
+
+msgid "验证失败：signature错误"
+msgstr "驗證失敗：signature 錯誤"
+
+msgid "验证失败：timestamp参数不能为空"
+msgstr "驗證失敗：timestamp 參數不能為空"
+
+msgid "默认使用 json 编码请求参数，选择 form 后使用 form-urlencoded 编码"
+msgstr "默認使用 json 編碼請求參數，選擇 form 後使用 form-urlencoded 編碼"
+
+msgid "默认分类"
+msgstr "默認分類"
+
+msgid "默认系统名称，不能使用"
+msgstr "默認系統名稱，不能使用"
+
+msgid "默认系统名称，不能修改"
+msgstr "默認系統名稱，不能修改"
+
+msgid "默认跟随登录时选择的语言，修改后页面会自动刷新。"
+msgstr "預設跟隨登入時選擇的語言，修改後頁面會自動重新整理。"
+
+msgid "（开发中心 -> 点击应用ID ->"
+msgstr "（開發中心 -> 點擊應用ID ->"
+
+msgid "）方法如下:"
+msgstr "）方法如下："
+
+msgid "，将框架代码放到自己的代码仓库中，并按以下提示修改："
+msgstr "，將框架代碼放到自己的代碼倉庫中，並按以下提示修改："
+
+msgid "，平台直接通过 SSH 在上面构建镜像、启动容器。"
+msgstr "，平台直接通過 SSH 在上面構建鏡像、啟動容器。"
+
+msgid "：Agent 端口是 PaaSAgent 的启动端口，App 服务端口是 agent 容器内 nginx 的端口。这是升级前就有的方式，行为没有变化。"
+msgstr "：Agent 端口是 PaaSAgent 的啟動端口，App 服務端口是 agent 容器內 nginx 的端口。這是升級前就有的方式，行為沒有變化。"
+
+msgid "：删除后无法再在该机器上部署应用；已部署的容器需要先下架。"
+msgstr "：刪除後無法再在該機器上部署應用；已部署的容器需要先下架。"
+
+msgid "：只做检测不改变启用状态，会检查 SSH 登录、docker 版本、磁盘剩余和端口段占用。"
+msgstr "：只做檢測不改變啟用狀態，會檢查 SSH 登錄、docker 版本、磁盤剩餘和端口段佔用。"
+
+msgid "：同一台机器只能是一种类型。PaaSAgent 需要预装 agent；SSH 主机只需要"
+msgstr "：同一台機器只能是一種類型。PaaSAgent 需要預裝 agent；SSH 主機只需要"
+
+msgid "：平台会在该主机上用 docker 启动应用容器，端口由平台从 17000-17999 自动分配并绑定到内网 IP；入口转发仍由本平台的 nginx 完成，主机上不需要装 nginx。请确保该主机的 docker 可用、数据目录可写，且本平台能通过 SSH 访问它。"
+msgstr "：平台會在該主機上用 docker 啟動應用容器，端口由平台從 17000-17999 自動分配並綁定到內網 IP；入口轉發仍由本平台的 nginx 完成，主機上不需要裝 nginx。請確保該主機的 docker 可用、數據目錄可寫，且本平台能通過 SSH 訪問它。"
+
+msgid "：点击时会先做一次同样的检测，通过后把这台主机设为该类别当前生效的主机；检测不通过会直接提示原因，不会启用。"
+msgstr "：點擊時會先做一次同樣的檢測，通過後把這台主機設為該類別當前生效的主機；檢測不通過會直接提示原因，不會啟用。"
+
+msgctxt "doccategory"
+msgid "主机管控"
+msgstr "主機管控"
+
+msgctxt "doccategory"
+msgid "基础用户服务"
+msgstr "基礎用戶服務"
+
+msgctxt "doccategory"
+msgid "管理工具"
+msgstr "管理工具"
+
+msgctxt "doccategory"
+msgid "配置管理"
+msgstr "配置管理"
+
+msgctxt "doccategory"
+msgid "默认分类"
+msgstr "默認分類"
+
+msgctxt "menu"
+msgid "API文档"
+msgstr "API 文檔"
+
+msgctxt "menu"
+msgid "使用指南"
+msgstr "使用指南"
+
+msgctxt "menu"
+msgid "简介"
+msgstr "簡介"
+
+msgctxt "menu"
+msgid "系统管理"
+msgstr "系統管理"
+
+msgctxt "menu"
+msgid "自助接入"
+msgstr "自助接入"
+
+msgctxt "menu"
+msgid "通道管理"
+msgstr "通道管理"
+
+#: esb/apps/manager/templates/manager/channel/list.html
+msgid "共 %s 条"
+msgstr "共 %s 筆"
+
+#: esb/apps/manager/templates/manager/channel/list.html
+msgid "每页 %s 条"
+msgstr "每頁 %s 筆"
+
+#: esb/apps/manager/channel/views.py
+msgid "自适应 %s 条"
+msgstr "自適應 %s 筆"
+
+#: templates/base.html
+msgid "开发框架"
+msgstr "開發框架"
+
+#: templates/base.html
+msgid "官方文档"
+msgstr "官方文檔"
+
+#: app/views.py
+msgid "负责人[%s]不存在，请重新选择"
+msgstr "負責人[%s]不存在，請重新選擇"
+
+#: common/page_header.py
+msgid "应用、主机与最近部署的整体情况"
+msgstr "應用、主機與最近部署的整體情況"
+
+#: common/page_header.py
+msgid "创建并管理你开发的应用，查看应用状态与访问地址"
+msgstr "建立並管理你開發的應用，檢視應用狀態與訪問位址"
+
+#: common/page_header.py
+msgid "填写应用基本信息、代码仓库与数据库配置"
+msgstr "填寫應用基本資訊、代碼倉庫與資料庫配置"
+
+#: common/page_header.py
+msgid "平台内置的官方 SaaS，可查看状态、部署与下架"
+msgstr "平台內建的官方 SaaS，可檢視狀態、部署與下架"
+
+#: common/page_header.py
+msgid "应用的注册信息、访问地址与源码仓库配置"
+msgstr "應用的註冊資訊、訪問位址與源碼倉庫配置"
+
+#: common/page_header.py
+msgid "为应用配置运行时环境变量，提测/正式部署时生效"
+msgstr "為應用設定執行時環境變數，提測/正式部署時生效"
+
+#: common/page_header.py
+msgid "把应用从正式环境下架，下架后访问地址失效"
+msgstr "將應用從正式環境下架，下架後訪問位址失效"
+
+#: common/page_header.py
+msgid "查看历史发布记录与对应版本"
+msgstr "檢視歷史發布記錄與對應版本"
+
+#: common/page_header.py
+msgid "提测、正式部署，并查看运行状态与访问入口"
+msgstr "提測、正式部署，並檢視執行狀態與訪問入口"
+
+#: common/page_header.py
+msgid "查看内置应用的历史发布记录"
+msgstr "檢視內建應用的歷史發布記錄"
+
+#: common/page_header.py
+msgid "把内置应用从正式环境下架"
+msgstr "將內建應用從正式環境下架"
+
+#: common/page_header.py
+msgid "上传版本包并部署内置应用"
+msgstr "上傳版本包並部署內建應用"
+
+#: common/page_header.py
+msgid "内置应用的注册信息、访问地址与版本"
+msgstr "內建應用的註冊資訊、訪問位址與版本"
+
+#: common/page_header.py
+msgid "管理应用部署使用的主机（PaaSAgent / SSH），支持测试与启用"
+msgstr "管理應用部署使用的主機（PaaSAgent / SSH），支援測試與啟用"
+
+#: common/page_header.py
+msgid "维护应用依赖的第三方服务地址与凭据"
+msgstr "維護應用依賴的第三方服務位址與憑證"
+
+#: common/page_header.py
+msgid "从创建应用、提测到正式上线的完整指引"
+msgstr "從建立應用、提測到正式上線的完整指引"
+
+#: common/page_header.py
+msgid "账号信息与界面语言设置"
+msgstr "帳號資訊與介面語言設定"
+
+#: common/page_header.py
+msgid "了解 API 网关的能力与接入方式"
+msgstr "了解 API 閘道的能力與接入方式"
+
+#: common/page_header.py
+msgid "管理接入的系统与组件"
+msgstr "管理接入的系統與組件"
+
+#: common/page_header.py
+msgid "查看并维护各系统提供的组件通道"
+msgstr "檢視並維護各系統提供的組件通道"
+
+#: common/page_header.py
+msgid "自助登记组件通道，测试通过后即可对外提供接口"
+msgstr "自助登記組件通道，測試通過後即可對外提供接口"
+
+#: common/page_header.py
+msgid "组件接入与接口调试说明"
+msgstr "組件接入與接口除錯說明"
+
+#: common/page_header.py
+msgid "查询各系统对外提供的接口"
+msgstr "查詢各系統對外提供的接口"
+
+#: templates/base_center.html
+msgid "《 返回内置应用"
+msgstr "《 返回內置應用"
+
+#: templates/base_center.html
+msgid "返回"
+msgstr "返回"
+
+#: templates/base_center.html
+msgid "返回内置应用"
+msgstr "返回內置應用"

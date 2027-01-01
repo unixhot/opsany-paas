@@ -13,6 +13,8 @@ class SubnetScanIpPortResult(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取扫描IP端口服务结果数据") }}
+
     ### 功能描述
 
     获取扫描IP端口服务结果数据
@@ -27,7 +29,13 @@ class SubnetScanIpPortResult(Component):
     | scan_type | string | 否  |扫描 |
     | request_id | string | 否  | 任务ID |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/subnet_scan_ip_port_result/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&scan_type=xxx&request_id=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +46,13 @@ class SubnetScanIpPortResult(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/subnet_scan_ip_port_result/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&scan_type=xxx&request_id=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

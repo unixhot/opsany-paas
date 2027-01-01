@@ -13,6 +13,8 @@ class DeployTaskUpdate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("修改部署任务") }}
+
     ### 功能描述
 
     修改部署任务
@@ -55,6 +57,15 @@ class DeployTaskUpdate(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/deploy_task_update/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "application": "xxx", "code": "xxx", "description": "xxx", "name": "xxx", "parameter_list": "xxx", "step_list": "xxx"}'
+    ```
+
     """
 
 

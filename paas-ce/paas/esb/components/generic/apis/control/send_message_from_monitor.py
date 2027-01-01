@@ -12,6 +12,8 @@ class SendMessageFromMonitor(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("接收监控平台信息发送至工作台") }}
+
     ### 功能描述
 
     接收监控平台信息转发至工作台
@@ -53,6 +55,15 @@ class SendMessageFromMonitor(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/send_message_from_monitor/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "name": "xxx", "ip": "xxx", "zabbix_host_id": "xxx", "message": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

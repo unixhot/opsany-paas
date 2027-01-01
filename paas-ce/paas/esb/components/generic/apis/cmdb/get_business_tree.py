@@ -13,6 +13,8 @@ class GetBusinessTree(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取指定格式业务数据") }}
+
     ### 功能描述
 
     获取指定格式业务数据
@@ -27,7 +29,33 @@ class GetBusinessTree(Component):
     | data_type | str | 否   | BUSINESS,APPLICATION,SERVICE |
     | params | dict | 否   | 其他参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_business_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&params=xxx
+    ```
+
+### 返回结果示例
+
+    
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_business_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&params=xxx'
+    ```
 
     """
 

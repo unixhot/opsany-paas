@@ -13,6 +13,8 @@ class GetGrafanaDashboardList(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取监控大屏(安装监控插件选择大屏使用)") }}
+
     ### 功能描述
 
     获取监控大屏(安装监控插件选择大屏使用)
@@ -20,7 +22,18 @@ class GetGrafanaDashboardList(Component):
     ### 请求参数
     {{ common_args_desc }}
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | dashboard_type | string | 否 | - |
+    | filter | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_grafana_dashboard_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&dashboard_type=xxx&filter=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -31,6 +44,13 @@ class GetGrafanaDashboardList(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_grafana_dashboard_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&dashboard_type=xxx&filter=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

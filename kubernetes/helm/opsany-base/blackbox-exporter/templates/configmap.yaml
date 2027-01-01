@@ -1,0 +1,10 @@
+{{/* 基线配置来自 install/conf/otel-collector/blackbox.yml，运行时由 otel-probe-sync.sh 覆盖 */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "blackbox-exporter.fullname" . }}-config
+  labels:
+    {{- include "blackbox-exporter.labels" . | nindent 4 }}
+data:
+  blackbox.yml: |
+{{ .Files.Get "files/blackbox.yml" | indent 4 }}

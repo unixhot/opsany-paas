@@ -13,6 +13,8 @@ class EncryptText(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("加密文本") }}
+
     ### 功能描述
 
     加密文本
@@ -48,6 +50,14 @@ class EncryptText(Component):
         "message": "相关信息更新成功",
         "data: "wfgfgdvdfdgbvaemhgbvzshmhgnfbdsafdgbvcbvxcdfghgdsafdngbdv"
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/encrypt_text/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "text": "xxx"}'
     ```
 
     """

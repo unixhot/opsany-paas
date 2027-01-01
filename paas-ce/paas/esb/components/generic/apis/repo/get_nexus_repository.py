@@ -13,6 +13,8 @@ class GetNexusRepository(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取制品库") }}
+
     ### 功能描述
 
     获取制品库
@@ -31,7 +33,13 @@ class GetNexusRepository(Component):
     | code | int | 是 | 应用id |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/repo/get_nexus_repository/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&format_type=xxx&list_type=xxx&search_type=xxx&search_data=xxx&code=1
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -63,6 +71,13 @@ class GetNexusRepository(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/repo/get_nexus_repository/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&format_type=xxx&list_type=xxx&search_type=xxx&search_data=xxx&code=1'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

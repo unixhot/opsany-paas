@@ -13,6 +13,8 @@ class PostCreateHost(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("批量创建主机") }}
+
     ### 功能描述
 
     创建主机
@@ -70,6 +72,15 @@ class PostCreateHost(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_create_host/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_info_list": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

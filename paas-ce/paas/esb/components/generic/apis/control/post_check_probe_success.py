@@ -13,6 +13,8 @@ class PostCheckProbeSuccess(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取黑盒探测地址的指标") }}
+
     ### 功能描述
 
     抓取黑盒探测地址的指标
@@ -29,7 +31,20 @@ class PostCheckProbeSuccess(Component):
     | timeout | string | 否 | 超时时间 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "url": "xxx",
+        "timeout": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +55,15 @@ class PostCheckProbeSuccess(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_check_probe_success/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "url": "xxx", "timeout": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

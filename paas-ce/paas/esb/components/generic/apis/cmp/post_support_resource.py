@@ -12,6 +12,8 @@ class PostSupportResource(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("申请云资源") }}
+
     ### 功能描述
 
     申请云资源
@@ -24,7 +26,18 @@ class PostSupportResource(Component):
     | data | string | 是  | 申请资源相关参数 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "resource": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -35,6 +48,15 @@ class PostSupportResource(Component):
         "message": "操作成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmp/post_support_resource/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "resource": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

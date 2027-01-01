@@ -1,0 +1,12 @@
+[Unit]
+Description=OpsAny OS Lab port probe (8888 OpsMini / 9100 Node Exporter / 10050 Zabbix)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh -c 'exec python3 /usr/local/bin/lab-ports-probe.py'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

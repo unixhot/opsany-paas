@@ -1,8 +1,8 @@
 -- MariaDB dump 10.19  Distrib 10.11.13-MariaDB, for debian-linux-gnu (x86_64)
 --
--- Host: localhost    Database: opsany_paas
+-- Host: 192.168.0.111    Database: opsany_paas
 -- ------------------------------------------------------
--- Server version	10.11.13-MariaDB-0ubuntu0.24.04.1
+-- Server version	8.4.10
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -23,7 +23,7 @@ DROP TABLE IF EXISTS `esb_channel`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `esb_channel` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int NOT NULL AUTO_INCREMENT,
   `name` varchar(64) NOT NULL,
   `path` varchar(255) NOT NULL,
   `method` varchar(32) DEFAULT NULL,
@@ -31,21 +31,21 @@ CREATE TABLE `esb_channel` (
   `is_active` tinyint(1) NOT NULL,
   `last_modified_time` datetime NOT NULL,
   `created_time` datetime NOT NULL,
-  `component_system_id` int(11) DEFAULT NULL,
-  `timeout_time` int(11) DEFAULT NULL,
-  `type` int(11) NOT NULL,
-  `comp_conf` longtext DEFAULT NULL,
+  `component_system_id` int DEFAULT NULL,
+  `timeout_time` int DEFAULT NULL,
+  `type` int NOT NULL,
+  `comp_conf` longtext,
   `component_name` varchar(64) DEFAULT NULL,
   `is_hidden` tinyint(1) NOT NULL,
-  `perm_level` int(11) NOT NULL,
-  `rate_limit_conf` longtext DEFAULT NULL,
+  `perm_level` int NOT NULL,
+  `rate_limit_conf` longtext,
   `rate_limit_required` tinyint(1) NOT NULL,
   `extra_info` longtext NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `path` (`path`) USING BTREE,
   KEY `component_system_id_75db1515b99d21dc_fk_esb_component_system_id` (`component_system_id`) USING BTREE,
   CONSTRAINT `component_system_id_75db1515b99d21dc_fk_esb_component_system_id` FOREIGN KEY (`component_system_id`) REFERENCES `esb_component_system` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=426 DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci ROW_FORMAT=COMPACT;
+) ENGINE=InnoDB AUTO_INCREMENT=459 DEFAULT CHARSET=utf8 ROW_FORMAT=COMPACT;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -204,7 +204,6 @@ INSERT INTO `esb_channel` VALUES
 (159,'通过app唯一标识获取应用监控关联的组件监控','/prom/post_inst_monitor_for_app/','','generic.prom.post_inst_monitor_for_app',1,'2022-10-20 21:33:59','2022-10-20 21:33:59',16,NULL,1,'','post_inst_monitor_for_app',0,0,'',0,''),
 (160,'获取Agent主机文件','/control/get_minion_file/','','generic.control.get_minion_file',1,'2022-11-02 20:49:27','2022-11-02 20:49:27',8,NULL,1,'','get_minion_file',0,0,'',0,''),
 (162,'同步作业平台用户信息','/task/sync_user_info/','','generic.task.sync_user_info',1,'2024-09-24 17:08:59','2022-11-10 00:40:29',10,240,2,'','sync_user_info',0,0,'',0,''),
-(163,'同步智能巡检用户信息','/auto/sync_user_info/','','generic.auto.sync_user_info',1,'2024-09-24 17:02:46','2022-11-10 00:55:39',17,240,2,'','sync_user_info',0,0,'',0,''),
 (164,'同步应用平台用户信息','/devops/sync_user_info/','','generic.devops.sync_user_info',1,'2024-09-24 17:07:07','2022-11-10 10:34:38',14,240,2,'','sync_user_info',0,0,'',0,''),
 (165,'同步容器平台用户信息','/k8s/sync_user_info/','','generic.k8s.sync_user_info',1,'2024-09-24 17:07:46','2022-11-12 17:17:01',18,240,2,'','sync_user_info',0,0,'',0,''),
 (166,'同步基础监控用户信息','/monitor/sync_user_info/','','generic.monitor.sync_user_info',1,'2024-09-24 17:08:14','2022-11-12 17:17:57',12,240,2,'','sync_user_info',0,0,'',0,''),
@@ -213,7 +212,6 @@ INSERT INTO `esb_channel` VALUES
 (169,'同步云管平台用户信息','/cmp/sync_user_info/','','generic.cmp.sync_user_info',1,'2024-09-24 17:06:14','2022-11-12 17:19:17',13,240,2,'','sync_user_info',0,0,'',0,''),
 (170,'同步事件中心用户信息','/event/sync_user_info/','','generic.event.sync_user_info',1,'2024-09-24 17:07:16','2022-11-14 11:50:33',19,240,2,'','sync_user_info',0,0,'',0,''),
 (171,'同步应用监控用户信息','/prom/sync_user_info/','','generic.prom.sync_user_info',1,'2024-09-24 17:08:37','2022-11-14 11:51:09',16,240,2,'','sync_user_info',0,0,'',0,''),
-(172,'同步可视化大屏用户信息','/dashboard/sync_user_info/','','generic.dashboard.sync_user_info',1,'2022-11-15 17:44:31','2022-11-15 17:44:31',20,NULL,2,'','sync_user_info',0,0,'',0,''),
 (173,'获取应用监控概览页数据','/prom/get_info_for_workbench/','','generic.prom.get_info_for_workbench',1,'2022-11-21 20:47:50','2022-11-21 20:47:50',16,NULL,2,'','get_info_for_workbench',0,0,'',0,''),
 (174,'获取资产全部分组以及模型v2(资源授权认证)','/cmdb/get_zc_model_v2/','','generic.cmdb.get_zc_model_v2',1,'2022-12-15 22:41:00','2022-12-15 22:41:00',7,NULL,2,'','get_zc_model_v2',0,0,'',0,''),
 (175,'批量获取实例关联指定模型数据v2(资源授权认证)','/cmdb/get_link_model_data_v2/','','generic.cmdb.get_link_model_data_v2',1,'2022-12-15 22:43:21','2022-12-15 22:43:21',7,NULL,1,'','get_link_model_data_v2',0,0,'',0,''),
@@ -236,8 +234,6 @@ INSERT INTO `esb_channel` VALUES
 (194,'获取应用平台授权业务应用服务总数','/devops/get_business_auth_count/','','generic.devops.get_business_auth_count',1,'2023-02-22 18:04:30','2023-02-22 18:04:30',14,NULL,2,'','get_business_auth_count',0,0,'',0,''),
 (195,'同步知识库用户信息','/kbase/sync_user_info/','','generic.kbase.sync_user_info',1,'2024-09-24 17:07:56','2023-03-02 19:46:16',21,240,2,'','sync_user_info',0,0,'',0,''),
 (196,'获取全部部门信息','/rbac/get_all_department_user_tree/','','generic.rbac.get_all_department_user_tree',1,'2023-03-14 17:03:27','2023-03-14 17:03:27',11,NULL,2,'','get_all_department_user_tree',0,0,'',0,''),
-(197,'同步用户信息','/log/sync_user_info/','','generic.log.sync_user_info',1,'2024-09-24 17:08:05','2023-03-23 14:43:43',22,240,2,'','sync_user_info',0,0,'',0,''),
-(198,'同步ES数据','/log/sync_es_from_control/','','generic.log.sync_es_from_control',1,'2023-03-23 15:56:05','2023-03-23 15:56:05',22,NULL,1,'','sync_es_from_control',0,0,'',0,''),
 (199,'更新安全配置','/workbench/post_security_config/','','generic.workbench.post_security_config',1,'2023-04-12 18:52:06','2023-04-12 18:52:06',9,60,1,'','post_security_config',0,0,'',0,''),
 (200,'获取当前模型目录树','/cmdb/get_import_model_tree/','','generic.cmdb.get_import_model_tree',1,'2023-04-25 14:53:01','2023-04-25 14:53:01',7,120,2,'','get_import_model_tree',0,0,'',0,''),
 (201,'获取网络代理','/bastion/get_network_proxy/','','generic.bastion.get_network_proxy',1,'2023-05-04 11:02:01','2023-05-04 11:02:01',15,NULL,2,'','get_network_proxy',0,0,'',0,''),
@@ -434,7 +430,85 @@ INSERT INTO `esb_channel` VALUES
 (422,'获取管控平台所有数据库组(应用监控)','/control/get_all_database_group_prom/','','generic.control.get_all_database_group_prom',1,'2026-07-21 15:21:38','2026-07-21 15:20:05',8,NULL,2,'','get_all_database_group_prom',0,0,'',0,''),
 (423,'获取管控平台所有中间件组(应用监控)','/control/get_all_middleware_group_prom/','','generic.control.get_all_middleware_group_prom',1,'2026-07-21 15:20:57','2026-07-21 15:20:57',8,NULL,2,'','get_all_middleware_group_prom',0,0,'',0,''),
 (424,'获取分组下的数据库(应用监控)','/control/get_database_info_for_prom/','','generic.control.get_database_info_for_prom',1,'2026-07-21 15:22:44','2026-07-21 15:22:44',8,NULL,1,'','get_database_info_for_prom',0,0,'',0,''),
-(425,'获取分组下的中间件(应用监控)','/control/get_middleware_info_for_prom/','','generic.control.get_middleware_info_for_prom',1,'2026-07-21 15:23:16','2026-07-21 15:23:16',8,NULL,1,'','get_middleware_info_for_prom',0,0,'',0,'');
+(425,'获取分组下的中间件(应用监控)','/control/get_middleware_info_for_prom/','','generic.control.get_middleware_info_for_prom',1,'2026-07-21 15:23:16','2026-07-21 15:23:16',8,NULL,1,'','get_middleware_info_for_prom',0,0,'',0,''),
+(426,'获取资源总览数据 包括纳管 监控 告警等','/control/get_resource_overview/','','generic.control.get_resource_overview',1,'2026-08-14 11:32:20','2026-08-14 11:32:20',8,NULL,2,'','get_resource_overview',0,0,'',0,''),
+(427,'资源授权绑定用户或用户组','/cmdb/resource_auth_bind_user/','','generic.cmdb.resource_auth_bind_user',1,'2026-08-17 17:02:34','2026-08-17 17:02:34',7,NULL,1,'','resource_auth_bind_user',0,0,'',0,''),
+(428,'获取用户或用户组绑定的资源授权列表','/cmdb/resource_auth_user_bind_get/','','generic.cmdb.resource_auth_user_bind_get',1,'2026-08-17 17:03:25','2026-08-17 17:03:25',7,NULL,2,'','resource_auth_user_bind_get',0,0,'',0,''),
+(429,'获取资源授权列表','/cmdb/resource_auth_get/','','generic.cmdb.resource_auth_get',1,'2026-08-17 17:03:45','2026-08-17 17:03:45',7,NULL,2,'','resource_auth_get',0,0,'',0,''),
+(430,'创建资源授权','/cmdb/resource_auth_create/','','generic.cmdb.resource_auth_create',1,'2026-08-17 17:04:09','2026-08-17 17:04:09',7,NULL,1,'','resource_auth_create',0,0,'',0,''),
+(431,'修改资源授权','/cmdb/resource_auth_update/','','generic.cmdb.resource_auth_update',1,'2026-08-17 17:04:31','2026-08-17 17:04:31',7,NULL,1,'','resource_auth_update',0,0,'',0,''),
+(432,'删除资源授权','/cmdb/resource_auth_delete/','','generic.cmdb.resource_auth_delete',1,'2026-08-17 17:04:56','2026-08-17 17:04:56',7,NULL,1,'','resource_auth_delete',0,0,'',0,''),
+(433,'用户或用户组解绑资源授权','/cmdb/resource_auth_user_unbind/','','generic.cmdb.resource_auth_user_unbind',1,'2026-08-17 20:47:49','2026-08-17 20:47:49',7,NULL,1,'','resource_auth_user_unbind',0,0,'',0,''),
+(434,'用户或用户组绑定资源授权','/cmdb/resource_auth_user_bind/','','generic.cmdb.resource_auth_user_bind',1,'2026-08-17 20:48:21','2026-08-17 20:48:21',7,NULL,1,'','resource_auth_user_bind',0,0,'',0,''),
+(435,'获取所有主机','/control/get_agent_list/','','generic.control.get_agent_list',1,'2026-08-21 10:13:25','2026-08-21 10:13:25',8,NULL,2,'','get_agent_list',0,0,'',0,''),
+(436,'同步应用权限策略到资源平台资源授权','/cmdb/update_devops_auth_to_cmdb/','','generic.cmdb.update_devops_auth_to_cmdb',1,'2026-08-21 18:28:09','2026-08-21 18:24:29',7,300,1,'','update_devops_auth_to_cmdb',0,0,'',0,''),
+(437,'批量删除主机','/control/delete_agent/','','generic.control.delete_agent',1,'2026-08-24 11:16:53','2026-08-24 10:15:59',8,NULL,1,'','delete_agent',0,0,'',0,''),
+(438,'批量删除主机','/bastion/delete_host/','','generic.bastion.delete_host',1,'2026-08-24 11:17:06','2026-08-24 10:16:59',15,NULL,1,'','delete_host',0,0,'',0,''),
+(439,'获取资源平台指定类型资源数据','/cmdb/get_resource_for_bastion/','','generic.cmdb.get_resource_for_bastion',1,'2026-08-25 16:19:25','2026-08-25 16:19:25',7,NULL,2,'','get_resource_for_bastion',0,0,'',0,''),
+(440,'批量删除数据库','/control/delete_database/','','generic.control.delete_database',1,'2026-08-25 18:12:10','2026-08-25 18:12:10',8,NULL,1,'','delete_database',0,0,'',0,''),
+(441,'配置统一权限登录日志保留天数','/rbac/keep_strategy_rbac/','','generic.rbac.keep_strategy_rbac',1,'2026-08-28 11:54:57','2026-08-28 11:54:57',11,1800,1,'','keep_strategy_rbac',0,0,'',0,''),
+(442,'删除IP地址管理子网（支持批量删除，子网下的IP地址会一并删除）','/control/delete_ip_manager_subnet/','','generic.control.delete_ip_manager_subnet',1,'2026-09-19 16:18:08','2026-09-19 16:18:08',8,NULL,1,'','delete_ip_manager_subnet',0,0,'',0,''),
+(443,'获取IP地址管理的IP地址列表 / IP地址详情','/control/get_ip_manager_address/','','generic.control.get_ip_manager_address',1,'2026-09-19 16:18:52','2026-09-19 16:18:52',8,NULL,2,'','get_ip_manager_address',0,0,'',0,''),
+(444,'获取IP地址管理分组','/control/get_ip_manager_group/','','generic.control.get_ip_manager_group',1,'2026-09-19 16:19:18','2026-09-19 16:19:18',8,NULL,2,'','get_ip_manager_group',0,0,'',0,''),
+(445,'获取IP地址管理创建/修改子网所需的基础数据（子网掩码、分组、枚举）','/control/get_ip_manager_options/','','generic.control.get_ip_manager_options',1,'2026-09-19 16:19:55','2026-09-19 16:19:55',8,NULL,2,'','get_ip_manager_options',0,0,'',0,''),
+(446,'获取IP地址管理子网列表 / 子网详情','/control/get_ip_manager_subnet/','','generic.control.get_ip_manager_subnet',1,'2026-09-19 16:20:36','2026-09-19 16:20:36',8,NULL,2,'','get_ip_manager_subnet',0,0,'',0,''),
+(447,'拉取IP地址管理子网扫描状态与扫描结果统计','/control/get_ip_manager_subnet_scan/','','generic.control.get_ip_manager_subnet_scan',1,'2026-09-19 16:21:02','2026-09-19 16:21:02',8,NULL,2,'','get_ip_manager_subnet_scan',0,0,'',0,''),
+(448,'创建IP地址管理子网（仅支持 C 类网段掩码 /24 ~ /31）','/control/post_ip_manager_subnet/','','generic.control.post_ip_manager_subnet',1,'2026-09-19 17:44:12','2026-09-19 16:21:39',8,NULL,1,'','post_ip_manager_subnet',0,0,'',0,''),
+(449,'IP地址管理子网扫描（发起扫描 / 停止扫描）','/control/post_ip_manager_subnet_scan/','','generic.control.post_ip_manager_subnet_scan',1,'2026-09-19 16:22:11','2026-09-19 16:22:11',8,NULL,1,'','post_ip_manager_subnet_scan',0,0,'',0,''),
+(450,'修改IP地址管理子网（仅支持 C 类网段掩码 /24 ~ /31）','/control/put_ip_manager_subnet/','','generic.control.put_ip_manager_subnet',1,'2026-09-19 17:44:45','2026-09-19 16:22:46',8,NULL,1,'','put_ip_manager_subnet',0,0,'',0,''),
+(451,'日志平台-插件包与在线版本清单','/control/log-agent-package-list/','','generic.control.log_agent_package_list',1,'2026-11-05 13:55:00','2026-11-05 13:55:00',8,NULL,2,'','log_agent_package_list',0,0,'',0,''),
+(452,'日志平台-安装/重装/卸载Filebeat','/control/log-agent-deploy/','','generic.control.log_agent_deploy',1,'2026-11-05 13:55:00','2026-11-05 13:55:00',8,NULL,2,'','log_agent_deploy',0,0,'',0,''),
+(453,'日志平台-下发/移除Filebeat配置','/control/log-agent-apply-config/','','generic.control.log_agent_apply_config',1,'2026-11-05 13:55:00','2026-11-05 13:55:00',8,NULL,2,'','log_agent_apply_config',0,0,'',0,''),
+(454,'日志平台-Filebeat动作(restart/stop/start/probe)','/control/log-agent-action/','','generic.control.log_agent_action',1,'2026-11-05 13:55:00','2026-11-05 13:55:00',8,NULL,2,'','log_agent_action',0,0,'',0,''),
+(455,'日志平台-Filebeat实例状态与最近任务','/control/log-agent-status/','','generic.control.log_agent_status',1,'2026-11-05 13:55:00','2026-11-05 13:55:00',8,NULL,2,'','log_agent_status',0,0,'',0,''),
+(456,'日志平台-Filebeat部署任务日志查询','/control/log-agent-task-log/','','generic.control.log_agent_task_log',1,'2026-11-05 13:55:00','2026-11-05 13:55:00',8,NULL,2,'','log_agent_task_log',0,0,'',0,''),
+(457,'同步ES数据','/apm/sync_es_from_control/','','generic.apm.sync_es_from_control',1,'2026-11-26 14:35:37','2026-11-26 14:35:37',23,NULL,1,'','sync_es_from_control',0,0,'',0,''),
+(458,'获取模型字段分组','/cmdb/get_field_group/','','generic.cmdb.get_field_group',1,'2026-11-26 20:30:00','2026-11-26 20:30:00',7,60,2,'','get_field_group',0,0,'',0,'');
+-- 数据权限迁移（rbac 数据权限中心）：新增两个组件通道
+-- 注意：ESB 的通道不是按组件文件自动生成的，必须落在本 SQL 种子里（全新安装导入）；
+--       升级走 opsany-ce-update.sh 的 esb_update，由 sync_system_and_channel_data 按 path 增量同步。
+--       cmdb.data_auth_export      → rbac 导入命令拉取 cmdb 权限策略（应用级鉴权）
+--       rbac.data_migration_status → cmdb 旧「资源授权」页面的迁移状态提示
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES
+('导出数据权限策略（迁移用）','/cmdb/data_auth_export/','','generic.cmdb.data_auth_export',1,
+ NOW(),NOW(),7,NULL,1,'','data_auth_export',0,0,'',0,''),
+('查询数据权限迁移状态','/rbac/data_migration_status/','','generic.rbac.data_migration_status',1,
+ NOW(),NOW(),11,NULL,1,'','data_migration_status',0,0,'',0,'');
+
+-- 工作台导航：调用方实际用的是连字符路径（workbench/utils/esb_api.py），
+-- 历史种子里只有下划线路径，导致该调用在 ESB 侧一直是 404。两条路径都保留。
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES ('获取导航栏信息','/workbench/get-nav-and-collection/','','generic.workbench.get_nav_and_collection',1,
+        NOW(),NOW(),9,NULL,1,'','get_nav_and_collection',0,0,'',0,'');
+
+-- 数据权限 V2：cmdb 执行 SDK 拉取 rbac 策略快照（带版本号增量）
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES ('拉取数据权限策略快照','/rbac/data_policy_snapshot/','','generic.rbac.data_policy_snapshot',1,
+        NOW(),NOW(),11,60,1,'','data_policy_snapshot',0,0,'',0,'');
+
+-- 监控面板数据源同步：monitor 从采控管理拉取 Prometheus / Zabbix 的连接配置。
+-- 这两个通道返回**含凭据**的完整配置（与 get_zabbix_server_list 不同，后者脱敏给前端用），
+-- 只在集群内网经 ESB 被 monitor 的 sync_prom_datasource 命令调用。
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES
+('获取Prometheus Server实例列表(含凭据)','/control/get_prom_server_list/','','generic.control.get_prom_server_list',1,
+ NOW(),NOW(),8,60,2,'','get_prom_server_list',0,0,'',0,''),
+('获取Zabbix Server实例列表(含凭据)','/control/get_zabbix_server_list_secret/','','generic.control.get_zabbix_server_list_secret',1,
+ NOW(),NOW(),8,60,2,'','get_zabbix_server_list_secret',0,0,'',0,'');
+
 /*!40000 ALTER TABLE `esb_channel` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -447,4 +521,45 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-07-22 18:07:10
+-- 拼写修正的别名通道：历史把 nexus 误写为 neuxs，旧路径保留，新增正确路径
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES
+('查询制品库组件树（v2）','/repo/get_nexus_repository_component_tree_v2/','','generic.repo.get_nexus_repository_component_tree_v2',1,NOW(),NOW(),24,NULL,2,'','get_nexus_repository_component_tree_v2',0,0,'',0,'');
+
+-- 补齐 conf.py 已登记、但 SQL 种子缺失的 6 条通道
+-- 背景：conf.py 是后加的声明式配置，早期只有 SQL 导入；迁移时这 6 个组件被漏掉，
+--       导致组件存在、网关上却拿不到地址（文档补不出 curl 就是这个原因）。
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES
+('删除导入实例','/cmdb/delete_import_inst/','','generic.cmdb.delete_import_inst',1,NOW(),NOW(),7,NULL,1,'','delete_import_inst',0,0,'',0,''),
+('查询导入实例','/cmdb/get_import_inst/','','generic.cmdb.get_import_inst',1,NOW(),NOW(),7,NULL,2,'','get_import_inst',0,0,'',0,''),
+('创建导入实例','/cmdb/post_import_inst/','','generic.cmdb.post_import_inst',1,NOW(),NOW(),7,NULL,1,'','post_import_inst',0,0,'',0,''),
+('修改模型分组','/cmdb/put_model_group/','','generic.cmdb.put_model_group',1,NOW(),NOW(),7,NULL,1,'','put_model_group',0,0,'',0,''),
+('查询 Web 服务信息（监控用）','/control/get_web_server_info_for_monitor/','','generic.control.get_web_server_info_for_monitor',1,NOW(),NOW(),8,NULL,2,'','get_web_server_info_for_monitor',0,0,'',0,''),
+('查询工作台信息','/workbench/get_info_for_workbench/','','generic.workbench.get_info_for_workbench',1,NOW(),NOW(),9,NULL,2,'','get_info_for_workbench',0,0,'',0,'');
+
+-- 登录服务在签发 token 前校验账号状态（rbac/esb/user_views.py:UserStatusView）。
+-- 缺这条时 /api/c/compapi/rbac/user_status/ 会返回 404「The content does not exist」，
+-- login 侧守卫恒为 False，禁用账号仍可登录。
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES
+('查询账号状态','/rbac/user_status/','','generic.rbac.user_status',1,NOW(),NOW(),11,NULL,2,'','user_status',0,0,'',0,'');
+
+-- Dump completed on 2026-09-19 19:29:41
+
+-- 管控平台采控管理 Zabbix Server 新增/修改/删除时同步监控面板数据源（替代已下线的 Grafana 数据源）
+INSERT INTO `esb_channel`
+(`name`,`path`,`method`,`component_codename`,`is_active`,`last_modified_time`,`created_time`,
+ `component_system_id`,`timeout_time`,`type`,`comp_conf`,`component_name`,`is_hidden`,
+ `perm_level`,`rate_limit_conf`,`rate_limit_required`,`extra_info`)
+VALUES ('同步监控面板数据源','/monitor/sync_dashboard_datasource/','','generic.monitor.sync_dashboard_datasource',1,
+        NOW(),NOW(),12,NULL,1,'','sync_dashboard_datasource',0,0,'',0,'');

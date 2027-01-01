@@ -14,6 +14,8 @@ class PostMenuPrivilege(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取用户的菜单权限列表") }}
+
     ### 功能描述
 
     获取用户对菜单的权限列表
@@ -49,6 +51,15 @@ class PostMenuPrivilege(Component):
         "data": "[C, U, R, D]"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/rbac/post_menu_privilege/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

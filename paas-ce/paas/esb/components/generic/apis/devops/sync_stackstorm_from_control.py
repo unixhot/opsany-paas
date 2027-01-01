@@ -13,6 +13,8 @@ class SyncStackstormFromControl(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("同步管控来的st2配置数据") }}
+
     ### 功能描述
 
     同步管控来的st2配置数据
@@ -51,6 +53,15 @@ class SyncStackstormFromControl(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/devops/sync_stackstorm_from_control/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "url": "xxx", "api_key": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

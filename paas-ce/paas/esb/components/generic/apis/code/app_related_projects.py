@@ -12,6 +12,8 @@ class AppRelatedProjects(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取已关联仓库") }}
+
     ### 功能描述
 
     获取已关联仓库
@@ -30,7 +32,13 @@ class AppRelatedProjects(Component):
     | pageSize | int | 是 | 每页要展示的条数 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/code/app_related_projects/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&app_name=xxx&search_type=xxx&search_data=xxx&current=1&pageSize=1
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +53,13 @@ class AppRelatedProjects(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/code/app_related_projects/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&app_name=xxx&search_type=xxx&search_data=xxx&current=1&pageSize=1'
+    ```
+
     """
 
     # 组件所属系统的系统名

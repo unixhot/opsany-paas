@@ -13,6 +13,8 @@ class GetPromAlertmanagerAlertsGroups(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取告警组列表(alertmanager)") }}
+
     ### 功能描述
 
     获取告警组列表(alertmanager)
@@ -27,7 +29,13 @@ class GetPromAlertmanagerAlertsGroups(Component):
     | prom_id | int | 是    |  prom ID |
     | params | dict(json) | 是    | 参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_prom_alertmanager_alerts_groups/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&prom_id=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +46,13 @@ class GetPromAlertmanagerAlertsGroups(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_prom_alertmanager_alerts_groups/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&prom_id=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

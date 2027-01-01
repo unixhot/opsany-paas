@@ -2,61 +2,135 @@
 % if app:
           <!-- 正式部署表单start -->
           <form class="form form-horizontal">
-          % if app.state in [4]:
-          <div class="form-group error alert alert-danger" id="online_form_error">
-            <span aria-hidden="true" class="glyphicon glyphicon-info-sign"></span>应用已上线，请重新测试部署后，再执行正式部署操作！
-          % elif app.state in [0]:
-          <div class="form-group error alert alert-danger" id="online_form_error">
-            <span aria-hidden="true" class="glyphicon glyphicon-info-sign"></span>应用已下架，请重新测试部署后，再执行正式部署操作！
-          % elif app.state in [1]:
-          <div class="form-group error alert alert-danger" id="online_form_error">
-            <span aria-hidden="true" class="glyphicon glyphicon-info-sign"></span>应用未进行测试部署，请测试部署后，再执行正式部署操作！
-          % else:
-          <div class="form-group error alert alert-danger" id="online_form_error" style="display: none">
+          <!-- 生产环境不再要求「先提测」：这是用户可以主动选择的目标环境。
+               只保留一条提示，说明本次会跳过测试环节。 -->
+          % if not app.is_already_test and app.state not in [8, 9, 10]:
+          <div class="form-group alert alert-warning" role="alert" style="margin:0 15px 10px 15px;">
+            <span aria-hidden="true" class="glyphicon glyphicon-info-sign"></span>
+            ${_("该应用尚未经过测试环境验证，提交后将直接部署到生产环境。")}
+          </div>
           % endif
+          <div class="form-group error alert alert-danger" id="online_form_error" style="display: none">
           </div>
 
 
           <div class="form-group">
-            <label for="inputEmail3" class="col-xs-2 control-label">部署版本</label>
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("部署版本")}</label>
             <div class="col-xs-6">
                   <input type="text" class="form-control" disabled="" value="${vcs_url}">
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("启用服务")}</label>
+            % if is_service_celery_broker_active:
+            <div class="col-xs-6">
+              <label class="mr20">
+                % if app.is_use_celery:
+                <input type="checkbox" id="is_use_celery_online" checked="checked"/>
+                % else:
+                <input type="checkbox" id="is_use_celery_online" />
+                % endif
+                ${_("启用celery")}</label>
+
+              <label class="mr20">
+                % if app.is_use_celery_beat:
+                <input type="checkbox" id="is_use_celery_beat_online" checked="checked"/>
+                % else:
+                <input type="checkbox" id="is_use_celery_beat_online" />
+                % endif
+                ${_("启用周期性任务")}</label>
             </div>
+            <div class="col-xs-4"></div>
+            % else:
+            <div class="col-xs-9">
+              <label class="mr20">
+                <input type="checkbox" id="is_use_celery_online" disabled/>
+                <S>${_("启用celery")}</S></label>
+
+              <label class="mr20">
+                <input type="checkbox" id="is_use_celery_beat_online" disabled/>
+                <S>${_("启用周期性任务")}</S></label>
+              <br>
+              <font color='red'> ${_("未注册激活第三方服务（Redis 或 RabbitMQ）. 无法启用celery和周期性任务.")}</font><a href="${SITE_URL}engine/external_server/"> ${_("[开发者中心-第三方服务]")} </a>
+            </div>
+            % endif
           </div>
 
           <div class="form-group" style="display: none;">
-            <label for="inputEmail3" class="col-xs-2 control-label">显示新特性</label>
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("显示新特性")}</label>
             <div class="col-xs-10">
-              <label><input type="checkbox" id="is_tips"> 是否显示新特性</label>
+              <label><input type="checkbox" id="is_tips"> ${_("是否显示新特性")}</label>
             </div>
           </div>
           <div class="form-group">
-            <label for="inputEmail3" class="col-xs-2 control-label">更新特性</label>
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("更新特性")}</label>
             <div class="col-xs-6">
-              <textarea  rows="4" class="form-control" value="" id="features" placeholder="请输入内容..." />
+              <textarea  rows="4" class="form-control" value="" id="features" placeholder="${_('请输入内容...')}" />
             </div>
             <div class="col-xs-4">
             </div>
           </div>
           <div class="form-group">
-            <label for="inputEmail3" class="col-xs-2 control-label">修改bug</label>
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("修改bug")}</label>
             <div class="col-xs-6">
-              <textarea rows="4" class="form-control" id="bugs" value="" placeholder="请输入内容..." />
+              <textarea rows="4" class="form-control" id="bugs" value="" placeholder="${_('请输入内容...')}" />
             </div>
             <div class="col-xs-4">
             </div>
           </div>
+
+            <!--构建方式（仅在主机是 SSH / Kubernetes 时出现；PaaSAgent 不渲染这一块）-->
+            % if deploy_meta:
+            <div class="form-group">
+              <label class="col-xs-2 control-label">${_("构建方式")}</label>
+              <div class="col-xs-9">
+                <select class="form-control" id="build_mode">
+                  % for m in deploy_meta['build_modes']:
+                  <option value="${m['value']}" ${'selected' if m['value'] == deploy_meta['default_build_mode'] else ''}>${m['label']}</option>
+                  % endfor
+                </select>
+                <input class="form-control mt10 build-mode-extra" id="deploy_image" style="display:none;"
+                       placeholder="${_('镜像地址，例如 registry.opsany.cn/opsany-app/')}${app_code}:v1.0.0"/>
+                <input class="form-control mt10 build-mode-extra" id="deploy_image_tar" style="display:none;"
+                       placeholder="${_('目标主机上的绝对路径，例如 /data/uploads/demo.tar')}"/>
+                <!-- 分支：仅「平台构建镜像」需要，默认带出仓库的默认分支 -->
+                <div class="mt10" id="deploy_branch_box">
+                  <input class="form-control" id="deploy_branch" list="deploy_branch_list"
+                         placeholder="${_('分支，例如 main')}"/>
+                  <datalist id="deploy_branch_list"></datalist>
+                  <p class="help-block mb0" id="deploy_branch_tip">
+                    ${_("从该分支拉代码构建；不填则使用仓库默认分支。")}
+                  </p>
+                </div>
+                <p class="help-block mb0">
+                  ${_("当前正式环境主机类型：")}<b>${deploy_meta['host_type']}</b>
+                  ${_("生产环境默认使用已有镜像，避免在线上机器上拉代码构建。")}
+                </p>
+              </div>
+            </div>
+            % endif %}
 
             <div class="form-group">
               <label for="inputEmail3" class="col-xs-2 control-label"></label>
               <div class="col-xs-10">
 
                 <button type="button" id="app_online" n_btn='deploy' class="
-                % if app.state in [0, 4, 8, 9, 10]:
-                diabled
+                % if is_builtin or app.state in [8, 9, 10]:
+                disabled
                 % endif
-                btn btn-success btn-lg deploy_btn">一键部署</button>
+                btn btn-success btn-lg deploy_btn"
+                % if is_builtin:
+                disabled="disabled"
+                % endif
+                >${_("一键部署")}</button>
+                % if is_builtin:
+                <p class="text-danger mt10" style="font-size:13px;">
+                  <span class="glyphicon glyphicon-info-sign"></span>
+                  ${_("该应用为内置应用，运行时由安装脚本以容器方式管理，不支持在界面上部署。")}
+                  ${_("升级请使用 saas-ce-install.sh / opsany-ce-update.sh。")}
+                </p>
+                % endif
 
               </div>
             </div>
@@ -67,5 +141,5 @@
           </div>
         </form>
 % else:
-    <div>获取正式部署信息失败！</div>
+    <div>${_("获取正式部署信息失败！")}</div>
 % endif

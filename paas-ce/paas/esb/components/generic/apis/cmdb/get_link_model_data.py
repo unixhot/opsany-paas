@@ -13,6 +13,8 @@ class GetLinkModelData(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("批量获取应用关联的主机") }}
+
     ### 功能描述
 
     批量获取实例关联指定模型数据
@@ -29,7 +31,22 @@ class GetLinkModelData(Component):
     | field_code_list | dict | 是  | 关联模型字段code列表 |
     | data_from | str | 是  | 额外参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "inst_model_code": "xxx",
+        "model_code_name_list": "xxx",
+        "field_code_list": "xxx",
+        "data_from": "xxx",
+        "model_type": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +57,15 @@ class GetLinkModelData(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/get_link_model_data/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "inst_model_code": "xxx", "model_code_name_list": "xxx", "field_code_list": "xxx", "data_from": "xxx", "model_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

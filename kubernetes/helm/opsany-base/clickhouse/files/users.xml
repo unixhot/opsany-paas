@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<!--
+    OpsAny 可观测平台 ClickHouse 账号与配额（users.d 合并进官方默认配置）
+    占位符由 otel-install.sh 安装时 sed 替换：
+      OBSERVE_WRITER_PASSWORD  网关 Collector 写入账号密码（仅 INSERT）
+      OBSERVE_READER_PASSWORD  Django 查询账号密码（只读）
+      OBSERVE_ADMIN_PASSWORD   Django DDL 账号密码（仅 ALTER，给数据保留策略用）
+    管理员账号说明：
+      管理员 opsany 由官方镜像环境变量创建（otel-install.sh 传入
+      CLICKHOUSE_USER / CLICKHOUSE_PASSWORD / CLICKHOUSE_ACCESS_MANAGEMENT=1），
+      本文件【不要】重复定义 opsany/default 以外的镜像同名用户，否则
+      users.d 多文件重复定义会导致认证记录合并异常。
+    安全说明：占位符替换后为明文密码，生产环境可手工改为
+    <password_sha256_hex> 形式（echo -n '密码' | sha256sum）。
+    生效方式：改本文件后必须重启容器（users_config_reload_interval 默认 0 = 不热加载）。
+      重跑 ./otel-install.sh clickhouse 即可（脚本会先 docker rm -f 再起，数据在 bind mount 里）。
+-->
+<clickhouse>
+    <profiles>
+        <!-- 网关写入账号：只允许 INSERT，限制批量大小与超时 -->
+        <observe_writer>
+            <readonly>0</readonly>
+            <allow_ddl>0</allow_ddl>
+            <max_execution_time>60</max_execution_time>
+            <max_memory_usage>4294967296</max_memory_usage>
+            <max_insert_block_size>1048576</max_insert_block_size>
+        </observe_writer>
+        <!-- Django 查询账号：强制只读，限制查询内存与返回行数 -->
+        <observe_reader>
+            <readonly>1</readonly>
+            <allow_ddl>0</allow_ddl>
+            <max_execution_time>30</max_execution_time>
+            <max_memory_usage>4294967296</max_memory_usage>
+            <max_result_rows>100000</max_result_rows>
+            <result_overflow_mode>break</result_overflow_mode>
+        </observe_reader>
+        <!-- DDL 账号：只给 ALTER，用于「数据保留」页调整 TTL。
+             readonly 必须为 0 且 allow_ddl 为 1，否则 ALTER TABLE 直接被拒。 -->
+        <observe_admin>
+            <readonly>0</readonly>
+            <allow_ddl>1</allow_ddl>
+            <max_execution_time>120</max_execution_time>
+            <max_memory_usage>4294967296</max_memory_usage>
+        </observe_admin>
+    </profiles>
+
+    <users>
+        <!-- 管理员 opsany 由镜像环境变量创建，见文件头说明 -->
+
+        <!-- 网关 Collector 写入账号 -->
+        <observe_writer>
+            <password><![CDATA[OBSERVE_WRITER_PASSWORD]]></password>
+            <networks>
+                <ip>0.0.0.0/0</ip>
+            </networks>
+            <grants>
+                <query>GRANT INSERT ON observe.*</query>
+                <!-- 物化视图 mv_service_metrics_1m 推送时需要读源表列 -->
+                <query>GRANT SELECT ON observe.*</query>
+            </grants>
+            <profile>observe_writer</profile>
+            <quota>default</quota>
+        </observe_writer>
+
+        <!-- Django 只读查询账号（大盘/检索页高频查询使用） -->
+        <observe_reader>
+            <password><![CDATA[OBSERVE_READER_PASSWORD]]></password>
+            <networks>
+                <ip>0.0.0.0/0</ip>
+            </networks>
+            <grants>
+                <query>GRANT SELECT ON observe.*</query>
+                <!-- /metrics 端点内部要查这三张系统表，只授这三张（纯指标表，无业务数据）。
+                     不用列级 GRANT：列名随版本变动会让用户创建失败，进而导致实例起不来。 -->
+                <query>GRANT SELECT ON system.metrics</query>
+                <query>GRANT SELECT ON system.events</query>
+                <query>GRANT SELECT ON system.asynchronous_metrics</query>
+            </grants>
+            <profile>observe_reader</profile>
+            <quota>default</quota>
+        </observe_reader>
+
+        <!-- Django DDL 账号：仅用于「数据保留」的 ALTER TABLE ... MODIFY TTL。
+             只授 ALTER 与 SELECT，不给 INSERT / DROP，避免误删表。 -->
+        <observe_admin>
+            <password><![CDATA[OBSERVE_ADMIN_PASSWORD]]></password>
+            <networks>
+                <ip>0.0.0.0/0</ip>
+            </networks>
+            <grants>
+                <query>GRANT SELECT ON observe.*</query>
+                <query>GRANT ALTER ON observe.*</query>
+            </grants>
+            <profile>observe_admin</profile>
+            <quota>default</quota>
+        </observe_admin>
+    </users>
+</clickhouse>

@@ -13,6 +13,8 @@ class GetWorkOrderScreen(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取工单大屏") }}
+
     ### 功能描述
 
     获取获取工单大屏数据
@@ -20,6 +22,8 @@ class GetWorkOrderScreen(Component):
     ### 请求参数
     {{ common_args_desc }}
 
+
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
 
     ### 返回结果示例
 
@@ -32,6 +36,13 @@ class GetWorkOrderScreen(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_work_order_screen/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

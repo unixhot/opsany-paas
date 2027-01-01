@@ -13,6 +13,8 @@ class DeployTaskRun(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("执行部署任务") }}
+
     ### 功能描述
 
     执行部署任务
@@ -51,6 +53,15 @@ class DeployTaskRun(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/deploy_task_run/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "code": "xxx", "run_parameter_list": "xxx"}'
+    ```
+
     """
 
 

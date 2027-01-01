@@ -13,6 +13,8 @@ class BusinessApplication(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取业务以及应用") }}
+
     ### 功能描述
 
     获取业务以及应用
@@ -20,6 +22,10 @@ class BusinessApplication(Component):
     ### 请求参数
     {{ common_args_desc }}
     
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | type | string | 否 | - |
+
     ### 接口参数
 
     | 字段   |  类型   | 必选 | 描述            |
@@ -27,7 +33,13 @@ class BusinessApplication(Component):
     | type | str | 否 | 获取数据的类型 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/devops/business_application/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -69,6 +81,13 @@ class BusinessApplication(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/devops/business_application/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

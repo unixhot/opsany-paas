@@ -13,6 +13,8 @@ class StopOrStartMonitor(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("停/启用主机监控") }}
+
     ### 功能描述
 
     停用/启用主机监控
@@ -51,6 +53,15 @@ class StopOrStartMonitor(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/stop_or_start_monitor/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_id": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

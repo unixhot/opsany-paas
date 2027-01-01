@@ -294,7 +294,6 @@ class DatabaseRedisWeb(WebsocketConsumer):
         dic["data"] = "Databases {}".format(db) + " " + res
         return dic
 
-
     def _clean_databases(self, all_databases):
         li = []
         if isinstance(all_databases, list):

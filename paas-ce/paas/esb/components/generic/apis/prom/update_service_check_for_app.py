@@ -12,6 +12,8 @@ class UpdateServiceCheckForApp(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("服务拨测增加修改删除") }}
+
     ### 功能描述
 
     更新删除修改服务拨测
@@ -26,7 +28,19 @@ class UpdateServiceCheckForApp(Component):
     | data_dict | dict | 是    |  数据 |
     | data_type | str | 是    | 数据类型（create | update | delete） |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "data_dict": "xxx",
+        "data_type": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +51,15 @@ class UpdateServiceCheckForApp(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/update_service_check_for_app/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data_dict": "xxx", "data_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

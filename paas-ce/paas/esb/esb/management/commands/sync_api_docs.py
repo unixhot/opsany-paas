@@ -11,7 +11,6 @@ update api_doc to db
 """
 import json
 import logging
-from optparse import make_option
 
 from django.core.management.base import BaseCommand
 

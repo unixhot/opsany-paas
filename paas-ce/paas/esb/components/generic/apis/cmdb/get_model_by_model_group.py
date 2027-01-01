@@ -16,6 +16,8 @@ class GetModelByModelGroup(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取模型分组下的模型") }}
+
     ### 功能描述
 
     获取模型字段
@@ -25,7 +27,17 @@ class GetModelByModelGroup(Component):
 
     #### 接口参数
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | model_group | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_model_by_model_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_group=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +51,13 @@ class GetModelByModelGroup(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_model_by_model_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_group=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

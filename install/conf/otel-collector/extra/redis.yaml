@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------------------
+# OpsAny 可观测平台 — Redis 监控接入（附加配置）
+#
+# 用法：见 mysql.yaml 文件头。多个中间件时把 receiver 合并进同一条 metrics 管道。
+# ---------------------------------------------------------------------------
+receivers:
+  redis:
+    endpoint: 127.0.0.1:6379
+    password: CHANGE_ME
+    collection_interval: 30s
+    # 开了 TLS 的实例改成 tls: { insecure_skip_verify: false }
+
+processors:
+  resource/redis:
+    attributes:
+      - key: db.system
+        value: redis
+        action: upsert
+      - key: db.instance
+        value: "127.0.0.1:6379"
+        action: upsert
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, hostmetrics, redis]
+      processors: [memory_limiter, resource/agent, resource/redis, batch]
+      exporters: [otlphttp/gateway]
+
+# ---------------------------------------------------------------------------
+# 说明：
+#   * redisreceiver 只用 INFO 命令，不需要额外授权，填对 password 即可。
+#   * 无密码实例删掉 password 行。
+#
+# 接入后可在面板看到：
+#   连接数、阻塞客户端、内存使用/峰值、内存碎片率、命中率、key 总数、
+#   过期/淘汰 key 数、QPS、网络出入、运行时长
+# ---------------------------------------------------------------------------

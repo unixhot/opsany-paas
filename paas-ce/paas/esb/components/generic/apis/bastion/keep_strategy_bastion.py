@@ -14,6 +14,8 @@ class KeepStrategyBastion(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("配置堡垒机各类日志保留天数") }}
+
     ### 功能描述
 
     配置堡垒机各类日志保留天数
@@ -33,6 +35,19 @@ class KeepStrategyBastion(Component):
 
     ### 请求参数示例
 
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "data_type": "xxx",
+        "strategy_operation_log": "xxx",
+        "strategy_session_log": "xxx",
+        "strategy_command_log": "xxx",
+        "params": "xxx"
+    }
+    ```
+
     ### 返回结果示例
 
     ```python
@@ -42,6 +57,15 @@ class KeepStrategyBastion(Component):
         "bk_token": "xxx-xxx-xxx-xxx-xxx",
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/bastion/keep_strategy_bastion/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data_type": "xxx", "strategy_operation_log": "xxx", "strategy_session_log": "xxx", "strategy_command_log": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

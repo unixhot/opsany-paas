@@ -13,6 +13,8 @@ class SyncOrderUserMessage(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("同步工单用户信息") }}
+
     ### 功能描述
 
     同步工单用户信息
@@ -43,6 +45,13 @@ class SyncOrderUserMessage(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/sync_order_user_message/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

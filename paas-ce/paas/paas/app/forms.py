@@ -9,6 +9,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 
 
+import re
+
 from django import forms
 
 from app.models import App, AppTags
@@ -70,6 +72,56 @@ class DBInfoForm(forms.Form):
     db_password = forms.CharField()
 
 
+def vcs_protocol(url):
+    """仓库地址属于哪种协议。
+
+    只有两种形态需要区分：
+      - http(s)://host/group/repo.git      —— 账号密码 / 访问令牌
+      - git@host:group/repo.git            —— SSH，私钥
+        ssh://git@host:端口/group/repo.git
+
+    git:// 是 Git 自己的匿名协议（9418），既不是 HTTP 也不是 SSH，
+    这里单独识别出来，仅用于兼容与提示。
+    """
+    url = (url or "").strip()
+    if not url:
+        return ""
+    if url.lower().startswith("ssh://") or re.match(r"^[\w.+-]+@[\w.-]+:", url):
+        return "ssh"
+    if re.match(r"^https?://", url, re.IGNORECASE):
+        return "http"
+    if url.lower().startswith("git://"):
+        return "git"
+    return ""
+
+
+def resolve_vcs_auth_type(url, auth_type):
+    """认证方式由地址决定：HTTP(S) → 账号密码；SSH → 私钥。
+
+    前端会在输入地址时自动切换，这里再兜一次，避免直接调接口时
+    「SSH 地址 + 账号密码」这种自相矛盾的组合落库。
+    """
+    protocol = vcs_protocol(url)
+    if protocol == "ssh":
+        return "key"
+    if protocol in ("http", "git"):
+        return "password"
+    return auth_type if auth_type in ("password", "key") else "password"
+
+
+def is_ssh_git_url(url):
+    """是不是 SSH 形式的 Git 地址。
+
+    两种写法都要认：
+      - scp 风格：git@github.com:group/repo.git
+      - URL 风格：ssh://git@host:7021/group/repo.git
+    """
+    url = (url or "").strip()
+    if url.startswith("ssh://"):
+        return True
+    return bool(re.match(r"^[\w.+-]+@[\w.-]+:.+", url))
+
+
 class VCSInfoForm(forms.Form):
     vcs_type = forms.ChoiceField(choices=VCS_TYPE_CHOICES,
                                  error_messages={"required": "代码仓库类型不能为空",
@@ -80,6 +132,37 @@ class VCSInfoForm(forms.Form):
     vcs_url = forms.CharField(required=False)
     vcs_username = forms.CharField(required=False)
     vcs_password = forms.CharField(required=False)
+    # SSH 协议的仓库（git@host:repo / ssh://git@host/repo）用私钥认证
+    vcs_auth_type = forms.CharField(required=False)
+    vcs_private_key = forms.CharField(required=False, widget=forms.Textarea)
+
+    def clean_vcs_auth_type(self):
+        value = (self.cleaned_data.get("vcs_auth_type") or "password").strip().lower()
+        return value if value in ("password", "key") else "password"
+
+    def clean(self):
+        cleaned = super(VCSInfoForm, self).clean()
+        # 地址是协议的唯一依据：用户手选的认证方式若与地址矛盾，以地址为准
+        cleaned["vcs_auth_type"] = resolve_vcs_auth_type(
+            cleaned.get("vcs_url") or "", cleaned.get("vcs_auth_type") or "password")
+        return cleaned
+
+    def clean_vcs_private_key(self):
+        """还原被 XSS 中间件转义过的私钥。
+
+        中间件会把空格换成了 &nbsp;、& 换成 &amp; ……，
+        私钥头 `-----BEGIN OPENSSH PRIVATE KEY-----` 里的空格因此被破坏，
+        直接落库会导致 ssh 报 "Permission denied"。
+        """
+        value = self.cleaned_data.get("vcs_private_key") or ""
+        value = (value.replace("&nbsp;", " ")
+                      .replace("&lt;", "<")
+                      .replace("&gt;", ">")
+                      .replace("&quot;", '"')
+                      .replace("&#39;", "'")
+                      .replace("&amp;", "&"))
+        value = value.strip()
+        return (value + chr(10)) if value else ""
 
     def clean_vcs_url(self):
         vcs_url = self.cleaned_data.get("vcs_url")
@@ -87,10 +170,15 @@ class VCSInfoForm(forms.Form):
             vcs_url = vcs_url.replace('&nbsp;', ' ').strip()
 
             vcs_type = self.cleaned_data["vcs_type"]
-            pattern = GIT_URL_CHECK_PATTERN if vcs_type == str(VCSTypeEnum.GIT.value) else SVN_URL_CHENK_PATTREN
 
-            if not pattern.match(vcs_url):
-                self.add_error("vcs_url", "请填写正确的仓库地址！")
+            if vcs_type == str(VCSTypeEnum.GIT.value) and is_ssh_git_url(vcs_url):
+                # git@host:path 与 ssh://git@host/path 都是合法 Git 地址
+                pass
+            else:
+                pattern = (GIT_URL_CHECK_PATTERN if vcs_type == str(VCSTypeEnum.GIT.value)
+                           else SVN_URL_CHENK_PATTREN)
+                if not pattern.match(vcs_url):
+                    self.add_error("vcs_url", "请填写正确的仓库地址！")
 
         return vcs_url
 

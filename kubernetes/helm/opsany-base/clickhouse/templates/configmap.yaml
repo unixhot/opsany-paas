@@ -1,0 +1,24 @@
+{{- $ddl := .Values.auth.ddlPassword | default .Values.auth.writerPassword -}}
+{{/* 配置文件由安装脚本从 install/conf/clickhouse 复制到 files/，这里只做占位符替换 */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "clickhouse.fullname" . }}-config
+  labels:
+    {{- include "clickhouse.labels" . | nindent 4 }}
+data:
+  config.xml: |
+{{ .Files.Get "files/config.xml" | replace "629145600" (.Values.config.maxServerMemoryUsage | int | printf "%d") | indent 4 }}
+  users.xml: |
+{{ .Files.Get "files/users.xml" | replace "OBSERVE_WRITER_PASSWORD" .Values.auth.writerPassword | replace "OBSERVE_READER_PASSWORD" .Values.auth.readerPassword | replace "OBSERVE_ADMIN_PASSWORD" $ddl | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "clickhouse.fullname" . }}-init
+  labels:
+    {{- include "clickhouse.labels" . | nindent 4 }}
+data:
+  # 只挂这一个 SQL 文件：同目录的运维脚本（rebuild/alter）不能被 entrypoint 自动执行
+  01-observe-schema.sql: |
+{{ .Files.Get "files/01-observe-schema.sql" | indent 4 }}

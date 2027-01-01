@@ -13,6 +13,8 @@ class GetAgentByBusinessCode(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("根据业务code查询节点情况") }}
+
     ### 功能描述
 
     根据业务code查询节点情况
@@ -26,7 +28,13 @@ class GetAgentByBusinessCode(Component):
     | ----- | ------ | ---- | -------- |
     | code | string | 是  | 业务code |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_agent_by_business_code/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -78,6 +86,13 @@ class GetAgentByBusinessCode(Component):
             ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_agent_by_business_code/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -13,6 +13,8 @@ class GetAssetCollect(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取资产插件") }}
+
     ### 功能描述
 
     获取全部资产插件
@@ -51,6 +53,13 @@ class GetAssetCollect(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_asset_collect/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

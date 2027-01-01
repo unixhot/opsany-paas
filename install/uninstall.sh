@@ -53,6 +53,9 @@ uninstall_paas(){
     docker stop opsany-zabbix-web-7.0.3 && docker rm -f opsany-zabbix-web-7.0.3
     docker stop opsany-zabbix-server-7.0.3 && docker rm -f opsany-zabbix-server-7.0.3
     docker stop opsany-zabbix-agent2 && docker rm -f opsany-zabbix-agent2
+    docker stop opsany-zabbix-web-8.0.0 && docker rm -f opsany-zabbix-web-8.0.0
+    docker stop opsany-zabbix-server-8.0.0 && docker rm -f opsany-zabbix-server-8.0.0
+    docker stop opsany-zabbix-agent2-8.0.0 && docker rm -f opsany-zabbix-agent2-8.0.0
     docker stop opsany-zabbix-mysql8 && docker rm -f opsany-zabbix-mysql8
     docker stop opsany-devops-jenkins && docker rm -f opsany-devops-jenkins
     docker stop opsany-devops-nexus && docker rm -f opsany-devops-nexus
@@ -66,6 +69,7 @@ uninstall_paas(){
 
 uninstall_saas(){
     echo -e "\033[32m---------------- Stop and remove SaaS Service ----------------\033[0m"
+    docker stop opsany-proxy-opsant && docker rm -f opsany-proxy-opsant
     docker stop opsany-paas-proxy && docker rm -f opsany-paas-proxy
     docker stop opsany-saas-ce-rbac && docker rm -f opsany-saas-ce-rbac
     docker stop opsany-saas-ce-workbench && docker rm -f opsany-saas-ce-workbench
@@ -80,6 +84,12 @@ uninstall_saas(){
     docker stop opsany-saas-ce-repo && docker rm -f opsany-saas-ce-repo
     docker stop opsany-saas-ce-pipeline && docker rm -f opsany-saas-ce-pipeline
     docker stop opsany-saas-ce-deploy && docker rm -f opsany-saas-ce-deploy
+    docker stop opsany-saas-ce-code && docker rm -f opsany-saas-ce-code
+    docker stop opsany-base-prometheus-server && docker rm opsany-base-prometheus-server
+    docker stop opsany-base-consul && docker rm opsany-base-consul
+    docker stop opsany-base-alertmanager-server && docker rm opsany-base-alertmanager-server
+    docker stop opsany-base-blackbox-exporter && docker rm opsany-base-blackbox-exporter
+    docker stop opsany-base-snmp-exporter && docker rm opsany-base-snmp-exporter
     echo -e "\033[32m---------------- SaaS Service Uninstall successfully  ----------------\033[0m"
 }
 

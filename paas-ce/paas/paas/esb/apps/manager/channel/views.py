@@ -48,7 +48,16 @@ class ChannelListView(View):
             'systems': systems,
             'menu_items': menu_items,
             'menu_active_item': menu_active_item,
-            'channel_term_html': md2html('%s/channel' % cur_language)
+            'channel_term_html': md2html('%s/channel' % cur_language),
+            # 分页文案带 %s 占位符，模板里的 {% trans %} 不会翻译这种串
+            # （只有 Python 侧的 gettext 支持占位符），所以在这里翻好再传进去
+            'pager_labels': {
+                'total': _('共 %s 条'),
+                'per_page': _('每页 %s 条'),
+                'auto': _('自适应 %s 条'),
+                'prev': _('上一页'),
+                'next': _('下一页'),
+            },
         })
 
 

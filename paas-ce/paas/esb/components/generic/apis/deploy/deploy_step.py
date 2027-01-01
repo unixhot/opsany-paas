@@ -13,6 +13,8 @@ class DeployStep(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("内置部署步骤") }}
+
     ### 功能描述
 
     内置部署步骤
@@ -28,7 +30,13 @@ class DeployStep(Component):
     | all_parameter | bool | 否  | 是否获取全部字段 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/deploy/deploy_step/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx&all_parameter=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class DeployStep(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/deploy/deploy_step/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx&all_parameter=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

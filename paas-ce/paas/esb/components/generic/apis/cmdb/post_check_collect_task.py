@@ -13,6 +13,8 @@ class PostCheckCollectTask(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("校验管控采集插件被cmdb采集任务引用情况") }}
+
     ### 功能描述
 
     检查采集插件采集任务是否使用
@@ -60,6 +62,15 @@ class PostCheckCollectTask(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/post_check_collect_task/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "collect_plugin_list": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -13,6 +13,8 @@ class PostNewZabbixInfo(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取最新zabbix信息") }}
+
     ### 功能描述
 
     刷新主机最新zabbix监控信息
@@ -27,7 +29,19 @@ class PostNewZabbixInfo(Component):
     | data_type | str | 是    | 数据类型 |
     | data_info | dict | 否    | 数据内容 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "data_type": "xxx",
+        "data_info": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +52,15 @@ class PostNewZabbixInfo(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_new_zabbix_info/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data_type": "xxx", "data_info": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -12,7 +12,7 @@ CTIME=$(date "+%Y-%m-%d-%H-%M")
 # Shell Envionment Variables
 CDIR=$(pwd)
 SHELL_NAME="update-2.0.0.sh"
-SHELL_LOG="${SHELL_NAME}.log"
+SHELL_LOG="${CDIR}/${SHELL_NAME}.log"
 ADMIN_PASSWORD=""
 
 # Shell Log Record
@@ -49,6 +49,9 @@ else
     source ./install.env && rm -f install.env
     if [ -z "$ADMIN_PASSWORD" ];then
         source ${INSTALL_PATH}/conf/.passwd_env
+    fi
+    if [ -z "$ADMIN_PASSWORD" ];then
+        export ADMIN_PASSWORD="admin"
     fi
 fi
 
@@ -187,7 +190,7 @@ proxy_update(){
     shell_log "======OpsAny Proxy Initialize======"
     # OpsAny Database Init
     docker exec -e OPS_ANY_ENV=production \
-        opsany-paas-proxy /bin/sh -c "/usr/local/bin/python3 /opt/opsany-proxy/manage.py migrate >> ${SHELL_LOG}"
+        opsany-paas-proxy /bin/sh -c "/usr/local/bin/python3 /opt/opsany-proxy/manage.py migrate" >> ${SHELL_LOG} 2>&1
 }
 
 # SaaS Deploy
@@ -224,7 +227,7 @@ saas_rbac_deploy(){
     
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-rbac /bin/sh -c \
-    "python /opt/opsany/rbac/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/rbac/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/rbac/manage.py migrate --noinput && python /opt/opsany/rbac/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_workbench_deploy(){
@@ -261,7 +264,7 @@ saas_workbench_deploy(){
        ${PAAS_DOCKER_REG}/opsany-saas-ce-workbench:2.0.0
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-workbench /bin/sh -c \
-    "python /opt/opsany/workbench/manage.py migrate --noinput >> ${SHELL_LOG} >> ${SHELL_LOG} && python /opt/opsany/workbench/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/workbench/manage.py migrate --noinput && python /opt/opsany/workbench/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_cmdb_deploy(){
@@ -299,7 +302,7 @@ saas_cmdb_deploy(){
     
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-cmdb /bin/sh -c \
-    "python /opt/opsany/cmdb/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/cmdb/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/cmdb/manage.py migrate --noinput && python /opt/opsany/cmdb/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_control_deploy(){
@@ -333,7 +336,7 @@ saas_control_deploy(){
     
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-control /bin/sh -c \
-    "python /opt/opsany/control/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/control/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/control/manage.py migrate --noinput && python /opt/opsany/control/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_job_deploy(){
@@ -371,7 +374,7 @@ saas_job_deploy(){
     
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-job /bin/sh -c \
-    "python /opt/opsany/job/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/job/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/job/manage.py migrate --noinput && python /opt/opsany/job/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_monitor_deploy(){
@@ -409,7 +412,7 @@ saas_monitor_deploy(){
     
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-monitor /bin/sh -c \
-    "python /opt/opsany/monitor/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/monitor/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/monitor/manage.py migrate --noinput && python /opt/opsany/monitor/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_cmp_deploy(){
@@ -447,7 +450,7 @@ saas_cmp_deploy(){
     
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-cmp /bin/sh -c \
-    "python /opt/opsany/cmp/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/cmp/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/cmp/manage.py migrate --noinput && python /opt/opsany/cmp/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_bastion_deploy(){
@@ -482,7 +485,7 @@ saas_bastion_deploy(){
     
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-bastion /bin/sh -c \
-    "python /opt/opsany/bastion/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/bastion/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/bastion/manage.py migrate --noinput && python /opt/opsany/bastion/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_devops_deploy(){
@@ -519,7 +522,7 @@ saas_devops_deploy(){
        ${PAAS_DOCKER_REG}/opsany-saas-ce-devops:2.0.0
         # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-devops /bin/sh -c \
-    "python /opt/opsany/devops/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/devops/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/devops/manage.py migrate --noinput && python /opt/opsany/devops/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_dashboard_deploy(){
@@ -550,7 +553,7 @@ saas_dashboard_deploy(){
 
     # Django migrate
     docker exec -e BK_ENV="production" opsany-saas-ce-dashboard /bin/sh -c \
-    "python /opt/opsany/dashboard/manage.py migrate --noinput >> ${SHELL_LOG} && python /opt/opsany/dashboard/manage.py createcachetable django_cache > /dev/null"
+    "python /opt/opsany/dashboard/manage.py migrate --noinput && python /opt/opsany/dashboard/manage.py createcachetable django_cache > /dev/null" >> ${SHELL_LOG} 2>&1
 }
 
 saas_base_init(){

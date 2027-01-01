@@ -13,6 +13,8 @@ class DeployTaskClone(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("克隆部署任务") }}
+
     ### 功能描述
 
     克隆部署任务
@@ -50,6 +52,15 @@ class DeployTaskClone(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/deploy_task_clone/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "id": "xxx"}'
+    ```
+
     """
 
 

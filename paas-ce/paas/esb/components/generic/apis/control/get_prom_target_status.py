@@ -13,6 +13,8 @@ class GetPromTargetStatus(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取prom指定或全部target状态") }}
+
     ### 功能描述
 
     从Prometheus获取指定或全部target的状态
@@ -28,7 +30,19 @@ class GetPromTargetStatus(Component):
     | consul_service_id | string | 否 | consul_service_id标签（label） |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "consul_service_id": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +53,15 @@ class GetPromTargetStatus(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/get_prom_target_status/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "consul_service_id": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

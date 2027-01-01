@@ -40,7 +40,9 @@ class ResourceType(BaseObj):
             group_children = type_dict.get("children") or []
             for group in group_children:
                 group_name = group.get("value")
-                group_code = group.get("key")
+                # 分组节点的 key 现在带 group_ 前缀（解决与模型 code 同名的 key 冲突），
+                # 这里要的是真实分组 code，优先取新增的 code 字段，兼容老版本回退到 key
+                group_code = group.get("code") or group.get("key")
                 children = group.get("children") or []
                 for child in children:
                     key =  child.get("key")

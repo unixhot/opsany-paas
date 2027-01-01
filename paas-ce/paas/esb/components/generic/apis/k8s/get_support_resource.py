@@ -12,6 +12,8 @@ class GetSupportResource(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取容器平台支持申请的资源列表") }}
+
     ### 功能描述
 
     获取容器平台支持申请的资源列表
@@ -42,6 +44,13 @@ class GetSupportResource(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/k8s/get_support_resource/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

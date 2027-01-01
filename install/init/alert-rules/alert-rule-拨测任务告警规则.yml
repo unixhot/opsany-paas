@@ -1,0 +1,27 @@
+groups:
+- name: 服务拨测告警规则
+  rules:
+  - alert: 拨测点存活告警
+    annotations:
+      description: "{{$labels.show_name}} 拨测点失联，当前状态{{ $value }}. "
+      summary: "{{$labels.show_name}} 拨测点失联，当前状态{{ $value }}. "
+    expr: up{service_check="blackbox"} == 0
+    for: 2m
+    labels:
+      severity: High
+  - alert: 探测失败告警
+    annotations:
+      description: "{{$labels.show_name}} 探测失败！拨测地址：{{$labels.service_check_url}}"
+      summary: "{{$labels.show_name}} 探测失败！拨测地址：{{$labels.service_check_url}}"
+    expr: probe_success{service_check="blackbox"} == 0
+    for: 2m
+    labels:
+      severity: Average
+  - alert: 探测响应时间过长告警
+    annotations:
+      description: '{{$labels.show_name}} 探测耗时 {{$value}} 秒，超过 5 秒阈值，探测地址：{{$labels.service_check_url}}'
+      summary: '{{$labels.show_name}}响应时间过长'
+    expr: probe_duration_seconds{service_check="blackbox"} > 5
+    for: 1m
+    labels:
+      severity: Average

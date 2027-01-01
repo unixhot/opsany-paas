@@ -1,0 +1,2243 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%s"
+msgstr "%s"
+
+msgid "(一般不需要更改)"
+msgstr "(usually no change needed)"
+
+msgid "(应用ID)"
+msgstr "(app ID)"
+
+msgid "(应用TOKEN)"
+msgstr "(app token)"
+
+msgid "..."
+msgstr "..."
+
+msgid "1 创建应用"
+msgstr "1. Create an app"
+
+msgid "2 应用部署"
+msgstr "2. Deploy the app"
+
+msgid "API ID"
+msgstr "API ID"
+
+msgid "API 网关"
+msgstr "API Gateway"
+
+msgid "API列表"
+msgstr "APIs"
+
+msgid "API名称"
+msgstr "API name"
+
+msgid "API地址"
+msgstr "API URL"
+
+msgid "API文档"
+msgstr "API Docs"
+
+msgid "API查询"
+msgstr "Search by API"
+
+msgid "API类型"
+msgstr "API type"
+
+msgid "API网关"
+msgstr "API Gateway"
+
+msgid "API网关 | 技术运营中台"
+msgstr "API Gateway | Tech Operations Platform"
+
+msgid "API网关 | 数字化运维平台"
+msgstr "API Gateway | Digital Ops Platform"
+
+msgid "API网关介绍"
+msgstr "API Gateway overview"
+
+msgid "API网关接入方式简述"
+msgstr "Integration options"
+
+msgid "API网关简介"
+msgstr "API Gateway overview"
+
+msgid "API请求异常，请联系管理员处理"
+msgstr "API request failed. Please contact the administrator."
+
+msgid "API调用说明"
+msgstr "API usage"
+
+msgid "APP API权限"
+msgstr "API permissions"
+
+msgid "APP上线"
+msgstr "Deploy app to production"
+
+msgid "APP下架"
+msgstr "Take app offline"
+
+msgid "APP创建"
+msgstr "Create app"
+
+msgid "APP提测"
+msgstr "Test deploy app"
+
+msgid "APP最后访问时间"
+msgstr "Last accessed"
+
+msgid "APP访问API过期时间"
+msgstr "API token expiry"
+
+msgid "Agent 端口"
+msgstr "Agent Port"
+
+msgid "App 端口"
+msgstr "App Port"
+
+msgid "CMSI消息组件"
+msgstr "CMSI message component"
+
+msgid "Contact info"
+msgstr "Contact info"
+
+msgid "Django数据库操作"
+msgstr "Django database operations"
+
+msgid "HTTP请求类型"
+msgstr "HTTP method"
+
+msgid "Important dates"
+msgstr "Important dates"
+
+msgid "JSON格式数据"
+msgstr "JSON data"
+
+msgid "Kubernetes（暂未开放）"
+msgstr "Kubernetes (not yet available)"
+
+msgid "Migration的使用（"
+msgstr "Using Migration ("
+
+msgid "Permissions"
+msgstr "Permissions"
+
+msgid "Personal info"
+msgstr "Personal info"
+
+msgid "Python开发框架（2.0.0）："
+msgstr "Python dev framework (2.0.0):"
+
+msgid "RabbitMQ服务可部署在任意一台服务器上，但需保证"
+msgstr "RabbitMQ can be deployed on any server, but make sure"
+
+msgid "RabbitMQ服务是用来做应用后台任务（celery任务）的消息队列"
+msgstr "RabbitMQ is the message queue for app background tasks (celery)"
+
+msgid "SSH 主机"
+msgstr "SSH Host"
+
+msgid "SSH 主机（Linux + Docker）"
+msgstr "SSH Host (Linux + Docker)"
+
+msgid "SSH 主机：目标机器只需 sshd + docker，平台会通过 SSH 在上面构建镜像并启动容器"
+msgstr "SSH host: the target machine only needs sshd + docker; the platform builds images and runs containers on it over SSH"
+
+msgid "SSH 密码"
+msgstr "SSH Password"
+
+msgid "SSH 用户"
+msgstr "SSH User"
+
+msgid "SSH 私钥"
+msgstr "SSH Private Key"
+
+msgid "SSH 端口"
+msgstr "SSH Port"
+
+msgid "SVN代码初始化"
+msgstr "Initializing SVN repository"
+
+msgid "[开发者中心-第三方服务]"
+msgstr "[Developer Center - Third-party Services]"
+
+msgid "config/__init__.py 文件"
+msgstr "config/__init__.py"
+
+msgid "config/__init__.py 文件: BK_URL 的值设置为:"
+msgstr "In config/__init__.py, set BK_URL to:"
+
+msgid "config/default.py 文件：CELERY_IMPORTS（添加celery任务模块）"
+msgstr "config/default.py: CELERY_IMPORTS (add your celery task modules)"
+
+msgid "config/default.py 文件：IS_USE_CELERY的值设置为:"
+msgstr "In config/default.py, set IS_USE_CELERY to:"
+
+msgid "config/dev.py 文件：BROKER_URL（请创建本地开发的 celery消息队列，并修改配置信息，推荐使用 RabbitMQ）"
+msgstr "config/dev.py: BROKER_URL (create a local celery message queue and update the config; RabbitMQ is recommended)"
+
+msgid "config/dev.py 文件：DATABASES（请创建本地开发数据库，并修改配置信息）;"
+msgstr "config/dev.py: DATABASES (create a local dev database and update the config);"
+
+msgid "config/prod.py 文件：DATABASES（请创建正式环境数据库，并修改配置信息）。"
+msgstr "config/prod.py: DATABASES (create the production database and update the config)."
+
+msgid "config/stag.py 文件：DATABASES（请创建测试环境数据库，并修改配置信息）;"
+msgstr "config/stag.py: DATABASES (create the test database and update the config);"
+
+msgid "date joined"
+msgstr "Date joined"
+
+msgid "esb/img/logo_esb_01.png"
+msgstr "esb/img/logo_esb_01.png"
+
+msgid "esb/img/logo_esb_02.png"
+msgstr "esb/img/logo_esb_02.png"
+
+msgid "token内容"
+msgstr "Token"
+
+msgid "token过期时间"
+msgstr "Token expiry"
+
+msgid "user"
+msgstr "User"
+
+msgid "users"
+msgstr "Users"
+
+msgid "。启用新机器后，之后的部署都会在新机器上进行。"
+msgstr ". After switching, all subsequent deployments run on the new machine."
+
+msgid "《 返回我的应用"
+msgstr "Back to My Apps"
+
+msgid "一键部署"
+msgstr "Deploy"
+
+msgid "上一页"
+msgstr "Prev"
+
+msgid "上线"
+msgstr "Production deploy"
+
+msgid "上线记录"
+msgstr "Production deployments"
+
+msgid "上线部署失败"
+msgstr "Production deployment failed"
+
+msgid "上线部署成功"
+msgstr "Production deployment succeeded"
+
+msgid "下一页"
+msgstr "Next"
+
+msgid "下架"
+msgstr "Offline"
+
+msgid "下架失败"
+msgstr "Failed to take offline"
+
+msgid "下架应用"
+msgstr "Take app offline"
+
+msgid "下架成功"
+msgstr "Taken offline successfully"
+
+msgid "下架操作：系统将应用代码从您选择的环境上撤销部署，届时用户将无法访问该应用，但是该应用的数据库依然保留。"
+msgstr "Take offline: the app code is removed from the selected environments and users can no longer access it, but its database is kept."
+
+msgid "下架环境"
+msgstr "Environments to offline"
+
+msgid "下架记录"
+msgstr "Offline records"
+
+msgid "下载"
+msgstr "Download"
+
+msgid "下载本地安装包"
+msgstr "Download local package"
+
+msgid "不存在该微信二维码的扫描用户"
+msgstr "No user found for this WeChat QR code"
+
+msgid "不支持的界面语言"
+msgstr "Unsupported interface language"
+
+msgid "与"
+msgstr "and"
+
+msgid "两次输入的新密码不一致"
+msgstr "The two passwords do not match"
+
+msgid "个人信息"
+msgstr "Profile"
+
+msgid "个人设置"
+msgstr "Profile"
+
+msgid "个应用"
+msgstr "apps"
+
+msgid "中文名只能包含数字、字母、中文汉字、下划线，长度在1-16个字符"
+msgstr "Chinese name may contain only letters, digits, Chinese characters and underscores, 1-16 characters"
+
+msgid "中文名："
+msgstr "Chinese name:"
+
+msgid "主机"
+msgstr "Hosts"
+
+msgid "主机总数"
+msgstr "Total hosts"
+
+msgid "主机管控"
+msgstr "Host control"
+
+msgid "主机管理"
+msgstr "Hosts"
+
+msgid "主机类型"
+msgstr "Host Type"
+
+msgid "于"
+msgstr "at"
+
+msgid "仅支持中国大陆手机号码（11位数字）"
+msgstr "Only 11-digit mainland China mobile numbers are supported"
+
+msgid "从开发框架开始"
+msgstr "Start from the framework"
+
+msgid "仓库地址"
+msgstr "Repository URL"
+
+msgid "代码仓库"
+msgstr "Repository"
+
+msgid "代码仓库："
+msgstr "Repository:"
+
+msgid "以斜杠开头，只能包含斜杠、大小写字母、数字、下划线，如：\"/host/get_host_list/\"，可额外包含路径变量，如 \"/users/{username}/\"；注册到的请求类型+注册到的API路径，在自助接入中需全局唯一"
+msgstr "Starts with a slash; only slashes, letters, digits and underscores are allowed, e.g. \"/host/get_host_list/\", optionally with path variables like \"/users/{username}/\"; the registered method + path must be globally unique in self-service onboarding"
+
+msgid "企业微信"
+msgstr "WeCom"
+
+msgid "优先级"
+msgstr "Priority"
+
+msgid "作业平台"
+msgstr "Job Platform"
+
+msgid "作业平台（Job）是一套基于蓝鲸智云管控平台Agent管道之上的基础操作平台，具备大并发处理能力；除了支持脚本执行、文件拉取/分发、定时任务等一系列可实现的基础运维场景以外，还运用流程化的理念很好的将零碎的单个任务组装成一个作业流程；而每个任务都可做为一个原子节点，提供给其它系统和平台调度，实现调度自动化。"
+msgstr "Job Platform is a basic operation platform built on the agent pipeline with high concurrency. Besides script execution, file distribution and scheduled tasks, it uses a workflow concept to assemble individual tasks into a job flow; each task is an atomic node that other systems can schedule."
+
+msgid "使用指南"
+msgstr "Guide"
+
+msgid "使用说明"
+msgstr "Usage"
+
+msgid "例如 10.0.0.5"
+msgstr "e.g. 10.0.0.5"
+
+msgid "保存"
+msgstr "Save"
+
+msgid "保存失败，请稍后重试"
+msgstr "Failed to save, please try again later"
+
+msgid "保存成功"
+msgstr "Saved"
+
+msgid "修复BUG："
+msgstr "Bug fixes:"
+
+msgid "修改bug"
+msgstr "Bug fixes"
+
+msgid "修改个人信息"
+msgstr "Edit profile"
+
+msgid "修改系统"
+msgstr "Edit system"
+
+msgid "修改通道"
+msgstr "Edit channel"
+
+msgid "值"
+msgstr "Value"
+
+msgid "全部记录"
+msgstr "All records"
+
+msgid "共"
+msgstr "Total"
+
+msgid "内网无法访问外网依赖源时，建议在本地构建好镜像后用“导入”或“直接使用已有镜像”。"
+msgstr "If the host cannot reach external package sources, build the image locally and then use “Import” or “Use an existing image”."
+
+msgid "内置"
+msgstr "Built-in"
+
+msgid "内置应用"
+msgstr "Built-in apps"
+
+msgid "内置应用运行时由安装脚本以容器方式管理，请使用 saas-ce-install.sh / opsany-ce-update.sh 升级"
+msgstr "Built-in apps run in containers managed by the install script. Upgrade them with saas-ce-install.sh / opsany-ce-update.sh."
+
+msgid "凭据在保存时由应用引擎加密存储，页面上不会回显"
+msgstr "Credentials are encrypted by the App Engine on save and never shown here"
+
+msgid "凭证"
+msgstr "Credential"
+
+msgid "凭证过期时间"
+msgstr "Credential expiry"
+
+msgid "分类名称"
+msgstr "Category name"
+
+msgid "创建一个"
+msgstr "create one"
+
+msgid "创建应用"
+msgstr "Create App"
+
+msgid "创建应用失败，请稍后重试"
+msgstr "Failed to create the app, please try again later"
+
+msgid "创建新系统"
+msgstr "New system"
+
+msgid "创建时间"
+msgstr "Created at"
+
+msgid "创建者"
+msgstr "Creator"
+
+msgid "创建者："
+msgstr "Created by:"
+
+msgid "创建记录失败，请联系系统管理员处理"
+msgstr "Failed to create the record. Please contact the administrator."
+
+msgid "初始化APP代码"
+msgstr "Initializing app code"
+
+msgid "删除"
+msgstr "Delete"
+
+msgid "删除APP"
+msgstr "Deleting app"
+
+msgid "删除主机"
+msgstr "Delete host"
+
+msgid "删除应用"
+msgstr "Delete app"
+
+msgid "刷新"
+msgstr "Refresh"
+
+msgid "刷新：重新检测并更新状态"
+msgstr "Refresh: re-check and update the status"
+
+msgid "功能code"
+msgstr "Feature code"
+
+msgid "功能名称"
+msgstr "Feature name"
+
+msgid "功能描述"
+msgstr "Feature description"
+
+msgid "功能测试白名单"
+msgstr "Feature test whitelist"
+
+msgid "加载更多"
+msgstr "Load more"
+
+msgid "十分钟跑通第一个应用"
+msgstr "Get your first app running in 10 minutes"
+
+msgid "升级/维护请使用"
+msgstr "To upgrade or maintain, use"
+
+msgid "升级请使用"
+msgstr "To upgrade, use"
+
+msgid "升级请使用 saas-ce-install.sh / opsany-ce-update.sh。"
+msgstr "To upgrade, use saas-ce-install.sh / opsany-ce-update.sh."
+
+msgid "单位秒，未设置时以所属系统超时时长为准"
+msgstr "Seconds; falls back to the system timeout when left empty"
+
+msgid "单位秒，未设置时超时时长为30秒"
+msgstr "Seconds; defaults to 30 when left empty"
+
+msgid "发布历史"
+msgstr "Release history"
+
+msgid "发布日期："
+msgstr "Released at:"
+
+msgid "发布者："
+msgstr "Released by:"
+
+msgid "发布记录"
+msgstr "Release records"
+
+msgid "发布部署"
+msgstr "Release & Deploy"
+
+msgid "取消"
+msgstr "Cancel"
+
+msgid "变量值"
+msgstr "Value"
+
+msgid "变量名"
+msgstr "Name"
+
+msgid "变量名和变量的值均以大小写英文字母，数字或者下划线组成，变量名最大长度为50字符，值的最大长度为1000字符。"
+msgstr "Names and values may contain letters, digits and underscores only. The name is limited to 50 characters and the value to 1000 characters."
+
+msgid "只有创建人能删除该应用，请在删除前与其他同事提前沟通，确定"
+msgstr "Only the creator can delete this app. Please confirm with your colleagues before deleting."
+
+msgid "只有开发中的应用才能删除，提测和上线过的应用不能删除！"
+msgstr "Only apps in development can be deleted. Apps that have been test-deployed or released cannot be deleted!"
+
+msgid "只有未部署的应用才能删除，已部署过的应用不能删除！"
+msgstr "Only apps that have never been deployed can be deleted!"
+
+msgid "只有管理员可以管理主机信息。"
+msgstr "Only administrators can manage hosts."
+
+msgid "只有管理员可以管理第三方服务信息"
+msgstr "Only administrators can manage third-party services"
+
+msgid "只能添加一台RabbitMQ服务"
+msgstr "Only one RabbitMQ service is allowed"
+
+msgid "可使用 http://domain.com/users/{username}/ 形式的路径变量"
+msgstr "Path variables such as http://domain.com/users/{username}/ are supported"
+
+msgid "可用"
+msgstr "Available"
+
+msgid "同一个变量, 仅允许配置到"
+msgstr "Each variable can only be set for"
+
+msgid "名称"
+msgstr "Name"
+
+msgid "后台获取公众号二维码失败，请联系系统管理员检查微信配置"
+msgstr "Failed to get the QR code. Please ask the administrator to check the WeChat configuration."
+
+msgid "否"
+msgstr "No"
+
+msgid "启用"
+msgstr "Enable"
+
+msgid "启用celery"
+msgstr "Enable celery"
+
+msgid "启用周期性任务"
+msgstr "Enable periodic tasks"
+
+msgid "启用服务"
+msgstr "Enable services"
+
+msgid "启用：先检测，通过后设为该类别当前生效的主机"
+msgstr "Enable: check first, then set it as the active host of this category"
+
+msgid "和"
+msgstr "and"
+
+msgid "在django的models.py中建立数据库模型后，执行manage.py makemigrations yourappname;"
+msgstr "After defining models in models.py, run manage.py makemigrations <yourappname>;"
+
+msgid "在工程中新增app，只需再次执行2—4的步骤即可;"
+msgstr "To add another app, just repeat steps 2-4;"
+
+msgid "在您的应用中可以执行"
+msgstr "In your app you can run"
+
+msgid "在线自助接入流程"
+msgstr "Self-service integration flow"
+
+msgid "在线自助接入：通过在线配置接口信息，提供API服务。适用于将HTTP协议、无需特殊处理的接口，直接对接的场景。"
+msgstr "Self-service integration: register the interface online and expose it as an API. Suited to plain HTTP interfaces that need no special processing."
+
+msgid "地址："
+msgstr "URL:"
+
+msgid "基本信息"
+msgstr "Basic info"
+
+msgid "基本信息 中可以查看到这两个值的信息）;"
+msgstr "Basic info to read both values);"
+
+msgid "基本信息填写"
+msgstr "Basic info"
+
+msgid "基本信息注册"
+msgstr "Registering basic info"
+
+msgid "基本信息管理"
+msgstr "Basic info"
+
+msgid "基础用户服务"
+msgstr "Basic user services"
+
+msgid "填写应用信息，创建应用"
+msgstr "Fill in the app details to create an app"
+
+msgid "填写应用基本注册信息（应用 ID、代码仓库信息等）;"
+msgstr "Fill in the registration info (app ID, repository, etc.);"
+
+msgid "备注"
+msgstr "Note"
+
+msgid "复制到剪贴板"
+msgstr "Copy to clipboard"
+
+msgid "失败"
+msgstr "Failed"
+
+msgid "如需停止运行，请使用 docker stop / docker rm 处理对应容器。"
+msgstr "To stop it, remove the container with docker stop / docker rm."
+
+msgid "安装环境"
+msgstr "Install runtime"
+
+msgid "完成"
+msgstr "Done"
+
+msgid "完成接入"
+msgstr "Finish"
+
+msgid "容器化部署，无需安装代理"
+msgstr "No agent required"
+
+msgid "密码"
+msgstr "Password"
+
+msgid "密码重置成功"
+msgstr "Password reset successfully"
+
+msgid "密码："
+msgstr "Password:"
+
+msgid "对应 ESBChannel 中的组件ID"
+msgstr "Component ID in ESBChannel"
+
+msgid "对应的组件代号，该组件必须注册到API网关中，例如 \"generic.host.get_host_list\""
+msgstr "Component code; must be registered in the API Gateway, e.g. \"generic.host.get_host_list\""
+
+msgid "对应组件代号"
+msgstr "Component code"
+
+msgid "对请求参数应用mapping"
+msgstr "Apply mapping to request parameters"
+
+msgid "对返回结果应用mapping"
+msgstr "Apply mapping to the response"
+
+msgid "展开菜单"
+msgstr "Expand menu"
+
+msgid "展示时，数字小的展示在前面"
+msgstr "Smaller numbers are shown first"
+
+msgid "工作台"
+msgstr "Workbench"
+
+msgid "工作台 | OpsAny"
+msgstr "Workbench | OpsAny"
+
+msgid "已上线"
+msgstr "Online"
+
+msgid "已下架"
+msgstr "Offlined"
+
+msgid "已关闭"
+msgstr "Disabled"
+
+msgid "已接入"
+msgstr "Integrated"
+
+msgid "已注册的应用"
+msgstr "Registered apps"
+
+msgid "帐号："
+msgstr "Account:"
+
+msgid "帮助"
+msgstr "Help"
+
+msgid "常用功能"
+msgstr "Actions"
+
+msgid "常用操作："
+msgstr "Common actions:"
+
+msgid "常用邮箱："
+msgstr "Email:"
+
+msgid "常用链接"
+msgstr "Useful links"
+
+msgid "平台设置"
+msgstr "Platform settings"
+
+msgid "应用"
+msgstr "Applications"
+
+msgid "应用 ID"
+msgstr "App ID"
+
+msgid "应用 ID&nbsp&nbsp："
+msgstr "App ID&nbsp;&nbsp;:"
+
+msgid "应用 ID："
+msgstr "App ID:"
+
+msgid "应用ID"
+msgstr "App ID"
+
+msgid "应用ID："
+msgstr "App ID:"
+
+msgid "应用TOKEN："
+msgstr "App token:"
+
+msgid "应用Token"
+msgstr "App token"
+
+msgid "应用中心"
+msgstr "App Center"
+
+msgid "应用使用Django自带的Migration来管理数据库。Migration是django自带的同步models和数据库的数据迁移工具，Migration能够检测对models的更改并同步到数据库。"
+msgstr "Apps use Django's built-in Migration to manage the database. Migration syncs model changes to the database."
+
+msgid "应用创建"
+msgstr "Create App"
+
+msgid "应用创建失败，请重新填写！错误信息："
+msgstr "Failed to create the app, please check the form. Error: "
+
+msgid "应用名称"
+msgstr "App name"
+
+msgid "应用名称，长度小于20个字符。"
+msgstr "App name, up to 20 characters."
+
+msgid "应用名称："
+msgstr "App name:"
+
+msgid "应用已上线，请重新测试部署后，再执行正式部署操作！"
+msgstr "This app is already online. Re-run the test deployment before deploying to production."
+
+msgid "应用已上线，请重新测试部署后，再进行正式部署"
+msgstr "The app is already online. Test-deploy it again before production deploy."
+
+msgid "应用已下架，请重新测试部署后，再执行正式部署操作！"
+msgstr "This app is offline. Re-run the test deployment before deploying to production."
+
+msgid "应用已下架，请重新测试部署后，再进行正式部署"
+msgstr "The app has been offlined. Test-deploy it again before production deploy."
+
+msgid "应用引擎"
+msgstr "App Engine"
+
+msgid "应用总数"
+msgstr "Total apps"
+
+msgid "应用未上线或已下架"
+msgstr "App is not online or is offline"
+
+msgid "应用未提测或已下架"
+msgstr "App has not been test-deployed or is offline"
+
+msgid "应用未进行上线部署或者已经下架，访问入口关闭！"
+msgstr "The app is not deployed to production or has been offlined; the entry is closed!"
+
+msgid "应用未进行测试部署或者已经下架，访问入口关闭！"
+msgstr "The app is not test-deployed or has been offlined; the entry is closed!"
+
+msgid "应用未进行测试部署，请测试部署后，再执行正式部署操作！"
+msgstr "This app has no test deployment yet. Run a test deployment first."
+
+msgid "应用未部署或者已下架，不能进行下架操作"
+msgstr "Not deployed or already offlined, cannot offline"
+
+msgid "应用未部署，请测试部署后，再进行正式部署"
+msgstr "The app is not deployed. Test-deploy it before production deploy."
+
+msgid "应用正在“下架”，请稍后进行其他操作！"
+msgstr "The app is being offlined. Please try again later."
+
+msgid "应用正在“正式部署”，请稍后进行其他操作！"
+msgstr "The app is being deployed to production. Please try again later."
+
+msgid "应用正在“测试部署”，请稍后进行其他操作！"
+msgstr "The app is being test-deployed. Please try again later."
+
+msgid "应用简介"
+msgstr "App description"
+
+msgid "应用简要介绍，长度小于30个字符。"
+msgstr "Short description, up to 30 characters."
+
+msgid "应用管理"
+msgstr "App management"
+
+msgid "应用编码"
+msgstr "App code"
+
+msgid "应用部署"
+msgstr "App deployment"
+
+msgid "应用部署”"
+msgstr "App deployment”"
+
+msgid "应用面板"
+msgstr "App dashboard"
+
+msgid "建议LOGO大小为100px*100px"
+msgstr "A 100x100 px logo is recommended"
+
+msgid "开发中"
+msgstr "In development"
+
+msgid "开发中心"
+msgstr "Developer Center"
+
+msgid "开发框架: 可以使用变量"
+msgstr "Dev framework: you can use the variable"
+
+msgid "开发框架代码 & 配置修改"
+msgstr "Framework code & config changes"
+
+msgid "开发框架代码&配置修改"
+msgstr "Framework code & configuration"
+
+msgid "开发者自行创建的应用"
+msgstr "Created by developers"
+
+msgid "开发语言："
+msgstr "Language:"
+
+msgid "开发项目"
+msgstr "Develop your app"
+
+msgid "开启请求频率限制"
+msgstr "Enable rate limit"
+
+msgid "开始吧"
+msgstr " to get started"
+
+msgid "异常"
+msgstr "Error"
+
+msgid "当前正式环境主机类型："
+msgstr "Current production host type: "
+
+msgid "当前测试环境主机类型："
+msgstr "Current test host type: "
+
+msgid "当前版本信息"
+msgstr "Current version"
+
+msgid "当前部署文件："
+msgstr "Current package:"
+
+msgid "当前部署版本："
+msgstr "Current version:"
+
+msgid "微信APPID"
+msgstr "WeChat AppID"
+
+msgid "微信公众号"
+msgstr "WeChat Official Account"
+
+msgid "微信公众号AccessToken"
+msgstr "WeChat access token"
+
+msgid "微信消息组件"
+msgstr "WeChat message component"
+
+msgid "必填"
+msgstr "Required"
+
+msgid "快捷入口："
+msgstr "Quick links:"
+
+msgid "快捷开始"
+msgstr "Quick start"
+
+msgid "快速查找接口"
+msgstr "Search APIs"
+
+msgid "总数"
+msgstr "Total"
+
+msgid "您可以设置应用运行时的环境变量，在进行"
+msgstr "You can define environment variables for your app. They take effect on"
+
+msgid "您已绑定微信，无需再绑定"
+msgstr "WeChat is already bound"
+
+msgid "您没有权限，请联系系统管理员"
+msgstr "You have no permission. Please contact the system administrator."
+
+msgid "您没有访问权限，请联系系统管理员添加！"
+msgstr "You have no access. Please contact the system administrator."
+
+msgid "您访问的应用信息不存在！"
+msgstr "The app you requested does not exist!"
+
+msgid "您还没有应用，"
+msgstr "You have no apps yet. "
+
+msgid "您还没有相关应用信息"
+msgstr "No matching apps"
+
+msgid "您还没有相关组件系统信息"
+msgstr "No component systems yet"
+
+msgid "您还没有相关组件通道信息"
+msgstr "No component channels yet"
+
+msgid "您还没有相关自助接入API信息"
+msgstr "No self-service APIs yet"
+
+msgid "成功"
+msgstr "Succeeded"
+
+msgid "我的应用"
+msgstr "My Apps"
+
+msgid "或者"
+msgstr "or"
+
+msgid "所属系统"
+msgstr "System"
+
+msgid "所有环境"
+msgstr "All environments"
+
+msgid "所有环境(包含正式/测试)"
+msgstr "All environments (production and test)"
+
+msgid "所有系统"
+msgstr "All systems"
+
+msgid "执行 manage.py migrate;"
+msgstr "Run manage.py migrate;"
+
+msgid "执行 manage.py migrate（作用是在数据库中创建django自带的表，包括django_migrations的表，用来存放数据库的变更历史）;"
+msgstr "Run manage.py migrate (creates Django's own tables, including django_migrations which stores the change history);"
+
+msgid "执行 manage.py startapp yourappname、添加yourappname到config/default.py文件\"INSTALLED_APPS_CUSTOM\"中;"
+msgstr "Run manage.py startapp <yourappname> and add it to INSTALLED_APPS_CUSTOM in config/default.py;"
+
+msgid "执行 manage.py startapp yourappname、添加yourappname到config/settings_custom.py文件\"INSTALLED_APPS_CUSTOM\"中;"
+msgstr "Run manage.py startapp <yourappname> and add it to INSTALLED_APPS_CUSTOM in config/settings_custom.py;"
+
+msgid "执行API"
+msgstr "Execute API"
+
+msgid "执行manage.py migrate yourappname。"
+msgstr "Run manage.py migrate <yourappname>."
+
+msgid "执行python manage.py runserver 127.0.0.1:8000 启动项目;"
+msgstr "Run python manage.py runserver 127.0.0.1:8000 to start the project;"
+
+msgid "执行类超时时长"
+msgstr "Execute timeout"
+
+msgid "技术运营中台"
+msgstr "Tech Operations Platform"
+
+msgid "折叠菜单"
+msgstr "Collapse menu"
+
+msgid "按指令`重启服务`"
+msgstr "run `restart service`"
+
+msgid "排序"
+msgstr "Sort"
+
+msgid "接入与托管 API"
+msgstr "Connect and host APIs"
+
+msgid "控制功能是否对外开放，若选择，则该功能将对外开放"
+msgstr "Whether the feature is publicly accessible"
+
+msgid "提交修改"
+msgstr "Save changes"
+
+msgid "提测"
+msgstr "Test deploy"
+
+msgid "提测记录"
+msgstr "Test deployments"
+
+msgid "搜索"
+msgstr "Search"
+
+msgid "搜索：按ID、名称"
+msgstr "Search by ID or name"
+
+msgid "搜索：按ID、名称、创建者"
+msgstr "Search by ID, name or creator"
+
+msgid "操作"
+msgstr "Actions"
+
+msgid "操作人"
+msgstr "Operator"
+
+msgid "操作时会生效。"
+msgstr "and on deployment."
+
+msgid "操作时间"
+msgstr "Time"
+
+msgid "操作类型"
+msgstr "Operation"
+
+msgid "操作结果"
+msgstr "Result"
+
+msgid "支持两种格式数据，以逗号、分号分隔的字符串，及JSON格式字符串"
+msgstr "Comma/semicolon separated string or JSON string"
+
+msgid "支持以下协议：http(s)://, git://"
+msgstr "Supported protocols: http(s)://, git://"
+
+msgid "支持应用下架"
+msgstr "Take the app offline"
+
+msgid "支持部署到测试、正式两个环境"
+msgstr "Deploy to both test and production environments"
+
+msgid "敏感权限"
+msgstr "Sensitive permission"
+
+msgid "数据库创建"
+msgstr "Creating database"
+
+msgid "数据库授权"
+msgstr "Granting database access"
+
+msgid "数据目录"
+msgstr "Data directory"
+
+msgid "文件大小："
+msgstr "Size:"
+
+msgid "文档分类"
+msgstr "Doc category"
+
+msgid "文档分类ID"
+msgstr "Doc category ID"
+
+msgid "新密码："
+msgstr "New password:"
+
+msgid "新手指南"
+msgstr "Getting Started"
+
+msgid "无可用资源"
+msgstr "No resources available"
+
+msgid "无限制"
+msgstr "Unlimited"
+
+msgid "是"
+msgstr "Yes"
+
+msgid "是否开启"
+msgstr "Enabled"
+
+msgid "是否开启该功能"
+msgstr "Enable this feature"
+
+msgid "是否显示文档，及是否在权限申请中展示"
+msgstr "Whether to show in docs and in permission requests"
+
+msgid "是否显示新特性"
+msgstr "Show new features"
+
+msgid "是否校验访问频率"
+msgstr "Rate limiting enabled"
+
+msgid "是否跳过用户身份验证"
+msgstr "Skip user authentication"
+
+msgid "是否隐藏"
+msgstr "Hidden"
+
+msgid "显示密码"
+msgstr "Show password"
+
+msgid "显示已下架应用"
+msgstr "Show offlined apps"
+
+msgid "显示新特性"
+msgstr "Show new features"
+
+msgid "普通权限"
+msgstr "Normal permission"
+
+msgid "暂无bug信息"
+msgstr "No bug-fix info"
+
+msgid "暂无特性信息"
+msgstr "No feature info"
+
+msgid "暂无系统简介"
+msgstr "No description yet"
+
+msgid "更多"
+msgstr "More"
+
+msgid "更多内容请查看"
+msgstr "For more, see"
+
+msgid "更多详情请查看"
+msgstr "For details, see"
+
+msgid "更改models.py的内容，只需执行manage.py makemigrations yourappname和 manage.py migrate yourappname即可。"
+msgstr "After changing models.py, run manage.py makemigrations <yourappname> and manage.py migrate <yourappname>."
+
+msgid "更新时间"
+msgstr "Updated at"
+
+msgid "更新特性"
+msgstr "New features"
+
+msgid "更新特性："
+msgstr "New features:"
+
+msgid "最后更新时间"
+msgstr "Last updated"
+
+msgid "最后访问时间"
+msgstr "Last accessed"
+
+msgid "最大请求数"
+msgstr "Max requests"
+
+msgid "最近创建的应用"
+msgstr "Recently created apps"
+
+msgid "最近操作"
+msgstr "Recent actions"
+
+msgid "最近操作："
+msgstr "Latest operation: "
+
+msgid "最近部署动态"
+msgstr "Recent deployments"
+
+msgid "服务器 IP"
+msgstr "Server IP"
+
+msgid "未检测"
+msgstr "Not checked"
+
+msgid "未注册激活第三方服务: Rabbitmq. 无法启用celery和周期性任务."
+msgstr "RabbitMQ is not registered and activated, so celery and periodic tasks cannot be enabled."
+
+msgid "未设置环境变量"
+msgstr "No environment variables"
+
+msgid "未部署"
+msgstr "Not deployed"
+
+msgid "本地启动项目"
+msgstr "Start the project locally"
+
+msgid "本地开发环境安装"
+msgstr "Set up the local dev environment"
+
+msgid "本地开发环境搭建教程"
+msgstr "Local dev environment guide"
+
+msgid "本地配置host：127.0.0.1 dev.xxx.xxx（注意：必须与PaaS平台主站在同一个一级域名）;"
+msgstr "Add the host 127.0.0.1 dev.xxx.xxx (it must share the top-level domain of the PaaS platform);"
+
+msgid "权限级别"
+msgstr "Permission level"
+
+msgid "构建方式"
+msgstr "Build method"
+
+msgid "查看全部"
+msgstr "View all"
+
+msgid "查看文档"
+msgstr "View docs"
+
+msgid "查看详细使用"
+msgstr "View usage"
+
+msgid "查询API"
+msgstr "Query API"
+
+msgid "查询类超时时长"
+msgstr "Query timeout"
+
+msgid "标准的HTTP链接，多个以分号分隔"
+msgstr "Standard HTTP links, separated by semicolons"
+
+msgid "标准运维"
+msgstr "Standard Ops"
+
+msgid "根据需求编码组件逻辑"
+msgstr "Implement the component logic"
+
+msgid "概览"
+msgstr "Overview"
+
+msgid "欢迎回来"
+msgstr "Welcome back"
+
+msgid "正在上传..."
+msgstr "Uploading..."
+
+msgid "正在上线"
+msgstr "Going online"
+
+msgid "正在上线部署中不能返回"
+msgstr "Cannot go back while a production deployment is running"
+
+msgid "正在下架"
+msgstr "Going offline"
+
+msgid "正在下架中不能返回"
+msgstr "Cannot go back while the app is being taken offline"
+
+msgid "正在创建应用，请稍后..."
+msgstr "Creating the app, please wait..."
+
+msgid "正在努力加载数据..."
+msgstr "Loading..."
+
+msgid "正在处理..."
+msgstr "Processing..."
+
+msgid "正在提测"
+msgstr "Testing in progress"
+
+msgid "正在测试部署中不能返回"
+msgstr "Cannot go back while a test deployment is running"
+
+msgid "正在运行"
+msgstr "Running"
+
+msgid "正在进行上线部署，请稍候..."
+msgstr "Deploying to production, please wait..."
+
+msgid "正在进行下架操作，请稍候..."
+msgstr "Taking the app offline, please wait..."
+
+msgid "正在进行测试部署，请稍候..."
+msgstr "Running the test deployment, please wait..."
+
+msgid "正式地址"
+msgstr "Production URL"
+
+msgid "正式地址："
+msgstr "Production URL:"
+
+msgid "正式服务器"
+msgstr "Production server"
+
+msgid "正式环境"
+msgstr "Production"
+
+msgid "正式环境正在运行"
+msgstr "Running in production"
+
+msgid "正式部署"
+msgstr "Production deploy"
+
+msgid "正式部署：将应用代码在正式环境上进行部署，部署成功后就可以在正式环境中使用您的应用。"
+msgstr "Production deployment: deploy the app code to production. Once it succeeds, your app is available there."
+
+msgid "此处请用英文字母"
+msgstr "Use English letters here"
+
+msgid "步骤（3）执行成功后再执行manage.py migrate yourappname ，这时候数据库中已经建立了您定义的表;"
+msgstr "After step 3 succeeds, run manage.py migrate <yourappname> — your tables are now created;"
+
+msgid "每个蓝鲸应用"
+msgstr "Per BlueKing app"
+
+msgid "每分钟"
+msgstr "per minute"
+
+msgid "每小时"
+msgstr "per hour"
+
+msgid "每秒"
+msgstr "per second"
+
+msgid "没有主机信息"
+msgstr "No host found"
+
+msgid "没有第三方服务信息"
+msgstr "No third-party service found"
+
+msgid "没有记录"
+msgstr "No records"
+
+msgid "注册信息"
+msgstr "Registration info"
+
+msgid "注册到的API路径"
+msgstr "Registered API path"
+
+msgid "注册到的请求类型"
+msgstr "Registered request method"
+
+msgid "注册系统"
+msgstr "Register system"
+
+msgid "注册配置"
+msgstr "Register config"
+
+msgid "注意："
+msgstr "Note: "
+
+msgid "注意： 必须按上面的步骤顺序执行，在执行第（1）步时最好不要加入自己的app，除非您保证自己的app已经有migration的initial文件。"
+msgstr "Note: follow the steps in order. In step 1 try not to add your own app unless it already has an initial migration."
+
+msgid "注意：应用测试、正式部署时会自动安装运行环境，并部署应用"
+msgstr "Note: the runtime is installed and the app deployed automatically on test / production deployment"
+
+msgid "注销"
+msgstr "Sign out"
+
+msgid "流程介绍："
+msgstr "How it works:"
+
+msgid "测试"
+msgstr "Test"
+
+msgid "测试 / 正式环境分别只能启用一台主机"
+msgstr "Only one host can be active in each environment"
+
+msgid "测试与正式环境的部署次数"
+msgstr "Test + production deploys"
+
+msgid "测试中"
+msgstr "In test"
+
+msgid "测试地址"
+msgstr "Test URL"
+
+msgid "测试地址："
+msgstr "Test URL:"
+
+msgid "测试服务器"
+msgstr "Test server"
+
+msgid "测试环境"
+msgstr "Test"
+
+msgid "测试环境 和 正式环境 的数据库需要对 AppServer 授权"
+msgstr "The test and production databases must be authorized for the AppServer"
+
+msgid "测试结果"
+msgstr "Test result"
+
+msgid "测试连接"
+msgstr "Test connection"
+
+msgid "测试连接：只检测 SSH / docker / 磁盘 / 端口，不改变启用状态"
+msgstr "Test connection: checks SSH / docker / disk / ports without changing the active state"
+
+msgid "测试部署"
+msgstr "Test deployment"
+
+msgid "测试部署失败"
+msgstr "Test deployment failed"
+
+msgid "测试部署成功"
+msgstr "Test deployment succeeded"
+
+msgid "测试部署：将应用代码在测试环境上进行部署，部署成功后就可以在测试环境中使用您的应用。"
+msgstr "Test deployment: deploy the app code to the test environment. Once it succeeds, your app is available there."
+
+msgid "消息管理"
+msgstr "Message Management"
+
+msgid "消息管理，用于支持向用户发送多种类型的消息，包括邮件、短信、语音通知等"
+msgstr "Message Management sends notifications to users by email, SMS, voice and more"
+
+msgid "添加API配置"
+msgstr "Add API config"
+
+msgid "添加一行"
+msgstr "Add row"
+
+msgid "添加主机"
+msgstr "Add host"
+
+msgid "添加变量"
+msgstr "Add variable"
+
+msgid "添加并激活 AppServer"
+msgstr "Add and activate an AppServer"
+
+msgid "添加新系统"
+msgstr "Add system"
+
+msgid "添加新通道"
+msgstr "Add channel"
+
+msgid "添加第三方服务"
+msgstr "Add third-party service"
+
+msgid "添加系统"
+msgstr "Add system"
+
+msgid "添加组件通道"
+msgstr "Add component channel"
+
+msgid "添加通道"
+msgstr "Add channel"
+
+msgid "源代码管理信息"
+msgstr "Source control"
+
+msgid "满足需求"
+msgstr "Meets requirements"
+
+msgid "激活"
+msgstr "Activate"
+
+msgid "点击`系统管理`，注册API所属系统"
+msgstr "Click `Systems` to register the owning system"
+
+msgid "点击`系统管理`，注册组件所属系统"
+msgstr "Click `Systems` to register the component's system"
+
+msgid "点击`自助接入`，配置API及对接接口的信息"
+msgstr "Click `Self-service` to configure the API and its endpoint"
+
+msgid "点击`通道管理`，注册编码的组件信息"
+msgstr "Click `Channels` to register the component"
+
+msgid "点击了解"
+msgstr "Learn more"
+
+msgid "点击克隆OpsAny开发框架代码"
+msgstr "clone the OpsAny dev framework"
+
+msgid "点击左侧导航中的“我的应用”，在页面右上角点击“创建应用”；"
+msgstr "Open “My Apps” in the left navigation and click “Create App” in the top right corner;"
+
+msgid "点击更换logo"
+msgstr "Click to change logo"
+
+msgid "点击查看详情"
+msgstr "Click for details"
+
+msgid "版本"
+msgstr "Version"
+
+msgid "版本号："
+msgstr "Version:"
+
+msgid "特殊权限"
+msgstr "Special permission"
+
+msgid "状态"
+msgstr "Status"
+
+msgid "环境变量"
+msgstr "Environment variables"
+
+msgid "环境变量名都以\"BKAPP_\"为前缀，您输入名字时不需要输入前缀。"
+msgstr "All environment variables are prefixed with \"BKAPP_\"; do not type the prefix."
+
+msgid "生产环境默认使用已有镜像，避免在线上机器上拉代码构建。"
+msgstr "Production uses an existing image by default, so code is not built on live hosts."
+
+msgid "生效环境"
+msgstr "Scope"
+
+msgid "用户信息修改成功"
+msgstr "Profile updated"
+
+msgid "用户名"
+msgstr "Username"
+
+msgid "用户名："
+msgstr "Username:"
+
+msgid "用户管理"
+msgstr "User management"
+
+msgid "用户管理："
+msgstr "User management:"
+
+msgid "由安装脚本注册，界面不提供部署"
+msgstr "Registered by installer"
+
+msgid "由小写英文字母、连接符(-)或数字组成，长度为3~16个字符, 并且以字母开头。"
+msgstr "Lowercase letters, hyphens (-) or digits, 3-16 characters, starting with a letter."
+
+msgid "申请接入"
+msgstr "Apply"
+
+msgid "界面语言："
+msgstr "Interface language: "
+
+msgid "登记部署用的服务器"
+msgstr "Register servers for deployment"
+
+msgid "目标主机上的绝对路径，例如 /data/uploads/demo.tar"
+msgstr "Absolute path on the target host, e.g. /data/uploads/demo.tar"
+
+msgid "目标接口地址"
+msgstr "Target endpoint"
+
+msgid "目标接口请求类型"
+msgstr "Target request method"
+
+msgid "确认修改"
+msgstr "Confirm"
+
+msgid "确认密码："
+msgstr "Confirm password:"
+
+msgid "确认添加"
+msgstr "Confirm"
+
+msgid "确认申请"
+msgstr "Confirm"
+
+msgid "示例："
+msgstr "Example: "
+
+msgid "立即创建"
+msgstr "Create now"
+
+msgid "端口"
+msgstr "Port"
+
+msgid "端口 / 连接"
+msgstr "Port / Connection"
+
+msgid "端口未被占用"
+msgstr "Port not in use"
+
+msgid "端口默认"
+msgstr "Default port"
+
+msgid "第三方服务"
+msgstr "Third-party Services"
+
+msgid "第三方服务信息"
+msgstr "Third-party services"
+
+msgid "简介"
+msgstr "Overview"
+
+msgid "管控平台"
+msgstr "Control Platform"
+
+msgid "管理工具"
+msgstr "Management tools"
+
+msgid "类别"
+msgstr "Category"
+
+msgid "类型"
+msgstr "Type"
+
+msgid "系统"
+msgstr "System"
+
+msgid "系统下存在通道，不能修改"
+msgstr "Channels exist under this system, cannot modify"
+
+msgid "系统列表"
+msgstr "Systems"
+
+msgid "系统名称"
+msgstr "System name"
+
+msgid "系统名称已存在"
+msgstr "System name already exists"
+
+msgid "系统唯一标识，由英文字母、下划线(_)或数字组成，并且以字母开头"
+msgstr "System identifier; letters, underscores or digits, starting with a letter"
+
+msgid "系统所属组织"
+msgstr "Organization"
+
+msgid "系统接口负责人"
+msgstr "System API owner"
+
+msgid "系统文档分类"
+msgstr "System doc category"
+
+msgid "系统标签"
+msgstr "System tags"
+
+msgid "系统简要说明"
+msgstr "System description"
+
+msgid "系统管理"
+msgstr "Systems"
+
+msgid "系统管理员未启用微信通知组件"
+msgstr "The WeChat notification component is not enabled"
+
+msgid "系统负责人"
+msgstr "System owner"
+
+msgid "系统链接"
+msgstr "System links"
+
+msgid "组件ID"
+msgstr "Component ID"
+
+msgid "组件代号，只能包含小写字母、数字、下划线或点号，由三部分组成：\"前缀(generic).系统名小写.组件类名小写\"，例如 \"generic.host.get_host_list\""
+msgstr "Component code; lowercase letters, digits, underscores or dots, in the form \"generic.system.component\", e.g. \"generic.host.get_host_list\""
+
+msgid "组件开发负责人"
+msgstr "Component owner"
+
+msgid "组件文档（HTML格式）"
+msgstr "Component doc (HTML)"
+
+msgid "组件文档（MD格式）"
+msgstr "Component doc (Markdown)"
+
+msgid "组件编码"
+msgstr "Component code"
+
+msgid "组件编码接入流程"
+msgstr "Component coding flow"
+
+msgid "组件编码接入：编码组件逻辑，并通过注册系统以及组件通道，提供API服务。适用于需自定义处理逻辑的场景。"
+msgstr "Component coding: implement the logic in code, then register the system and component channel to expose it as an API. Suited to interfaces that need custom logic."
+
+msgid "组件英文名"
+msgstr "Component English name"
+
+msgid "组件通道列表"
+msgstr "Component channels"
+
+msgid "组件配置"
+msgstr "Component configuration"
+
+msgid "绑定出错，请联系系统管理员"
+msgstr "Binding error. Please contact the system administrator."
+
+msgid "绑定失败，请联系系统管理员"
+msgstr "Binding failed. Please contact the system administrator."
+
+msgid "绑定微信"
+msgstr "Bind WeChat"
+
+msgid "绑定成功"
+msgstr "Bound successfully"
+
+msgid "绑定用户微信失败"
+msgstr "Failed to bind WeChat"
+
+msgid "统一登录"
+msgstr "Unified login"
+
+msgid "统一登录，管理用户登录验证，及用户信息"
+msgstr "Unified login for authentication and user profile"
+
+msgid "编码POST参数方式"
+msgstr "POST parameter encoding"
+
+msgid "编码具体组件逻辑"
+msgstr "Implement the component logic"
+
+msgid "编辑"
+msgstr "Edit"
+
+msgid "编辑时留空表示不修改已有凭据"
+msgstr "Leave blank to keep the existing credential"
+
+msgid "编辑时留空表示不修改已有配置"
+msgstr "Leave blank to keep the existing configuration"
+
+msgid "老版本代理式部署"
+msgstr "Legacy agent-based deployment"
+
+msgid "联系电话："
+msgstr "Phone:"
+
+msgid "自助接入"
+msgstr "Self-service"
+
+msgid "自定义配置管理"
+msgstr "Custom configuration"
+
+msgid "自建"
+msgstr "Custom"
+
+msgid "自建应用"
+msgstr "Custom apps"
+
+msgid "若需要使用 celery，请修改以下配置："
+msgstr "To use celery, update the following config:"
+
+msgid "获取下架信息失败！"
+msgstr "Failed to get offline info!"
+
+msgid "获取正式部署信息失败！"
+msgstr "Failed to get production deploy info!"
+
+msgid "获取测试部署信息失败！"
+msgstr "Failed to get test deploy info!"
+
+msgid "蓝鲸应用编码"
+msgstr "App code"
+
+msgid "蓝鲸智云应用编码"
+msgstr "App code"
+
+msgid "解绑微信"
+msgstr "Unbind WeChat"
+
+msgid "解绑用户微信失败"
+msgstr "Failed to unbind WeChat"
+
+msgid "认证方式"
+msgstr "Auth method"
+
+msgid "记录系统接口负责人，以便进行消息通知或直接联系，长度为128字符以内"
+msgstr "Contact for this system's APIs, up to 128 characters"
+
+msgid "设置容器最大内存, 值为整数, 单位M。"
+msgstr "Max container memory in MB (integer)."
+
+msgid "访问http://dev.xxx.xxx:8000/ 即可进行本地开发调试。"
+msgstr "Open http://dev.xxx.xxx:8000/ for local development."
+
+msgid "访问地址"
+msgstr "Access URL"
+
+msgid "访问地址："
+msgstr "Access URL:"
+
+msgid "访问您设置的环境变量."
+msgstr "and read the variables you defined."
+
+msgid "该应用为内置应用，不支持在界面上部署或下架"
+msgstr "This is a built-in app; deploy and take-offline are not available in the UI"
+
+msgid "该应用为内置应用，不支持在界面上部署或下架。"
+msgstr "This is a built-in app and cannot be deployed or taken offline here."
+
+msgid "该应用为内置应用，运行时由安装脚本以容器方式管理，不支持在界面上部署。"
+msgstr "This is a built-in app: its runtime is managed in containers by the install script, so it cannot be deployed here."
+
+msgid "该应用为内置应用，运行时由安装脚本以容器方式管理，界面上不提供部署与下架操作。"
+msgstr "This is a built-in app: its runtime is managed in containers by the install script, so deployment is not available here."
+
+msgid "说明"
+msgstr "Description"
+
+msgid "请先选择要部署的文件"
+msgstr "Select a file to deploy first"
+
+msgid "请在删除前与其他同事提前沟通，确定"
+msgstr "Please confirm with your colleagues before deleting."
+
+msgid "请求发出前"
+msgstr "Before request"
+
+msgid "请求目的地"
+msgstr "Destination"
+
+msgid "请求类型"
+msgstr "Request method"
+
+msgid "请求路径"
+msgstr "Request path"
+
+msgid "请求频率配置"
+msgstr "Rate limit configuration"
+
+msgid "请输入内容..."
+msgstr "Enter content..."
+
+msgid "请输入密码"
+msgstr "Enter password"
+
+msgid "请输入密码，长度在8-20个字符，可支持数字、字母以及!@#$%^*()_-+=，必须保证密码包含大小写字母和数字"
+msgstr "8-20 characters; digits, letters and !@#$%^*()_-+= are allowed. The password must contain upper case, lower case and digits."
+
+msgid "请输入服务器IP"
+msgstr "Enter server IP"
+
+msgid "请输入正确的邮箱格式"
+msgstr "Please enter a valid email address"
+
+msgid "请输入用户名"
+msgstr "Enter username"
+
+msgid "请输入端口"
+msgstr "Enter port"
+
+msgid "请选择服务器类型"
+msgstr "Select server type"
+
+msgid "负责人"
+msgstr "Owner"
+
+msgid "负责人可以管理、部署该应用"
+msgstr "Owners can manage and deploy this app"
+
+msgid "负责人，可选多个"
+msgstr "Owners (multiple allowed)"
+
+msgid "负责人："
+msgstr "Owner:"
+
+msgid "账号"
+msgstr "Account"
+
+msgid "资源名称"
+msgstr "Resource name"
+
+msgid "资源描述"
+msgstr "Resource description"
+
+msgid "超时时长"
+msgstr "Timeout"
+
+msgid "路径 %s 已经被占用了，请修改"
+msgstr "Path %s is already in use, please change it"
+
+msgid "跳转到使用指南"
+msgstr "Go to guide"
+
+msgid "跳转到浏览器"
+msgstr "Open in browser"
+
+msgid "跳转到组件编码介绍"
+msgstr "About component coding"
+
+msgid "跳转到自助接入介绍"
+msgstr "About self-service"
+
+msgid "输入Mappings"
+msgstr "Input mappings"
+
+msgid "输入格式不正确"
+msgstr "Invalid format"
+
+msgid "输入的系统名称不符合要求"
+msgstr "Invalid system name"
+
+msgid "输入的组件代号不符合要求"
+msgstr "Invalid component code"
+
+msgid "输入的路径不符合要求"
+msgstr "Invalid path"
+
+msgid "输入的通道路径不符合要求"
+msgstr "Invalid channel path"
+
+msgid "输出Mappings"
+msgstr "Output mappings"
+
+msgid "运行状态"
+msgstr "Runtime status"
+
+msgid "近 7 天部署"
+msgstr "Deploys in 7 days"
+
+msgid "返回上一层"
+msgstr "Back"
+
+msgid "返回底部"
+msgstr "Back to bottom"
+
+msgid "返回顶部"
+msgstr "Back to top"
+
+msgid "还没有应用，"
+msgstr "No apps yet, "
+
+msgid "这里是开发中心，下面是你当前环境的应用与运行概况。"
+msgstr "This is the Developer Center. Here is an overview of your environment."
+
+msgid "进行"
+msgstr "in progress"
+
+msgid "连接测试"
+msgstr "Connection test"
+
+msgid "退出登录"
+msgstr "Sign out"
+
+msgid "选填"
+msgstr "Optional"
+
+msgid "选择参数"
+msgstr "Select parameters"
+
+msgid "选择文件"
+msgstr "Choose file"
+
+msgid "通过Git方式获取应用代码"
+msgstr "Fetch app code over Git"
+
+msgid "通过以下几个步骤来创建您的应用"
+msgstr "Create your app in a few steps"
+
+msgid "通道名称"
+msgstr "Channel name"
+
+msgid "通道名称，长度限制为64字符，例如\"查询服务器列表\""
+msgstr "Channel name, up to 64 characters, e.g. \"Query server list\""
+
+msgid "通道管理"
+msgstr "Channels"
+
+msgid "通道请求路径，例如\"/host/get_host_list/\""
+msgstr "Channel request path, e.g. \"/host/get_host_list/\""
+
+msgid "通道路径"
+msgstr "Channel path"
+
+msgid "通道路径已存在"
+msgstr "Channel path already exists"
+
+msgid "通道路径，以斜杠开头，只能包含斜杠、字母、数字、下划线(_)、连接符(-)，一般设置为\"/system_name/component_name/\"，例如\"/host/get_host_list/\"；通道路径需唯一"
+msgstr "Channel path; starts with a slash, only slashes, letters, digits, underscore (_) and hyphen (-) are allowed; usually \"/system_name/component_name/\", e.g. \"/host/get_host_list/\"; the channel path must be unique"
+
+msgid "部署"
+msgstr "Deploy"
+
+msgid "部署应用"
+msgstr "Deploy app"
+
+msgid "部署操作"
+msgstr "Deployment"
+
+msgid "部署文件："
+msgstr "Package:"
+
+msgid "部署日志："
+msgstr "Deploy log: "
+
+msgid "部署版本"
+msgstr "Version to deploy"
+
+msgid "部署版本："
+msgstr "Version:"
+
+msgid "部署项目"
+msgstr "Deploy the project"
+
+msgid "配置信息："
+msgstr "Config:"
+
+msgid "配置修改"
+msgstr "Configuration"
+
+msgid "配置平台"
+msgstr "Configuration Platform"
+
+msgid "配置平台是一款面向应用的CMDB，在ITIL体系里，CMDB是构建其它流程的基石，而在蓝鲸智云体系里，配置平台就扮演着基石的角色，为应用提供了各种运维场景的配置数据服务。"
+msgstr "Configuration Platform is an application-oriented CMDB. In ITIL, CMDB is the foundation of other processes; here it provides configuration data for various ops scenarios."
+
+msgid "配置管理"
+msgstr "Configuration management"
+
+msgid "重启服务"
+msgstr "Restart service"
+
+msgid "重置密码"
+msgstr "Reset password"
+
+msgid "镜像地址，例如 registry.opsany.cn/opsany-app/"
+msgstr "Image address, e.g. registry.opsany.cn/opsany-app/"
+
+msgid "限制访问频率，允许多种规则，例如{\"app_ratelimit\": {\"__default\": {\"token\":1000, \"minute\": 1}, \"gcloud\": {\"token\":1000, \"minute\": 1}}}"
+msgstr "Rate limit rules in JSON; multiple rules are allowed, e.g. {\"app_ratelimit\": {\"__default\": {\"token\":1000, \"minute\": 1}, \"gcloud\": {...}}}"
+
+msgid "隐藏已下架应用"
+msgstr "Hide offlined apps"
+
+msgid "非创建人不允许删除应用，如需删除请联系创建人。"
+msgstr "Only the creator can delete this app. Please contact the creator."
+
+msgid "频率限制维度"
+msgstr "Rate limit scope"
+
+msgid "额外请求参数"
+msgstr "Extra request parameters"
+
+msgid "额外请求头信息"
+msgstr "Extra request headers"
+
+msgid "首次上线："
+msgstr "First production deploy:"
+
+msgid "首次提测："
+msgstr "First test deploy:"
+
+msgid "马上访问"
+msgstr "Visit now"
+
+msgid "验证失败：nonce参数不能为空"
+msgstr "Verification failed: nonce is required"
+
+msgid "验证失败：signature参数不能为空"
+msgstr "Verification failed: signature is required"
+
+msgid "验证失败：signature错误"
+msgstr "Verification failed: invalid signature"
+
+msgid "验证失败：timestamp参数不能为空"
+msgstr "Verification failed: timestamp is required"
+
+msgid "默认使用 json 编码请求参数，选择 form 后使用 form-urlencoded 编码"
+msgstr "Parameters are JSON-encoded by default; choosing form uses form-urlencoded"
+
+msgid "默认分类"
+msgstr "Default category"
+
+msgid "默认系统名称，不能使用"
+msgstr "Reserved default name, cannot be used"
+
+msgid "默认系统名称，不能修改"
+msgstr "Default system name cannot be modified"
+
+msgid "默认跟随登录时选择的语言，修改后页面会自动刷新。"
+msgstr "Follows the language chosen at sign-in by default. The page reloads after saving."
+
+msgid "（开发中心 -> 点击应用ID ->"
+msgstr "(App Center -> click the app ID ->"
+
+msgid "）方法如下:"
+msgstr ") as follows:"
+
+msgid "，将框架代码放到自己的代码仓库中，并按以下提示修改："
+msgstr ", put it into your own repository and apply the changes below:"
+
+msgid "，平台直接通过 SSH 在上面构建镜像、启动容器。"
+msgstr "; the platform builds images and runs containers on it over SSH."
+
+msgid "：Agent 端口是 PaaSAgent 的启动端口，App 服务端口是 agent 容器内 nginx 的端口。这是升级前就有的方式，行为没有变化。"
+msgstr ": the Agent port is the PaaSAgent startup port; the App port is the nginx port inside the agent container. This is the original approach and behaves exactly as before."
+
+msgid "：删除后无法再在该机器上部署应用；已部署的容器需要先下架。"
+msgstr ": after deletion you cannot deploy on this machine; offline the running containers first."
+
+msgid "：只做检测不改变启用状态，会检查 SSH 登录、docker 版本、磁盘剩余和端口段占用。"
+msgstr ": checks only, does not change the active state. Verifies SSH login, docker version, free disk and port range usage."
+
+msgid "：同一台机器只能是一种类型。PaaSAgent 需要预装 agent；SSH 主机只需要"
+msgstr ": one machine has only one type. PaaSAgent requires the agent preinstalled; an SSH host only needs"
+
+msgid "：平台会在该主机上用 docker 启动应用容器，端口由平台从 17000-17999 自动分配并绑定到内网 IP；入口转发仍由本平台的 nginx 完成，主机上不需要装 nginx。请确保该主机的 docker 可用、数据目录可写，且本平台能通过 SSH 访问它。"
+msgstr ": the platform runs app containers with docker on this host; ports are allocated from 17000-17999 and bound to the internal IP. Ingress is still handled by this platform's nginx, so no nginx is needed on the host. Make sure docker works, the data directory is writable, and this platform can reach the host over SSH."
+
+msgid "：点击时会先做一次同样的检测，通过后把这台主机设为该类别当前生效的主机；检测不通过会直接提示原因，不会启用。"
+msgstr ": runs the same checks first, then sets this host as the active host of its category. If the checks fail, the reason is shown and the host stays disabled."
+
+msgctxt "doccategory"
+msgid "主机管控"
+msgstr "Host control"
+
+msgctxt "doccategory"
+msgid "基础用户服务"
+msgstr "Basic user services"
+
+msgctxt "doccategory"
+msgid "管理工具"
+msgstr "Management tools"
+
+msgctxt "doccategory"
+msgid "配置管理"
+msgstr "Configuration management"
+
+msgctxt "doccategory"
+msgid "默认分类"
+msgstr "Default category"
+
+msgctxt "menu"
+msgid "API文档"
+msgstr "API Docs"
+
+msgctxt "menu"
+msgid "使用指南"
+msgstr "Guide"
+
+msgctxt "menu"
+msgid "简介"
+msgstr "Overview"
+
+msgctxt "menu"
+msgid "系统管理"
+msgstr "Systems"
+
+msgctxt "menu"
+msgid "自助接入"
+msgstr "Self-service"
+
+msgctxt "menu"
+msgid "通道管理"
+msgstr "Channels"
+
+#: esb/apps/manager/templates/manager/channel/list.html
+msgid "共 %s 条"
+msgstr "Total %s"
+
+#: esb/apps/manager/templates/manager/channel/list.html
+msgid "每页 %s 条"
+msgstr "%s per page"
+
+#: esb/apps/manager/channel/views.py
+msgid "自适应 %s 条"
+msgstr "Auto (%s)"
+
+#: templates/base.html
+msgid "开发框架"
+msgstr "Framework"
+
+#: templates/base.html
+msgid "官方文档"
+msgstr "Documentation"
+
+#: app/views.py
+msgid "负责人[%s]不存在，请重新选择"
+msgstr "Owner [%s] does not exist, please select again"
+
+#: common/page_header.py
+msgid "应用、主机与最近部署的整体情况"
+msgstr "Overview of apps, hosts and recent deployments"
+
+#: common/page_header.py
+msgid "创建并管理你开发的应用，查看应用状态与访问地址"
+msgstr "Create and manage your apps, check status and access URLs"
+
+#: common/page_header.py
+msgid "填写应用基本信息、代码仓库与数据库配置"
+msgstr "Fill in app basics, code repository and database settings"
+
+#: common/page_header.py
+msgid "平台内置的官方 SaaS，可查看状态、部署与下架"
+msgstr "Official SaaS bundled with the platform: status, deployment and offline"
+
+#: common/page_header.py
+msgid "应用的注册信息、访问地址与源码仓库配置"
+msgstr "Registration info, access URLs and source repository settings"
+
+#: common/page_header.py
+msgid "为应用配置运行时环境变量，提测/正式部署时生效"
+msgstr "Runtime environment variables, applied on test / production deploy"
+
+#: common/page_header.py
+msgid "把应用从正式环境下架，下架后访问地址失效"
+msgstr "Take the app offline; its production URL stops working"
+
+#: common/page_header.py
+msgid "查看历史发布记录与对应版本"
+msgstr "Browse release history and the version of each release"
+
+#: common/page_header.py
+msgid "提测、正式部署，并查看运行状态与访问入口"
+msgstr "Submit for test, deploy to production, check status and entry points"
+
+#: common/page_header.py
+msgid "查看内置应用的历史发布记录"
+msgstr "Browse release history of the built-in app"
+
+#: common/page_header.py
+msgid "把内置应用从正式环境下架"
+msgstr "Take the built-in app offline"
+
+#: common/page_header.py
+msgid "上传版本包并部署内置应用"
+msgstr "Upload a package and deploy the built-in app"
+
+#: common/page_header.py
+msgid "内置应用的注册信息、访问地址与版本"
+msgstr "Registration info, access URLs and versions of the built-in app"
+
+#: common/page_header.py
+msgid "管理应用部署使用的主机（PaaSAgent / SSH），支持测试与启用"
+msgstr "Manage hosts used for deployment (PaaSAgent / SSH): test and enable"
+
+#: common/page_header.py
+msgid "维护应用依赖的第三方服务地址与凭据"
+msgstr "Maintain third-party service addresses and credentials"
+
+#: common/page_header.py
+msgid "从创建应用、提测到正式上线的完整指引"
+msgstr "A step-by-step guide from creating an app to going online"
+
+#: common/page_header.py
+msgid "账号信息与界面语言设置"
+msgstr "Account information and interface language"
+
+#: common/page_header.py
+msgid "了解 API 网关的能力与接入方式"
+msgstr "Learn what API Gateway offers and how to integrate"
+
+#: common/page_header.py
+msgid "管理接入的系统与组件"
+msgstr "Manage connected systems and components"
+
+#: common/page_header.py
+msgid "查看并维护各系统提供的组件通道"
+msgstr "Browse and maintain component channels provided by each system"
+
+#: common/page_header.py
+msgid "自助登记组件通道，测试通过后即可对外提供接口"
+msgstr "Register component channels yourself; expose APIs once verified"
+
+#: common/page_header.py
+msgid "组件接入与接口调试说明"
+msgstr "Integration and API debugging guide"
+
+#: common/page_header.py
+msgid "查询各系统对外提供的接口"
+msgstr "Look up APIs exposed by each system"
+
+#: templates/base_center.html
+msgid "《 返回内置应用"
+msgstr "Back to Built-in Apps"
+
+#: templates/base_center.html
+msgid "返回"
+msgstr "Back"
+
+#: templates/base_center.html
+msgid "返回内置应用"
+msgstr "Back to Built-in Apps"

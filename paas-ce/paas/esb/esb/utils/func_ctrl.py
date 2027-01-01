@@ -33,10 +33,11 @@ class FunctionControllerClient(object):
             return None, None
 
     @classmethod
-    def is_skip_user_auth(cls, app_code):
+    def is_skip_user_auth(cls, app_code, username):
         """判定APP是否可跳过用户认证，如果功能开放，且APP在白名单内，则可跳过"""
         switch_status, wlist = FunctionControllerClient._get_func_ctrl_by_code('user_auth::skip_user_auth')
-        if switch_status and app_code in wlist:
+        key = f"{username}|{app_code}"
+        if switch_status and key in wlist:
             return True
         else:
             return False

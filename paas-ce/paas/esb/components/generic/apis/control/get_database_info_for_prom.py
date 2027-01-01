@@ -13,6 +13,8 @@ class GetDatabaseInfoForProm(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取分组下的数据库(应用监控)") }}
+
     ### 功能描述
 
     获取数据库组下的数据库（应用监控）
@@ -34,7 +36,13 @@ class GetDatabaseInfoForProm(Component):
     | prom_state | str | 否 | 高级搜索-可用性 |
     | alert_count | str | 否 | 高级搜索-未恢复告警 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_database_info_for_prom/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&search_type=xxx&search_data=xxx&page=xxx&per_page=xxx&group_id=xxx&order_by=xxx&id=xxx&prom_state=xxx&alert_count=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +53,13 @@ class GetDatabaseInfoForProm(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_database_info_for_prom/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&search_type=xxx&search_data=xxx&page=xxx&per_page=xxx&group_id=xxx&order_by=xxx&id=xxx&prom_state=xxx&alert_count=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

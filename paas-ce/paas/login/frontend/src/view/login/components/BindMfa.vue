@@ -1,8 +1,8 @@
 <template>
-	<div class="w-[580px] min-h-[390px]">
-		<header class="px-5 py-3 border-b border-gray-200 flex items-center">
+	<div class="w-full max-w-[580px] min-w-0 min-h-[390px]">
+		<header class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-y-2">
 			<span class="font-bold mr-2 text-[15px]">{{ $t("bindmfa_title") }} </span>
-			<a-alert class="py-1! text-[12px]! flex-1!" :message="$t('bind_mfa_title_tip')" type="info" show-icon banner />
+			<a-alert class="py-1! text-[12px]! flex-1! min-w-0!" :message="$t('bind_mfa_title_tip')" type="info" show-icon banner />
 		</header>
 		<div class="px-5 pt-6">
 			<a-timeline>
@@ -30,20 +30,20 @@
 				<a-timeline-item color="green">
 					<div class="font-bold">{{ $t("bind_mfa_step2_title") }}</div>
 					<div class="flex items-center py-3">
-						<div class="w-[120px]! h-[120px] p-2 mr-4">
+						<div class="w-[120px]! h-[120px]! shrink-0 p-2 mr-4">
 							<img class="w-full h-full" :src="loginFormData.google_auth_url" :alt="$t('bind_mfa_step2_qrcode')" />
 						</div>
-						<div class="flex-1">
+						<div class="flex-1 min-w-0">
 							<div class="text-[#666666] mb-1">{{ $t("bind_mfa_step2_content1") }}</div>
 							<div class="text-[#666666] mb-1">
 								<span class="mr-1">{{ $t("bind_mfa_step2_username") }}</span>
-								<span class="text-[#333333]">{{ loginFormData.google_auth_username }}</span>
+								<span class="text-[#333333] break-all">{{ loginFormData.google_auth_username }}</span>
 							</div>
 							<div class="text-[#666666] flex">
-								<span class="mr-1">{{ $t("bind_mfa_step2_secret") }}</span>
-								<div class="flex-1 text-[#333333]">
+								<span class="mr-1 shrink-0">{{ $t("bind_mfa_step2_secret") }}</span>
+								<div class="flex-1 min-w-0 text-[#333333] break-all">
 									<span>{{ loginFormData.secret }}</span>
-									<a type="link" size="small" class="font-[12px] ml-2" @click="handleCopy"> {{ $t("bind_mfa_copy") }} </a>
+									<a type="link" size="small" class="font-[12px] ml-2 whitespace-nowrap" @click="handleCopy"> {{ $t("bind_mfa_copy") }} </a>
 								</div>
 							</div>
 						</div>
@@ -70,7 +70,7 @@ import { message } from "ant-design-vue";
 import { doLogin } from "@/api/login.js";
 import config from "@/config/defaultSetting";
 import { useI18n } from "vue-i18n";
-import { isValidUrl } from "@/utils/util.js";
+import { isValidUrl, redirectAfterLogin } from "@/utils/util.js";
 
 const { loginFormData } = defineProps({
 	loginFormData: {
@@ -104,7 +104,7 @@ const handleClick = async () => {
 		const { data = {} } = await doLogin(params);
 		const data_curl = data.c_url?.replace(/^\/+/, "") || '';
 		const url = isValidUrl(data.c_url) ? data.c_url : config.baseUrl + data_curl;
-		window.location.href = url;
+		redirectAfterLogin(url);
 	} catch (error) {
 		console.log(error);
 	} finally {

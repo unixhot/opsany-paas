@@ -13,6 +13,8 @@ class PostScript(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("执行脚本") }}
+
     ### 功能描述
 
     执行脚本
@@ -56,6 +58,15 @@ class PostScript(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_script/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_list": "xxx", "script_url": "xxx", "script_arg": "xxx", "timeout": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

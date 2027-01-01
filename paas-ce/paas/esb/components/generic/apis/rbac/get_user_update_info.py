@@ -14,6 +14,8 @@ class GetUserUpdateInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取用户更新信息") }}
+
     ### 功能描述
 
     获取用户最近同步信息
@@ -22,13 +24,31 @@ class GetUserUpdateInfo(Component):
 
     #### 接口参数
 
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
+
     ### 请求参数示例
 
     ### 返回结果示例
 
-    ```python
-
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
     ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/rbac/get_user_update_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

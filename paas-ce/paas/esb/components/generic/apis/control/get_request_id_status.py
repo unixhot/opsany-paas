@@ -13,6 +13,8 @@ class GetRequestIdStatus(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("根据RequestID查询结果") }}
+
     ### 功能描述
 
     根据Request ID获取任务状态
@@ -51,6 +53,13 @@ class GetRequestIdStatus(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_request_id_status/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&request_id=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

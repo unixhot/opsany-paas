@@ -2,11 +2,6 @@
 <%block name="right_content">
 <div class="">
     <div class="box-info full">
-        <div class="main-header">
-            <span>
-                资源下载
-            </span>
-        </div>
         % if resources:
           <div class="download-list">
             % for i in resources:
@@ -20,16 +15,16 @@
                             <span class="download-version">版本号：${i["version"]}</span>
                             <span class="download-size">大小：${i["size"]}</span>
                         </div>
-                        <a href="${i["download_url"]}" class="download-btn" target="_blank">下载</a>
+                        <a href="${i["download_url"]}" class="download-btn" target="_blank">${_("下载")}</a>
                         % if i["doc_url"]:
-                        <a href="${i["doc_url"]}" class="doc-url-btn" target="_blank">查看文档</a>
+                        <a href="${i["doc_url"]}" class="doc-url-btn" target="_blank">${_("查看文档")}</a>
                         % endif
                     </div>
                 </div>
             % endfor
           </div>
         % else:
-          <div class="paas-no-item">无可用资源</div>
+          <div class="paas-no-item">${_("无可用资源")}</div>
         % endif
     </div>
 </div>

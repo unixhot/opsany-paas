@@ -9,9 +9,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-	<title>工作台 | OpsAny</title>
-	<meta name="keywords" content="技术运营中台" />
-	<meta name="description" content="技术运营中台" />
+	<title>${_("工作台 | OpsAny")}</title>
+	<meta name="keywords" content="${_('技术运营中台')}" />
+	<meta name="description" content="${_('技术运营中台')}" />
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
 
 	<link href="${STATIC_URL}favicon.ico" rel="Shortcut Icon">
@@ -35,14 +35,14 @@
 		<ul class="nav-list">
 			<li class="active">
 				<a href="${SITE_URL}">
-					<p>应用面板</p>
+					<p>${_("应用面板")}</p>
 					<span class="line"></span>
 				</a>
 			</li>
 			% if request.user.has_developer_perm:
 			<li>
 				<a href="${SITE_URL}app/list/" target="_blank">
-					<p>开发中心</p>
+					<p>${_("开发中心")}</p>
 					<span class="line"></span>
 				</a>
 			</li>
@@ -64,39 +64,39 @@
 					% if request.user.has_developer_perm:
 					<li>
 						<a href="${SITE_URL}accounts/profile/" target="_blank">
-							<i class="icon icon-userinfo"></i><span>个人信息</span>
+							<i class="icon icon-userinfo"></i><span>${_("个人信息")}</span>
 						</a>
 					</li>
 					% else:
 					<li>
 						<a href="/login/accounts/user/list/" target="_blank">
-							<i class="icon icon-userinfo"></i><span>个人信息</span>
+							<i class="icon icon-userinfo"></i><span>${_("个人信息")}</span>
 						</a>
 					</li>
 					% endif
 					% if request.user.is_superuser:
 						<li>
 							<a href="/login/accounts/user/list/" target="_blank">
-								<i class="icon icon-um"></i><span>用户管理</span>
+								<i class="icon icon-um"></i><span>${_("用户管理")}</span>
 							</a>
 						</li>
 					% endif
                     % if wx_type:
                         <li id="weixin_action">
                             % if wx_userid:
-                                <a href="###" class="unbind_weixin"><i class="icon icon-unbind-weixin"></i><span>解绑微信</span></a>
+                                <a href="###" class="unbind_weixin"><i class="icon icon-unbind-weixin"></i><span>${_("解绑微信")}</span></a>
                             % else:
                                 % if wx_type == 'mp':
-                                    <a href="###" class="bind_mp_weixin"><i class="icon icon-bind-weixin"></i><span>绑定微信</span></a>
+                                    <a href="###" class="bind_mp_weixin"><i class="icon icon-bind-weixin"></i><span>${_("绑定微信")}</span></a>
                                 % elif wx_type == 'qy' or wx_type == 'qywx':
-                                    <a href="###" class="bind_qy_weixin"><i class="icon icon-bind-weixin"></i><span>绑定微信</span></a>
+                                    <a href="###" class="bind_qy_weixin"><i class="icon icon-bind-weixin"></i><span>${_("绑定微信")}</span></a>
                                 % endif
                             % endif
                         </li>
                     % endif
 					<li>
 						<a href="${SITE_URL}accounts/logout/">
-							<i class="icon icon-logout"></i><span>注销</span>
+							<i class="icon icon-logout"></i><span>${_("注销")}</span>
 						</a>
 					</li>
 				</ul>
@@ -106,13 +106,13 @@
 	<div class="container cl">
 		<div class="main-left">
 			<div class="left-title cl">
-				<p>应用面板</p>
+				<p>${_("应用面板")}</p>
 				<div class="conf">
 					<div class="edit active">
 						<i class="gear"></i>
-						<span>排序</span>
+						<span>${_("排序")}</span>
 					</div>
-					<div class="comp">完成</div>
+					<div class="comp">${_("完成")}</div>
 				</div>
 			</div>
 			<ul class="app-list cl" id="app-list">
@@ -132,26 +132,26 @@
 			</ul>
 			% if user_app_count > first_show_count:
 				<div class="loadMore">
-					<p class="load-text">加载更多</p>
+					<p class="load-text">${_("加载更多")}</p>
 					<img class="loading" src="${STATIC_URL}home/images/loading.png"/>
 				</div>
 			% endif
 		</div>
 		<div class="main-right">
-			<p class="right-title">常用链接</p>
+			<p class="right-title">${_("常用链接")}</p>
 			<ul class="list">
 				% if request.user.is_superuser:
 					<li class="list-item">
-						<a target="_blank" href="/login/accounts/user/list/">用户管理</a>
+						<a target="_blank" href="/login/accounts/user/list/">${_("用户管理")}</a>
 					</li>
 				% endif
 				% if request.user.has_developer_perm:
 				<li class="list-item">
-					<a target="_blank" href="${SITE_URL}accounts/profile/">个人信息</a>
+					<a target="_blank" href="${SITE_URL}accounts/profile/">${_("个人信息")}</a>
 				</li>
 				% else:
 				<li class="list-item">
-					<a target="_blank" href="/login/accounts/">个人信息</a>
+					<a target="_blank" href="/login/accounts/">${_("个人信息")}</a>
 				</li>
 				% endif
 				% for _l in links:

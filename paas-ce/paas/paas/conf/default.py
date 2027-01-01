@@ -77,9 +77,14 @@ INSTALLED_APPS = (
 MIDDLEWARE = (
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    # 必须在 CsrfViewMiddleware 之前：它只在请求阶段标记需要下发 CSRF cookie，
+    # 真正的 Set-Cookie 由 CsrfViewMiddleware 的响应处理完成。
+    # 没有它，Mako 页面不会种 bk_csrftoken，前端读不到 token，所有 POST 都 403。
+    'common.middlewares.csrf_cookie.EnsureCsrfCookieMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
   #  'django.contrib.auth.middleware.SessionAuthenticationMiddleware',
+    'common.middlewares.i18n.OpsAnyLanguageMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django.middleware.security.SecurityMiddleware',
@@ -92,6 +97,11 @@ MIDDLEWARE = (
 
 ROOT_URLCONF = 'urls'
 
+# 点击劫持防护。Django 默认是 DENY，但 API网关的页面要嵌在开发中心自己的
+# iframe 里（左侧菜单由开发中心提供，右侧展示 ESB 页面，见 esb_portal），
+# 用 DENY 会把同源的嵌套也挡掉。SAMEORIGIN 只放开同源嵌套，跨站仍然禁止。
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+
 # mako template dir
 MAKO_TEMPLATE_DIR = os.path.join(PROJECT_ROOT, 'templates')
 MAKO_TEMPLATE_MODULE_DIR = os.path.join(PROJECT_ROOT, 'templates_module')
@@ -103,6 +113,8 @@ TEMPLATE_CONTEXT_PROCESSORS = (
     'django.contrib.auth.context_processors.auth',
     'django.template.context_processors.csrf',
     'common.context_processors.site_settings',      # 自定义模版context，可以在页面中使用STATIC_URL等变量
+    'common.context_processors.page_head',          # 页面头部：标题 / 面包屑 / 简介
+    'common.context_processors.i18n',              # Mako 模板里注入 _() / gettext()
     'django.template.context_processors.i18n',
     'django.contrib.messages.context_processors.messages',
     'django.template.context_processors.request',
@@ -133,7 +145,20 @@ STATICFILES_DIRS = (
     os.path.join(PROJECT_ROOT, 'static'),
 )
 
-STATIC_VERSION = '0.0.10'
+# 静态资源版本号，作为 ?v= 拼在 css/js 的 url 后面。
+# 注意：改了 static/ 下的 css/js（尤其是 *.min.js）一定要改这个值，
+# 否则浏览器会继续用缓存里的旧文件（前端表现为"点了没反应"）。
+# 登录态校验结果的缓存时长（秒）。0 表示每次都跨服务校验。
+# 每个请求都要调一次 login 服务验证 token，实测两次 HTTP 约 2s，
+# 缓存后同一个 token 在 TTL 内只校验一次。
+BK_TOKEN_CACHE_TTL = 60
+
+# 「新建应用」弹窗里负责人下拉的用户列表缓存时长（秒）。
+# 这份列表要跨服务调 login 的 get_all_user，实测 3.8s，
+# 而它在应用列表页渲染时就会被取一次。0 表示不缓存。
+ALL_USERS_CACHE_TTL = 300
+
+STATIC_VERSION = '0.0.37'
 
 MEDIA_ROOT = os.path.join(PROJECT_ROOT, 'media')
 MEDIA_URL = '/media/'
@@ -177,11 +202,25 @@ DATABASES = {
 
 # Internationalization
 # https://docs.djangoproject.com/en/1.8/topics/i18n/
-#LANGUAGE_CODE = 'zh-CN'
 # TIME_ZONE = 'Asia/Shanghai'
 TIME_ZONE = 'Etc/GMT%+d' % ((time.altzone if time.daylight else time.timezone) / 3600)
 USE_I18N = True
 USE_L10N = True
+
+# 语言：与 login / workbench / 各 SaaS 保持一致的三语
+# 注意这里**不用** Django 原生的 LocaleMiddleware（见 common/middlewares/i18n.py）：
+# 前端写的是 cookie `opsany_language`（值 english/chinese_traditional/chinese_simplified），
+# 而 Django 原生中间件只认 `LANGUAGE_COOKIE_NAME`，认不到就会回落到 Accept-Language，
+# 会让英文浏览器的存量用户升级后突然看到英文界面。
+LANGUAGE_CODE = 'zh-hans'
+LANGUAGES = (
+    ('zh-hans', '简体中文'),
+    ('zh-hant', '繁體中文'),
+    ('en', 'English'),
+)
+LOCALE_PATHS = (
+    os.path.join(PROJECT_ROOT, 'locale'),
+)
 
 # cookie名称
 BK_COOKIE_NAME = 'bk_token'
@@ -193,6 +232,16 @@ BK_COOKIE_AGE = 60 * 60 * 24
 EVENT_STATE_EXPIRE_SECONDS = 360
 # 查询历史任务判定状态， 设置为15分钟
 HISTORY_EVENT_STATE_EXPIRE_SECONDS = 900
+
+##################
+# 内置应用保护 #
+##################
+# 内置应用（社区版通过 saas-ce-install.sh / opsany-ce-update.sh 注册的官方 SaaS）
+# 的运行时由脚本以容器方式管理，不经过开发者中心的部署链路
+# （appengine -> paasagent/SSH），所以在界面上应禁止提测/上线/下架。
+# 如需恢复旧行为（例如企业版仍走"上传 SaaS 包 -> agent 部署"），置为 False。
+BUILTIN_APP_LOCK = os.environ.get('BUILTIN_APP_LOCK', 'true').lower() in ('1', 'true', 'yes')
+
 
 ##################
 # 应用访问链接 #
@@ -214,7 +263,7 @@ HOST_CC = ""
 HOST_JOB = ""
 
 # logging config
-LOGGER_LEVEL = 'DEBUG'
+LOGGER_LEVEL = 'ERROR'
 
 LOGGING_DIR = os.environ.get('PAAS_LOGGING_DIR') or os.path.join(PROJECT_ROOT, 'logs')
 if not os.path.exists(LOGGING_DIR):

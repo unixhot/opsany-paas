@@ -1,40 +1,67 @@
 <%inherit file="/base_center.html"/>
 
 <%block name="right_content">
+<style>
+  /* 内置应用（脚本注册的官方 SaaS）不允许界面部署：按钮必须一眼看出不可用。
+     Bootstrap 3 的 .btn[disabled] 只是半透明，仍然是绿色，容易被当成可点。 */
+  html body .deploy_btn[disabled], html body .deploy_btn.disabled,
+  html body .btn-success[disabled], html body .btn-success.disabled,
+  html body button.deploy_btn[disabled] {
+      /* Bootstrap 3 的 .btn-success 用的是 background-image 渐变，
+         只设 background-color 会被渐变盖掉，必须同时清掉 background-image */
+      background-color: #c9c9c9 !important;
+      background-image: none !important;
+      border-color: #bdbdbd !important;
+      color: #fff !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+      filter: none !important;
+  }
+</style>
     <link rel="stylesheet" type="text/css" href="${STATIC_URL}css/paas_release.${CSS_SUFFIX}?v=${STATIC_VERSION}">
     <link rel="stylesheet" type="text/css" href="${STATIC_URL}css/paas_saas.${CSS_SUFFIX}?v=${STATIC_VERSION}">
     <!-- 右侧内容 start -->
     <div class="">
         <div class="app_center">
             <div class="box-info full">
-                <div class="main-header">
-                  % if app_code and app_code not in (0, '0'):
-                    <span>部署应用【${app_code}】</span>
-                    　<input type="hidden" id="app_code_id" value="${app_code}">
-                    　<input type="hidden" id="app_state_id" value="${app_state}">
-                  % endif
-                </div>
+                % if app_code and app_code not in (0, '0'):
+                <input type="hidden" id="app_code_id" value="${app_code}">
+                <input type="hidden" id="app_state_id" value="${app_state}">
+                % endif
                 <div class="deploy_box">
                   <div class="">
                     <form  id="file_form" enctype="multipart/form-data" method="post" action="${SITE_URL}saas/${app_code}/upload/" class="form form-horizontal">
                       <input type="hidden" name="csrfmiddlewaretoken" value="${csrf_token}" />
-                      <label class="control-label">部署文件：</label>
+                      <label class="control-label">${_("部署文件：")}</label>
                       <div class="inline-block">
-                        <a href="###" id="saas_upload" class="btn btn-default btn-lg choose-file-btn">选择文件</a>
+                        <a href="###" id="saas_upload" class="btn btn-default btn-lg choose-file-btn">${_("选择文件")}</a>
                         <div class="inline-block">
                             <span id="file_version_display" class="import-file-name mr15" online_file="${version_info.get('file_version_display','')}">${version_info.get('file_version_display','')}</span>
 
 
-                            <div id="loading_div" style="display:none"><img alt="loadding" src="${STATIC_URL}img/loading_2_24x24.gif"> 正在上传...</div>
+                            <div id="loading_div" style="display:none"><img alt="loadding" src="${STATIC_URL}img/loading_2_24x24.gif"> ${_("正在上传...")}</div>
                             <div id="file_tips_div" style="display:none">
-                              <span class="text-danger"><i class="bk-icon icon-exclamation-triangle t_b"></i> 请先选择要部署的文件</span>
+                              <span class="text-danger"><i class="bk-icon icon-exclamation-triangle t_b"></i> ${_("请先选择要部署的文件")}</span>
                             </div>
                         </div>
                         <input name="saas_file" id="saas_file" type="file">
                       </div>
                       <div class="pull-right">
-                        <button type="button" id="saas_app_online" n_btn="saas_deploy" class="btn btn-success btn-lg deploy_btn" data-id="online_form">一键部署</button>
+                        <button type="button" id="saas_app_online" n_btn="saas_deploy" class="btn btn-success btn-lg deploy_btn" data-id="online_form"
+                        % if is_builtin:
+                        disabled="disabled" style="background-color:#c9c9c9 !important;background-image:none !important;border-color:#bdbdbd !important;color:#fff !important;cursor:not-allowed !important;"
+                        % endif
+                        >${_("一键部署")}</button>
                       </div>
+
+                      % if is_builtin:
+                      <div class="alert alert-warning" role="alert">
+                        <span class="glyphicon glyphicon-info-sign"></span>
+                        ${_("该应用为内置应用，运行时由安装脚本以容器方式管理，不支持在界面上部署。")}
+                        ${_("升级请使用")} <code>saas-ce-install.sh</code> / <code>opsany-ce-update.sh</code>。
+                      </div>
+                      % endif
                       <div id="import_msg" class="import-validate text-success"></div>
                       <div class="popover bottom deploy_popover deploy_detail" style="display:none; max-width: 940px">
                         <div class="popover-content">
@@ -65,14 +92,14 @@
                     </div>
 
                     <div id="detail_button_2" style="margin-top:15px; margin-left:30px;display:none;">
-                      <a href="javascript:REL_MANAGER.get_app_release_detail()" title="点击查看详情" >
+                      <a href="javascript:REL_MANAGER.get_app_release_detail()" title="${_('点击查看详情')}" >
                       <span aria-hidden="true" class="glyphicon glyphicon-list" style="margin-right:5px;"></span>
-                      <span id="detail_click">点击查看详情</span>
+                      <span id="detail_click">${_("点击查看详情")}</span>
                       </a>
                     </div>
 
                     <div id="detail_log" class="mt20" style="display:none;">
-                      <textarea id="detail_info" class="form-control" style="height:300px;background-color: #000; color: #FFF;" readonly="">部署日志：------create virtualenv for test1------
+                      <textarea id="detail_info" class="form-control" style="height:300px;background-color: #000; color: #FFF;" readonly="">${_("部署日志：")}------create virtualenv for test1------
                       </textarea>
                   </div>
                   </div>

@@ -30,6 +30,7 @@ PAGES = [
     ('cmsi_component_guide', _('CMSI消息组件')),
 ]
 
+# 简体和繁体都有「微信消息组件」这篇（en 目录下没有），所以中文（含繁体）用这份清单
 ZH_PAGES = copy.deepcopy(PAGES)
 ZH_PAGES.extend([
     ('weixin_component_guide', _('微信消息组件')),
@@ -57,7 +58,7 @@ class Page(View):
         cur_language = get_cur_language()
 
         return render(request, 'guide/page.html', {
-            'pages': ZH_PAGES if cur_language == 'zh-hans' else PAGES,
+            'pages': ZH_PAGES if cur_language in ('zh-hans', 'zh-hant') else PAGES,
             'current_page': name,
             'html_part': html_part,
             'menu_items': menu_items,

@@ -13,6 +13,8 @@ class SyncUserInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("同步资源平台用户信息") }}
+
     ### 功能描述
 
     同步用户信息
@@ -29,7 +31,13 @@ class SyncUserInfo(Component):
     | domain  | string |  否  | 登录域  |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/sync_user_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&force_cmdb=xxx&auth_type=xxx&domain=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +53,13 @@ class SyncUserInfo(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/sync_user_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&force_cmdb=xxx&auth_type=xxx&domain=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

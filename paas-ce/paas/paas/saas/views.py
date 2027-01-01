@@ -85,6 +85,8 @@ class SaaSListView(SuperuserRequiredMixin, View):
         result = {
             'total': total,
             'app_list': app_list,
+            # 内置应用（脚本注册的官方 SaaS）在列表里把部署/下架置灰
+            'builtin_app_lock': getattr(settings, 'BUILTIN_APP_LOCK', True),
         }
         template_name = 'saas/list_table.part'
         html_data = render_mako_tostring_context(request, template_name, result)
@@ -153,6 +155,7 @@ class ReleasePageView(SaaSAdminMixin, MakoTemplateView):
             'app_code': app_code,
             'app_state': app_state,
             'version_info': version_info,
+            'is_builtin': getattr(settings, 'BUILTIN_APP_LOCK', True),
         })
         return context
 
@@ -176,6 +179,7 @@ class OfflinePageView(SaaSAdminMixin, MakoTemplateView):
             return render_mako_context(request, 'error/app_error3.html', {'app_code': app_code})
         version_info['app_code'] = app_code
         version_info['app_state'] = app_state
+        version_info['is_builtin'] = getattr(settings, 'BUILTIN_APP_LOCK', True)
 
         context.update(version_info)
         return context
@@ -497,6 +501,11 @@ class OnlineView(SuperuserRequiredMixin, View):
 
     def post(self, request, *args, **kwargs):
         saas_app_version_id = self.kwargs["saas_app_version_id"]
+
+        # 内置应用保护：社区版官方 SaaS 由脚本以容器方式部署，不走"上传 SaaS 包 -> agent"链路
+        if getattr(settings, 'BUILTIN_APP_LOCK', True):
+            from release.constants import BUILTIN_APP_LOCK_MESSAGE
+            return JsonResponse({"result": False, "message": BUILTIN_APP_LOCK_MESSAGE})
 
         username = request.user.username
         ok, message, data = saas_online_task(saas_app_version_id, username)

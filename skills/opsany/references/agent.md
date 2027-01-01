@@ -1,5 +1,9 @@
 # 资源纳管指南
 
+> **适用版本**：OpsAny 2.x（数据库纳管自社区版 v1.6.7 起）
+> **最后更新**：2026-10　|　对应工具集：opsany-mcp-server 2.3.x
+> 本文为背景资料，**与 [SKILL.md](../SKILL.md) 冲突时以 SKILL.md 为准**（本文只讲原理，工具参数见 mcp-tools.md）。
+
 OpsAny的基本使用流程是：资源录入->资源纳管->资源管理，当你将资源都梳理完毕并录入之后，接下来就可以进行纳管（纳入OpsAny的管理）。本手册介绍【管控平台】的资源纳管使用和常见问题解答，OpsAny遵循（Server-Proxy-Agent）三层架构，默认安装OpsAny平台会自动部署一个内置的Proxy。
 
 ## OpsAny Proxy纳管原理

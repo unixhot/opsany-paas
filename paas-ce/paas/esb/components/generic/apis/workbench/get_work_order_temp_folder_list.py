@@ -13,6 +13,8 @@ class GetWorkOrderTempFolderList(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取工单模板分组列表") }}
+
     ### 功能描述
 
     获取工单模板分组列表
@@ -28,7 +30,13 @@ class GetWorkOrderTempFolderList(Component):
     | data_type    | string | 否    | 数据类型 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/workbench/get_work_order_temp_folder_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class GetWorkOrderTempFolderList(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_work_order_temp_folder_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

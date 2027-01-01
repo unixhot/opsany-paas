@@ -42,9 +42,9 @@ def _redirect_login(request, is_login=True):
     跳转平台进行登录
     """
     if settings.LOGIN_DOMAIN:
-        BK_LOGIN_URL = 'http://{}/login/'.format(settings.LOGIN_DOMAIN)
+        BK_LOGIN_URL = 'http://{}/login/logout/'.format(settings.LOGIN_DOMAIN)
     else:
-        BK_LOGIN_URL = '/login/'
+        BK_LOGIN_URL = '/login/logout/'
 
     if is_login:
         # 登录

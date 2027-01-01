@@ -16,6 +16,8 @@ class GetImportModelTree(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取当前模型目录树") }}
+
     ### 功能描述
 
     获取模型树
@@ -36,7 +38,13 @@ class GetImportModelTree(Component):
     | per_page | int | 否   | 页数 |
     | run_status | str | 否 | 运行状态 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_import_model_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&data_type=xxx&parent_model_data_id=xxx&search_type=xxx&search_data=xxx&page=xxx&per_page=xxx&run_status=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -49,6 +57,13 @@ class GetImportModelTree(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_import_model_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&data_type=xxx&parent_model_data_id=xxx&search_type=xxx&search_data=xxx&page=xxx&per_page=xxx&run_status=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

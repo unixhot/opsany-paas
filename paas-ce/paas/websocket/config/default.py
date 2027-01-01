@@ -107,8 +107,8 @@ if locals().get('DISABLED_APPS'):
                                 if not _item.startswith(_app + '.')])
 
 # 跨域增加忽略
-CORS_ALLOW_CREDENTIALS = True
-CORS_ORIGIN_ALLOW_ALL = True
+CORS_ALLOW_CREDENTIALS = False
+CORS_ORIGIN_ALLOW_ALL = False
 CORS_ORIGIN_WHITELIST = ()
 
 CORS_ALLOW_METHODS = (

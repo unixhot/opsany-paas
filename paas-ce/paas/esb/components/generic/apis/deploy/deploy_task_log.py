@@ -13,6 +13,8 @@ class DeployTaskLog(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取部署任务日志") }}
+
     ### 功能描述
 
     获取部署任务日志
@@ -34,7 +36,13 @@ class DeployTaskLog(Component):
     | search_data | str | 否  | 搜索数据 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/deploy/deploy_task_log/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&application=xxx&task_code=xxx&task_log_code=1&all_data=true&current=1&pageSize=1&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +53,13 @@ class DeployTaskLog(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/deploy/deploy_task_log/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&application=xxx&task_code=xxx&task_log_code=1&all_data=xxx&current=1&pageSize=1&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

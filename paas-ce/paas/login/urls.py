@@ -43,6 +43,7 @@ base_urlpatterns = [
     path('', login_views.LoginIndexView.as_view()),
     path('auth/<str:auth_name>/<str:domain_name>/', login_views.LoginIndexView.as_view()),
     path('logout/', views.LogoutView.as_view()),
+    path('logout/<str:mobile>/', views.LogoutView.as_view()),
     # 用户管理
     path('accounts/', include("bkaccount.urls")),
 
@@ -56,6 +57,7 @@ base_urlpatterns = [
     
     # login v3 api
     path('api/v3/login/', login_views.LoginV3View.as_view()),
+    path('api/v3/captcha/', login_views.CaptchaView.as_view()),
     path('api/v3/check-password/', login_views.CheckPasswordView.as_view()),
     path('api/v3/auth-config/', login_views.AuthConfigView.as_view()),
     path('api/v3/user-login-unlock/', login_views.UserLoginUnlockView.as_view()),
@@ -87,3 +89,26 @@ urlpatterns = [
 
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns  # noqa
 urlpatterns += staticfiles_urlpatterns()
+
+
+# ---------------------------------------------------------------------------
+# 本地开发：/uploads/ 在生产由 nginx 直接读数据卷，本地没有这个目录，
+# 页面上的 logo / 上传图会 404（表现为「登录页只有文字、没有 logo」）。
+# 这里在 DEBUG 下用 <BASE_DIR>/.local_uploads 兜底（BASE_DIR 是 paas-ce/paas），目录不存在就当 404；
+# 生产（DEBUG=False）不会加载这段，nginx 行为完全不变。
+# 需要真实图片时：scp demo 上的 /data/opsany/uploads/... 进来即可。
+# ---------------------------------------------------------------------------
+import os  # noqa: E402
+
+from django.conf import settings  # noqa: E402
+from django.views.static import serve as _static_serve  # noqa: E402
+
+if settings.DEBUG:
+    from bkaccount.decorators import login_exempt  # noqa: E402
+
+    _local_uploads_root = os.environ.get("OPSANY_LOCAL_UPLOADS") or os.path.join(settings.BASE_DIR, ".local_uploads")
+    urlpatterns += [
+        # 🔴 必须 login_exempt：登录中间件会把未登录的 /uploads/ 302 到登录页，
+        #    图片在登录页上就成了「永远 404」，而登录页本身恰恰是没登录态的场景
+        re_path(r"^uploads/(?P<path>.*)$", login_exempt(_static_serve), {"document_root": _local_uploads_root}),
+    ]

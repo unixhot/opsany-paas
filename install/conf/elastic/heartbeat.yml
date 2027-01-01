@@ -41,8 +41,20 @@ setup.template.settings:
   index.codec: best_compression
   #_source.enabled: false
 setup.template.enabled: true
-setup.template.name: "heartbeat-%{[agent.version]}-%{+yyyy.MM}"
-setup.template.pattern: "heartbeat-%{[agent.version]}-*"
+# 🔴 模板名与 pattern 必须是**不含月份**的精确值，二者保持一致。
+#    历史写法是 name="heartbeat-%{[agent.version]}-%{+yyyy.MM}" +
+#    pattern="heartbeat-%{[agent.version]}-*"，会在每月初新建一个模板，
+#    而两个模板的 pattern 都是 heartbeat-8.11.1-*、priority 又都是 150，
+#    ES 判定「多个模板同时匹配」，PUT 模板直接 400：
+#      index template [...] matching patterns from existing templates [...] with
+#      the same priority [150], multiple index templates may not match during
+#      index creation, please use a different priority
+#    后果是 heartbeat 从此一条数据都写不进 ES（拨测页全是 0% / 空图），
+#    而且只在跨月后爆发，很难第一时间怀疑到模板命名上。
+#    开启 ILM（默认）时 data stream 名 = setup.template.name，索引由 ILM 滚动为
+#    .ds-heartbeat-8.11.1-<日期>-000001，跨月不会再产生第二个模板。
+setup.template.name: "heartbeat-%{[agent.version]}"
+setup.template.pattern: "heartbeat-%{[agent.version]}"
 setup.template.fields: "${path.config}/fields.yml"
 
 # ================================== General ===================================
@@ -100,14 +112,28 @@ output.elasticsearch:
   # Array of hosts to connect to.
   hosts: ["ES_SERVER_IP:9200"]
 
-  # Protocol - either `http` (default) or `https`.
-  #protocol: "https"
+  # Elasticsearch 8.x 默认开启 xpack.security.http.ssl（自签证书），
+  # 所以这里必须显式声明 https，并跳过证书校验（平台内部通信）。
+  # 🔴 历史上这两行只在部署机上手改过、没进模板，重装后 heartbeat 会用默认的
+  #    http 去连 9200，日志里刷 "http: server gave HTTP response to HTTPS client"
+  #    或直接连接失败，拨测页从此没有新数据。
+  #    如果目标环境是纯 http 的 ES，把下面两行注释掉即可。
+  protocol: "https"
+  ssl.verification_mode: none
 
   # Authentication credentials - either API key or username/password.
   #api_key: "id:api_key"
   username: "elastic"
   password: "ES_PASSWORD"
-  index: "heartbeat-%{[agent.version]}-%{+yyyy.MM}"
+  # ⚠️ 不要在这里写 index。
+  # 一旦显式指定 index（例如 heartbeat-%{[agent.version]}-%{+yyyy.MM}），
+  # heartbeat 会创建**普通月度索引**，而上面 setup.template.pattern 是精确名
+  # heartbeat-8.11.1，两者匹配不上 -> 模板完全不生效 -> 索引走动态映射
+  # -> monitor.status / host.name 等字段被建成 text，Kibana 拨测告警规则
+  # 对 monitor.status 做聚合时直接报 fielddata 错误（_shards.failed: 1），
+  # 规则永远不告警。
+  # 不写 index 时由 ILM 生成 data stream，索引名为
+  # .ds-heartbeat-<版本>-<日期>-000001，字段类型由模板保证。
 
 
 # ------------------------------ Logstash Output -------------------------------

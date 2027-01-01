@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% block header %}
-    <link href='{{ STATIC_URL }}esb/css/helper.{{CSS_SUFFIX}}' rel="stylesheet">
+    <link href='{{ STATIC_URL }}esb/css/helper.{{CSS_SUFFIX}}?v={{ STATIC_VERSION }}' rel="stylesheet">
     <style>
     #table_systems .overflow-hidden {
         text-overflow: ellipsis;
@@ -108,5 +108,5 @@ var UrlMaker = {
 }
 </script>
 
-<script src="{{ STATIC_URL }}esb/js/system_list.{{JS_SUFFIX}}"></script>
+<script src="{{ STATIC_URL }}esb/js/system_list.{{JS_SUFFIX}}?v={{ STATIC_VERSION }}"></script>
 {% endblock %}

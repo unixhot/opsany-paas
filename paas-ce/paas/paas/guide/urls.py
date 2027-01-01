@@ -14,8 +14,6 @@ from django.urls import path
 from guide import views
 
 urlpatterns = [
-    # 服务介绍
-    path('services/', views.ServiceIntroductionView.as_view()),
-    # 新手指南
+    # 新手指南（“服务介绍”页面已下线）
     path('newbie/', views.NewbieView.as_view()),
 ]

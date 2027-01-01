@@ -13,6 +13,8 @@ class GetStatusPlaybookRecord(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("查询状态playbook执行日志") }}
+
     ### 功能描述
 
     根据Request ID获取执行状态Playbook任务状态
@@ -51,6 +53,13 @@ class GetStatusPlaybookRecord(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_status_playbook_record/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&request_id=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

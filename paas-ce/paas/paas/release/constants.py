@@ -11,6 +11,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 from enum import Enum
 
+from django.utils.translation import gettext_lazy
+
 
 # 提测和上线分类
 class OperateIDEnum(Enum):
@@ -29,19 +31,19 @@ class OperateIDEnum(Enum):
 
 
 OPERATE_ID_CHOICES = [
-    (OperateIDEnum.TO_TEST.value, "提测"),
-    (OperateIDEnum.TO_ONLINE.value, "上线"),
-    (OperateIDEnum.TO_OFFLINE.value, "下架"),
-    (OperateIDEnum.IN_TEST.value, "正在提测"),
-    (OperateIDEnum.IN_ONLINE.value, "正在上线"),
-    (OperateIDEnum.IN_OFFLINE.value, "正在下架"),
+    (OperateIDEnum.TO_TEST.value, gettext_lazy("提测")),
+    (OperateIDEnum.TO_ONLINE.value, gettext_lazy("上线")),
+    (OperateIDEnum.TO_OFFLINE.value, gettext_lazy("下架")),
+    (OperateIDEnum.IN_TEST.value, gettext_lazy("正在提测")),
+    (OperateIDEnum.IN_ONLINE.value, gettext_lazy("正在上线")),
+    (OperateIDEnum.IN_OFFLINE.value, gettext_lazy("正在下架")),
 
-    (OperateIDEnum.REGISTER_INFO.value, "基本信息注册"),
-    (OperateIDEnum.CREATE_DB.value, "数据库创建"),
-    (OperateIDEnum.INITIAL_CVS.value, "SVN代码初始化"),
-    (OperateIDEnum.GRANT_DB_AUTH.value, "数据库授权"),
-    (OperateIDEnum.INITIAL_APP_CODE.value, "初始化APP代码"),
-    (OperateIDEnum.DELETE_APP.value, "删除APP"),
+    (OperateIDEnum.REGISTER_INFO.value, gettext_lazy("基本信息注册")),
+    (OperateIDEnum.CREATE_DB.value, gettext_lazy("数据库创建")),
+    (OperateIDEnum.INITIAL_CVS.value, gettext_lazy("SVN代码初始化")),
+    (OperateIDEnum.GRANT_DB_AUTH.value, gettext_lazy("数据库授权")),
+    (OperateIDEnum.INITIAL_APP_CODE.value, gettext_lazy("初始化APP代码")),
+    (OperateIDEnum.DELETE_APP.value, gettext_lazy("删除APP")),
 ]
 
 APP_ALL_OPERATE_ID_LIST = [OperateIDEnum.TO_TEST.value,
@@ -78,11 +80,11 @@ class UserOperateTypeEnum(Enum):
 
 
 USER_OPERATE_TYPE_CHOICES = [
-    (UserOperateTypeEnum.APP_CREATE.value, "APP创建"),
-    (UserOperateTypeEnum.APP_DELETE.value, "删除APP"),
-    (UserOperateTypeEnum.RELEASE_TEST.value, "APP提测"),
-    (UserOperateTypeEnum.RELEASE_ONLINE.value, "APP上线"),
-    (UserOperateTypeEnum.RELEASE_OFFLINE.value, "APP下架"),
+    (UserOperateTypeEnum.APP_CREATE.value, gettext_lazy("APP创建")),
+    (UserOperateTypeEnum.APP_DELETE.value, gettext_lazy("删除APP")),
+    (UserOperateTypeEnum.RELEASE_TEST.value, gettext_lazy("APP提测")),
+    (UserOperateTypeEnum.RELEASE_ONLINE.value, gettext_lazy("APP上线")),
+    (UserOperateTypeEnum.RELEASE_OFFLINE.value, gettext_lazy("APP下架")),
 ]
 
 
@@ -123,6 +125,12 @@ class DeployPageTypeEnum(Enum):
     ONLINE = "online_form"
     OFFLINE = "offline_form"
 
+
+# 内置应用（脚本注册的官方 SaaS）在界面上被禁止部署/下架时的提示
+BUILTIN_APP_LOCK_MESSAGE = (
+    "该应用为内置应用（由安装脚本以容器方式管理），不支持在界面上部署或下架。"
+    "升级请使用 saas-ce-install.sh / opsany-ce-update.sh。"
+)
 
 # 部署校验时的错误
 DEPLOY_ERROR_DICT = {

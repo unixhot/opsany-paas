@@ -1,27 +1,28 @@
 <%inherit file="/base_center.html"/>
 
+<%block name="page_head_actions">
+    <a class="btn btn-green btn-min-w j_create_app" href="${SITE_URL}app/"><i class="bk-icon icon-plus-circle"></i>${_("创建应用")}</a>
+</%block>
+
 <%block name="right_content">
     <link rel="stylesheet" type="text/css" href="${STATIC_URL}css/paas_app.${CSS_SUFFIX}?v=${STATIC_VERSION}">
     <!-- 右侧内容 start -->
     <div class="">
         <div class="app_center">
             <div class="box-info full">
-                <div class="main-header"><span>我的应用</span>
-                    <a class="btn btn-green btn-min-w f_r mr10" href="${SITE_URL}app/">创建应用</a>
-                </div>
                 <!--     工具栏 start    -->
                 <div class="data-table-toolbar">
                     <!--         搜索 start             -->
                     <div class="row">
                       <div class="col-md-10" style="padding-left:5px;">
                         <div id="seacher_input" class="form-inline" style="margin-top:-5px;display: none;">
-                          <input id="search_app" type="text" class="form-control" style="width:250px" placeholder="搜索：按ID、名称、创建者" >
+                          <input id="search_app" type="text" class="form-control" style="width:250px" placeholder="${_('搜索：按ID、名称、创建者')}" >
                           <span class="close" id="close_span" style="display:none;position:absolute;left:231px;margin-top:16px;cursor: pointer;background-color:#bbbbbb;border-radius:10px;text-align:center;width:22px;height:22px">×</span>
                           <select class="form-control"  id="set_hide_offline" style="">
-                            <option value="0" selected>隐藏已下架应用</option>
-                            <option value="1">显示已下架应用</option>
+                            <option value="0" selected>${_("隐藏已下架应用")}</option>
+                            <option value="1">${_("显示已下架应用")}</option>
                           </select>
-                          <button id="j_display_all_app"  class="btn btn-azure btn-min-w" style="margin-top:9px;height:34px">搜索</button>
+                          <button id="j_display_all_app"  class="btn btn-azure btn-min-w" style="margin-top:9px;height:34px">${_("搜索")}</button>
                         </div>
                       </div>
                     </div>
@@ -35,7 +36,7 @@
 
                   <!--     app 总数展示    -->
                   <div class="col-md-2" style="padding-left:0px;">
-                    <div id="app_num_div" class="form-inline mt10" style="display:none;">共 <strong style="color:red;" id="app_num"></strong> 个应用</div>
+                    <div id="app_num_div" class="form-inline mt10" style="display:none;">${_("共")} <strong style="color:red;" id="app_num"></strong> ${_("个应用")}</div>
                   </div>
 
                   <!--     分页 开始    -->
@@ -48,7 +49,28 @@
         </div>
     </div>
     <!-- 右侧内容 end -->
+
+    <!--  创建应用弹窗模板：放在 text/template 里，不进 DOM，打开弹窗时再注入 start -->
+    <script type="text/template" id="create_app_tpl">
+      <div class="create_flow create-app-dialog">
+        <div class="the-notes danger" id="create_app_error" style="display:none;">
+          <span id="create_app_error_text"></span>
+        </div>
+        <form id="form_app" method="post" action="${SITE_URL}app/">
+          <input type='hidden' name='csrfmiddlewaretoken' value='${csrf_token}'>
+          <%include file="create_detail.part" />
+        </form>
+      </div>
+    </script>
+    <!--  创建应用弹窗模板 end -->
 </%block>
+
+<style type="text/css">
+  /* 创建应用弹窗：容器内可滚动，去掉整页排版时的负边距 */
+  #create_app_dialog .bk-dialog-content{ max-height: calc(100vh - 110px); overflow-y: auto; }
+  #create_app_dialog .create-app-dialog .panel-body{ margin-left: 0 !important; margin-bottom: 0 !important; }
+  #create_app_dialog .create-app-dialog .form-columns .form-group{ margin-bottom: 5px; }
+</style>
 
 <!--  分页的样式文件    -->
 <script src="${STATIC_URL}js/pagination.${JS_SUFFIX}?v=${STATIC_VERSION}"></script>

@@ -13,6 +13,8 @@ class PostNexusRepository(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("新建制品库") }}
+
     ### 功能描述
 
     新建制品库
@@ -32,7 +34,23 @@ class PostNexusRepository(Component):
     | parameters | str | 否 | 其他参数 |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "repository_id": "xxx",
+        "code": 1,
+        "inner": true,
+        "describe": "xxx",
+        "repository_type": "xxx",
+        "parameters": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -42,6 +60,15 @@ class PostNexusRepository(Component):
         "data": ""
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/repo/post_nexus_repository/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "repository_id": "xxx", "code": 1, "inner": "xxx", "describe": "xxx", "repository_type": "xxx", "parameters": "xxx"}'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

@@ -7,27 +7,24 @@
 %>
 <%inherit file="${inherit(context)}"/>
 
+<%block name="page_head_actions">
+  <button type="button" class="btn btn-green env_add_btn"><span aria-hidden="true" class="glyphicon glyphicon-plus"></span> ${_("添加变量")}</button>
+</%block>
+
 <%block name="right_content">
-<p style="font-size: 0.8em; margin-left: 4px">环境变量</p>
 <link rel="stylesheet" type="text/css" href="${STATIC_URL}css/paas_app_env.${CSS_SUFFIX}?v=${STATIC_VERSION}">
-<hr/>
 
 <div class="col_main">
 
   <div class="dev_center_wrap dev_center_module">
-    <h4 class="dev_module_title">
-    &nbsp;
-    <button type="button" class="btn-info btn-xs env_add_btn fr"><span aria-hidden="true" class="glyphicon glyphicon-plus"></span>添加变量</button>
-    </h4>
-
     <table class="table table-bordered dev_env_table" id="user_env_table">
       <thead>
         <tr>
-          <th width="30%">变量名</th>
-          <th width="20%">值</th>
-          <th width="15%">生效环境</th>
-          <th width="15%">说明</th>
-          <th width="20%">操作</th>
+          <th width="30%">${_("变量名")}</th>
+          <th width="20%">${_("值")}</th>
+          <th width="15%">${_("生效环境")}</th>
+          <th width="15%">${_("说明")}</th>
+          <th width="20%">${_("操作")}</th>
         </tr>
       </thead>
       <tbody>
@@ -63,30 +60,30 @@
               <input class="form-control env_intro" disabled value="${env_var.intro}" />
             </td>
             <td>
-              <button type="button" class="btn-info btn-xs env_save_btn">保存</button>
-              <button type="button" class="btn-xs env_cancel_btn">取消</button>
-              <a href="#" title="编辑" class="dev_env_opera env_edit_btn"><span aria-hidden="true" class="glyphicon glyphicon-edit"></span></a>
-              <a href="#" value="${env_var.id}" title="删除" class="dev_env_opera env_del_btn"><span aria-hidden="true" class="glyphicon glyphicon-remove-circle"></span></a>
+              <button type="button" class="btn-info btn-xs env_save_btn">${_("保存")}</button>
+              <button type="button" class="btn-xs env_cancel_btn">${_("取消")}</button>
+              <a href="#" title="${_('编辑')}" class="dev_env_opera env_edit_btn"><span aria-hidden="true" class="glyphicon glyphicon-edit"></span></a>
+              <a href="#" value="${env_var.id}" title="${_('删除')}" class="dev_env_opera env_del_btn"><span aria-hidden="true" class="glyphicon glyphicon-remove-circle"></span></a>
             </td>
           </tr>
           % endfor
         % else:
-          <tr class="env_record" id="no_record_row"><td colspan="5"><center>未设置环境变量</center></td><tr>
+          <tr class="env_record" id="no_record_row"><td colspan="5"><center>${_("未设置环境变量")}</center></td><tr>
         % endif
       </tbody>
     </table>
 
-    <h4 class="dev_module_title mt30">使用说明</h4>
+    <h4 class="dev_module_title mt30">${_("使用说明")}</h4>
     <div class="env_introduce_box">
-      <p> 您可以设置应用运行时的环境变量，在进行 <font color='red'>测试部署</font>和<font color='red'>正式部署</font>操作时会生效。</p>
-      <p> 同一个变量, 仅允许配置到 <font color='red'>测试环境</font>和<font color='red'>正式环境</font> 或者<font color='red'>所有环境(包含正式/测试)</font></p>
-      <p> 在您的应用中可以执行
+      <p> ${_("您可以设置应用运行时的环境变量，在进行")} <font color='red'>${_("测试部署")}</font>${_("和")}<font color='red'>${_("正式部署")}</font>${_("操作时会生效。")}</p>
+      <p> ${_("同一个变量, 仅允许配置到")} <font color='red'>${_("测试环境")}</font>${_("和")}<font color='red'>${_("正式环境")}</font> ${_("或者")}<font color='red'>${_("所有环境(包含正式/测试)")}</font></p>
+      <p> ${_("在您的应用中可以执行")}
       <code>Python: os.environ.get('BKAPP_variable_name')</code> / <code>PHP: env('BKAPP_variable_name')</code>
-      访问您设置的环境变量.
+      ${_("访问您设置的环境变量.")}
       </p>
-      <p>环境变量名都以"BKAPP_"为前缀，您输入名字时不需要输入前缀。</p>
-      <p>变量名和变量的值均以大小写英文字母，数字或者下划线组成，变量名最大长度为50字符，值的最大长度为1000字符。</p>
-      <p>开发框架: 可以使用变量<font color='red'> BKAPP_CONTAINER_MEM </font>设置容器最大内存, 值为整数, 单位M。</p>
+      <p>${_('环境变量名都以"BKAPP_"为前缀，您输入名字时不需要输入前缀。')}</p>
+      <p>${_("变量名和变量的值均以大小写英文字母，数字或者下划线组成，变量名最大长度为50字符，值的最大长度为1000字符。")}</p>
+      <p>${_("开发框架: 可以使用变量")}<font color='red'> BKAPP_CONTAINER_MEM </font>${_("设置容器最大内存, 值为整数, 单位M。")}</p>
     </div>
   </div>
 </div>

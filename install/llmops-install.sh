@@ -12,7 +12,7 @@ CTIME=$(date "+%Y-%m-%d-%H-%M")
 # Shell Envionment Variables
 CDIR=$(pwd)
 SHELL_NAME="llmops-install.sh"
-SHELL_LOG="${SHELL_NAME}.log"
+SHELL_LOG="${CDIR}/${SHELL_NAME}.log"
 INSTALL_PATH="/data/opsany"
 
 # Shell Log Record

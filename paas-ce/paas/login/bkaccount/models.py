@@ -107,7 +107,10 @@ class BkUser(AbstractBaseUser, PermissionsMixin):
 
     @property
     def role_code(self):
-        role_list = self.role.all().values_list('code', flat=True)
+        # 用 role.all() 逐个取 code，不要用 .values_list('code')：
+        # values_list 会绕过 prefetch_related 的缓存另发一条 SQL，
+        # 列表页按用户循环取角色时就是 N 次查询。
+        role_list = [r.code for r in self.role.all()]
         # 多个角色，则已最高角色为主（superuser > developer > staff）
         if RoleCodeEnum.SUPERUSER in role_list:
             return RoleCodeEnum.SUPERUSER

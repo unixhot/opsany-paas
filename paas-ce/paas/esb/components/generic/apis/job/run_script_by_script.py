@@ -14,6 +14,8 @@ class RunScriptByScript(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("根据主机和脚本执行任务") }}
+
     ### 功能描述
 
     根据主机和脚本执行任务
@@ -54,6 +56,15 @@ class RunScriptByScript(Component):
         "status_code": 0,
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/job/run_script_by_script/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "script_format": 1, "parameter": "xxx", "script": "xxx", "task_name": "xxx", "run_describe": "xxx", "script_type": "xxx", "server_type": "xxx", "server": "xxx", "timeout": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

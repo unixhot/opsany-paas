@@ -1,3 +1,4 @@
+from urllib import parse
 # -*- coding: utf-8 -*-
 from config import RUN_VER
 
@@ -20,6 +21,11 @@ UPLOAD_PATH = "/opt/opsany/"
 # V3
 # import logging
 # logging.getLogger('app').setLevel('INFO')
+
+# Django 3.2+ 的 DEFAULT_AUTO_FIELD：kbase 现有表主键都是 int 自增（迁移里 5 处 AutoField），
+# 显式钉 AutoField 以消除 models.W042 警告。与 SaaS 仓库 config/default.py 保持一致。
+# 🔴 不要改成 BigAutoField —— 那是改表结构，不是隐藏提示。
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 
 # MySQL Config
@@ -51,7 +57,7 @@ MONGO_CONN = mongoengine.connect(
     username=APP_CODE,
     password="MONGO_KBASE_PASSWORD",
     connect=False,
-    # authentication_source="admin",           # 进行身份认证的数据库，通常这个数据库为admin
+    authentication_source=APP_CODE,  # pymongo>=4 默认连 admin 库认证；OpsAny 的 Mongo 用户建在 APP_CODE 库
 )
 
 FILE_UPLOAD_ENDSWITH_LIST = [
@@ -83,3 +89,31 @@ FRONTEND_ELASTIC_APM = {
     "FRONTEND_ENABLED": 'false',
     'FRONTEND_ENVIRONMENT': 'prod',
 }
+
+# ---- CORS 收紧：生产同源部署，禁止任意源携带凭据（缺陷 D-01）----
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False      # 旧名兼容：django-cors-headers 4.7 仍会读取该别名
+CORS_ALLOWED_ORIGINS = ()
+CORS_ORIGIN_WHITELIST = ()
+CORS_ALLOW_CREDENTIALS = False
+
+# ---------------------------------------------------------------- Redis 缓存
+# 按钮鉴权中间件需要跨 worker 的缓存（存每个用户的按钮码，TTL 10 秒）。
+# db 10 是本平台专用，不要和其他 SaaS 共用（占用清单见同目录其他 *-prod.py）。
+REDIS_HOST = "REDIS_SERVER_IP"
+REDIS_PORT = "REDIS_SERVER_PORT"
+REDIS_USERNAME = parse.quote("REDIS_SERVER_USER")
+REDIS_PASSWORD = parse.quote("REDIS_SERVER_PASSWORD")
+
+CACHES.update(
+    {
+        "default": {
+            "BACKEND": "django_redis.cache.RedisCache",
+            "LOCATION": "redis://{}:{}@{}:{}/10".format(
+                REDIS_USERNAME, REDIS_PASSWORD, REDIS_HOST, REDIS_PORT),
+            "OPTIONS": {
+                "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            },
+        },
+    }
+)

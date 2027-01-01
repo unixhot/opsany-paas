@@ -42,6 +42,10 @@ else
     source ./install.env && rm -f install.env
 fi
 
+# Helm Chart values 占位符渲染（镜像仓库 / imagePullSecrets）
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/k8s-chart-lib.sh"
+
 # Create Self-signed Server Certificate
 ssl_make(){
     shell_log "Create Self-signed Server Certificate"
@@ -126,7 +130,10 @@ paas_install(){
     shell_log "Config paas Service"
     # PaaS Config
     PAAS_SECRET_KEY=$(cat /dev/urandom | LC_ALL=C tr -dc 'a-zA-Z0-9' | head -c 50)
-    ESB_TOKEN=$(uuid)
+    ESB_TOKEN=$(openssl rand -hex 16)
+    # paas 与 appengine 分属不同函数，用文件共享同一个引擎 API token
+    ENGINE_API_TOKEN=$(openssl rand -hex 24)
+    echo "${ENGINE_API_TOKEN}" > ${INSTALL_PATH}/conf/.engine_api_token
     sed -i "s/PAAS_LOGIN_IP/opsany-paas-login/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
     sed -i "s/PAAS_APPENGINE_IP/opsany-paas-appengine/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
@@ -136,6 +143,7 @@ paas_install(){
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
     sed -i "s/SECRET_KEY = '.*'/SECRET_KEY = '$PAAS_SECRET_KEY'/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
     sed -i "s/ESB_TOKEN = '.*'/ESB_TOKEN = '$ESB_TOKEN'/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
+    sed -i "s/ENGINE_API_TOKEN = '.*'/ENGINE_API_TOKEN = '$ENGINE_API_TOKEN'/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-paas/
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/paas/paas.ini ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-paas/
 }
@@ -144,7 +152,7 @@ login_install(){
     #login
     shell_log "Config login Service"
     # RBAC secret key for login
-    RBAC_SECRET_KEY=$(uuid -v4)
+    RBAC_SECRET_KEY=$(openssl rand -hex 16)
     echo $RBAC_SECRET_KEY > ${INSTALL_PATH}/conf/.rbac_secret_key
     LOGIN_SECRET_KEY=$(cat /dev/urandom | LC_ALL=C tr -dc 'a-zA-Z0-9' | head -c 50)
 
@@ -188,6 +196,9 @@ appengine_install(){
     sed -i "s/MYSQL_OPSANY_PASSWORD/${MYSQL_OPSANY_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
     sed -i "s/SECRET_KEY = '.*'/SECRET_KEY = '$APPENGINE_SECRET_KEY'/g" ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
+    # 与 paas 使用同一个 ENGINE_API_TOKEN
+    ENGINE_API_TOKEN=$(cat ${INSTALL_PATH}/conf/.engine_api_token)
+    sed -i "s/ENGINE_API_TOKEN = '.*'/ENGINE_API_TOKEN = '$ENGINE_API_TOKEN'/g" ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-appengine/
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/appengine/appengine.ini ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-appengine/
     shell_log "Config appengine Service"
@@ -199,9 +210,16 @@ mcp_install(){
     if [ -f ${INSTALL_PATH}/conf/.mcp_auth_token ];then
         MCP_AUTH_TOKEN=$(cat ${INSTALL_PATH}/conf/.mcp_auth_token)
     else
-        MCP_AUTH_TOKEN=$(uuid -v4)
+        MCP_AUTH_TOKEN=$(openssl rand -hex 16)
         echo $MCP_AUTH_TOKEN > ${INSTALL_PATH}/conf/.mcp_auth_token
     fi
+    # 历史默认 UUID / 占位符必须重新生成（K8s 首次安装时 PAAS_CONF 可能尚未就绪，
+    # 故在此就地判断，不依赖 security-rotate 脚本）。
+    case "${MCP_AUTH_TOKEN}" in
+        ''|'3b28271d-b61e-41ea-accc-ae9d31f29e9a'|'CHANGEME_MCP_AUTH_TOKEN'|'MCP_AUTH_TOKEN')
+            MCP_AUTH_TOKEN=$(openssl rand -hex 16)
+            echo $MCP_AUTH_TOKEN > ${INSTALL_PATH}/conf/.mcp_auth_token ;;
+    esac
     sed -i "s/MCP_AUTH_TOKEN/${MCP_AUTH_TOKEN}/g" ${INSTALL_PATH}/conf/opsany-paas/mcp-server/config.yaml
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-paas/mcp-server/config.yaml
     sed -i "s/CMDB_SECRET_KEY/${CMDB_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-paas/mcp-server/config.yaml
@@ -213,7 +231,7 @@ mcp_install(){
 websocket_install(){
     #websocket
     shell_log "Config websocket Service"
-    BASTION_SECRET_KEY=$(uuid -v4)
+    BASTION_SECRET_KEY=$(openssl rand -hex 16)
     echo $BASTION_SECRET_KEY > ${INSTALL_PATH}/conf/.bastion_secret_key   
     # Websocket
     sed -i "s/BASTION_SECRET_KEY/${BASTION_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket.init
@@ -377,6 +395,9 @@ main(){
           mcp_install
           grafana_install
           openresty_install
+          # 首次安装把生成的随机密钥收进持久化文件，供后续升级复用
+          bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/security-rotate-default-secrets.sh" --quiet
+          opsany_k8s_values_render_all "${INSTALL_PATH}/kubernetes/helm"
 	  ;;
 	help|*)
 		echo $"Usage: $0 {install|help}"

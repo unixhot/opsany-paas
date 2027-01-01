@@ -86,7 +86,7 @@ paas-ce
     sudo add-apt-repository "deb [arch=amd64] https://mirrors.aliyun.com/docker-ce/linux/ubuntu $(lsb_release -cs) stable"
     # Step 4: 更新并安装Docker-CE
     sudo apt-get -y update
-    sudo apt-get -y install docker-ce jq wget mysql-client git ntpdate
+    sudo apt-get -y install docker-ce jq wget git ntpdate
     systemctl enable --now docker
     ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
     ntpdate time1.aliyun.com

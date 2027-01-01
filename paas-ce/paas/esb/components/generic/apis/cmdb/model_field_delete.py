@@ -13,6 +13,8 @@ class ModelFieldDelete(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("资源模型删除属性(字段)") }}
+
     ### 功能描述
 
     资源模型删除属性(字段)
@@ -25,6 +27,40 @@ class ModelFieldDelete(Component):
     | 字段    | 类型     | 必选   | 描述       |
     | ----- | ------ | ---- | -------- |
     | code  | string | 是    | 字段唯一标识 |
+
+    ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "code": "xxx"
+    }
+    ```
+
+    ### 返回结果示例
+
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/model_field_delete/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "code": "xxx"}'
+    ```
 
     """
     # 组件所属系统的系统名

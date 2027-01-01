@@ -1,0 +1,42 @@
+# Default values for blackbox-exporter.
+# 与 docker 版 opsany-observe-blackbox-exporter 对应；配置由 otel-probe-sync.sh 同步。
+
+replicaCount: 1
+
+image:
+  repository: PAAS_DOCKER_REG/blackbox-exporter
+  pullPolicy: IfNotPresent
+  tag: ""
+
+imagePullSecrets: __IMAGE_PULL_SECRETS__
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+
+# blackbox-exporter 的配置文件路径固定为 /etc/blackbox_exporter/config.yml，
+# 镜像内置默认配置会覆盖其他挂载路径，不能改动。
+configFile: /etc/blackbox_exporter/config.yml
+
+# ICMP 探测需要 NET_RAW（否则 probe_success 恒为 0）
+securityContext:
+  capabilities:
+    add:
+      - NET_RAW
+podSecurityContext: {}
+
+service:
+  type: ClusterIP
+  port: 9115
+
+resources: {}
+  # limits:
+  #   cpu: 200m
+  #   memory: 96Mi
+  # requests:
+  #   cpu: 50m
+  #   memory: 32Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

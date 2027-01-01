@@ -13,6 +13,8 @@ class GetLanguageThemeConfig(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取主题色和平台语言配置") }}
+
     ### 功能描述
 
     获取主题色和平台语言配置
@@ -34,7 +36,13 @@ class GetLanguageThemeConfig(Component):
     | username | string | 是  | 用户名 |
     | user_token | string | 是  | token |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/workbench/get_language_theme_config/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&username=xxx&user_token=xxx
+    ```
+
+### 返回结果示例
 
     ```
     {
@@ -50,6 +58,13 @@ class GetLanguageThemeConfig(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_language_theme_config/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&username=xxx&user_token=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

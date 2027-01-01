@@ -13,6 +13,8 @@ class GetServerModelData(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取主机模型数据") }}
+
     ### 功能描述
 
     获取主机模型数据
@@ -31,7 +33,13 @@ class GetServerModelData(Component):
     | per_page | str | 否 | 每页数量 |
     | run_status | str | 否 | 根据运行状态过滤 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_server_model_data/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&search_type=xxx&search_data=xxx&page=xxx&per_page=xxx&run_status=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -42,6 +50,13 @@ class GetServerModelData(Component):
         "message": "相关信息获取成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_server_model_data/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&search_type=xxx&search_data=xxx&page=xxx&per_page=xxx&run_status=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

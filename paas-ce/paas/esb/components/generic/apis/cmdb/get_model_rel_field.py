@@ -13,6 +13,8 @@ class GetModelRelField(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取实例关联关系字段和汇总数据") }}
+
     ### 功能描述
 
     获取实例关联关系字段和汇总数据
@@ -26,9 +28,26 @@ class GetModelRelField(Component):
     | ----- | ------ | ---- | -------- |
     | model_code | str | 否   | 模型code |
     | unique | str | 否   | 唯一标识 |
+    | data_type | str | 否   | 数据类型 |
+    | params | str | 否   | 其他参数 |
     | code | str | 否   | 数据ID |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "model_code_name": "xxx",
+        "unique": "xxx",
+        "code": "xxx",
+        "data_type": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +58,15 @@ class GetModelRelField(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/get_model_rel_field/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "model_code_name": "xxx", "unique": "xxx", "code": "xxx", "data_type": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名
@@ -49,8 +77,11 @@ class GetModelRelField(Component):
         model_code_name = forms.Field(required=False)
         unique = forms.Field(required=False)
         code = forms.Field(required=False)
+        data_type = forms.Field(required=False)
+        params = forms.Field(required=False)
+
         def clean(self):
-            return self.get_cleaned_data_when_exist(keys=["unique", "model_code", "code"])
+            return self.get_cleaned_data_when_exist(keys=["unique", "model_code", "code", "data_type", "params"])
 
     # 组件处理入口
     def handle(self):

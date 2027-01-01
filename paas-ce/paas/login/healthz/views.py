@@ -66,5 +66,6 @@ class HealthzView(LoginExemptMixin, View):
             is_health, message, code = func()
             if not is_health:
                 return ApiV2FailJsonResponse(message, code=code)
-            data[name] = "ok"
+        # 匿名探活只返回总体状态，不暴露内部依赖清单
+        data = {"status": "ok"}
         return ApiV2OKJsonResponse("", data=data)

@@ -361,7 +361,11 @@ class ComponentAPIDoc(ModelWithBoard):
             cur_language = get_cur_language()
             try:
                 doc_html = json.loads(self.doc_html)
-                return doc_html.get(cur_language) or doc_html.get('en')
+                # 繁体优先用 zh-hant，没有就用中文，最后才回落英文：
+                # 组件文档多数是中文写的，回落英文反而看不懂
+                return (doc_html.get(cur_language)
+                        or doc_html.get('zh-hans')
+                        or doc_html.get('en'))
             except Exception:
                 pass
         return self.doc_html

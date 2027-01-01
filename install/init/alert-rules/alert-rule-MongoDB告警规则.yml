@@ -1,0 +1,40 @@
+groups:
+- name: MongoDB告警规则
+  rules:
+  - alert: MongoDB数字游标打开告警
+    annotations:
+      description: '"MongoDB为客户端打开的游标过多>10k,当前值为:{{ $value }}"'
+      summary: '"MongoDB 数字游标打开告警 容器:{{$labels.instance }}"'
+    expr: mongodb_ss_metrics_cursor_open{csr_type="total"} > 40
+    for: 2m
+    labels:
+      severity: Warning
+  - alert: MongDB游标超时告警
+    annotations:
+      description: '主机: 【{{ $labels.host_ip }}】 {{ $labels.mountpoint }}分区使用率超过设定阈值，当前使用率：{{
+        $value | printf "%.2f" }}%！'
+      summary: '主机: 【{{ $labels.host_ip }}】 {{ $labels.mountpoint }}分区使用率超过设定阈值，当前使用率：{{
+        $value | printf "%.2f" }}%！'
+    expr: (1-(node_filesystem_free_bytes{fstype=~'ext4|xfs',mountpoint!~'.*tmp|.*boot',job='node'
+      }/node_filesystem_size_bytes{fstype=~'ext4|xfs',mountpoint!~'.*tmp|.*boot',job='node'
+      }))*100 > 90
+    for: 2m
+    labels:
+      severity: Warning
+  - alert: MongoDB连接数告警
+    annotations:
+      description: mongodb连接数大于80%
+      summary: mongodb连接数大于80%
+    expr: round(100- node_memory_MemAvailable_bytes{job='node'}/node_memory_MemTotal_bytes{job='node'}*100)
+      > 80
+    for: 2m
+    labels:
+      severity: Warning
+  - alert: MongoDB内存使用告警
+    annotations:
+      description: '"MongoDB虚拟内存使用率过高，当前使用率：{{ $value }}"'
+      summary: MongoDB虚拟内存使用过高 (instance {{ $labels.instance }})
+    expr: (sum by (instance, job, show_name, host_ip, visible_name, model_code, consul_service_id) (mongodb_ss_mem_virtual) / sum by (instance, job, show_name, host_ip, visible_name, model_code, consul_service_id) (mongodb_ss_mem_resident)) > 3
+    for: 2m
+    labels:
+      severity: Warning

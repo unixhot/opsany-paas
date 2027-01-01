@@ -9,7 +9,7 @@
 
     <%block name='head'>
       <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-      <title>开发中心 | OpsAny</title>
+      <title>${_("开发中心")} | OpsAny</title>
       <meta name="keywords" content="技术运营中" />
       <meta name="description" content="技术运营中" />
       <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
@@ -30,10 +30,846 @@
       <link href="${STATIC_URL}assets/select2-3.5.3/select2.css?v=1" rel="stylesheet">
     </%block>
     <style>
+      /* 应用外壳：整个页面不滚动，只有右侧内容区滚动，左侧菜单固定 */
       html,body{
           height: 100%;
+          overflow: hidden;
+      }
+      /* body 作为 #body（绝对定位）的定位基准，几何上和视口一致 */
+      body{
+          position: relative;
+      }
+
+      /* ============================================================
+         左侧导航
+         结构：分组标签（不可点）+ 药丸态菜单项
+         原来每组都有一条 1px 分隔线、选中项是一整条通栏绿块，
+         横向线条多、层级也读不出来；这里改用留白分组 + 轻量选中态
+         ============================================================ */
+      #menuBar{
+          margin: 0;
+          padding: 8px 8px 20px;
+      }
+      /* 分组之间只留白，不再画分隔线 */
+      #menuBar .menu{
+          border-top: 0;
+          padding-bottom: 0;
+          margin: 0;
+      }
+      #menuBar .menu + .menu{
+          margin-top: 6px;
+      }
+      /* 分组标签：小号灰字，弱化到「标签」而不是「可点条目」 */
+      #menuBar .menu_group{
+          padding: 14px 10px 6px;
+          font-size: 12px;
+          line-height: 1.4;
+          color: #98a0aa;
+          letter-spacing: .2px;
+          font-weight: 400;
+      }
+      /* 顶部「个人信息」是单独一项，和分组标签拉开距离 */
+      #menuBar .menu_single{
+          margin-bottom: 2px;
+      }
+
+      /* ============================================================
+         右上角账号下拉：头像 + 用户名 + 箭头，点开是「个人设置 / 用户管理 / 退出登录」。
+         原来用户名、头像、注销是三个并列链接，登录/退出和设置混在一起，
+         而且左侧菜单里还挂着一个「个人信息」，同一件事两个入口。
+         ============================================================ */
+      .acct_dropdown{
+          position: relative;
+          font-size: 0;
+      }
+      .acct_trigger{
+          display: flex;
+          align-items: center;
+          height: var(--paas-head-h);
+          padding: 0 4px;
+          text-decoration: none;
+      }
+      .acct_trigger:hover{
+          text-decoration: none;
+      }
+      .acct_trigger .avatar{
+          display: block;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          background-color: #f0f0f0;
+      }
+      .acct_trigger .acct_name{
+          margin-left: 9px;
+          max-width: 132px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 13px;
+          line-height: 1;
+          color: #3b4048;
+      }
+      .acct_trigger .acct_caret{
+          margin-left: 6px;
+          font-size: 12px;
+          color: #98a0aa;
+          transition: transform .16s ease;
+      }
+      .acct_dropdown.open .acct_caret{
+          transform: rotate(180deg);
+      }
+      .acct_trigger:hover .acct_name{
+          color: #07804b;
+      }
+      .acct_menu{
+          display: none;
+          position: absolute;
+          right: 0;
+          /* 贴着头部底边往下 6px，不要写死 px —— .account 改成 flex 后
+             下拉锚点的高度变了，写死会把面板压到头像上 */
+          top: calc(100% + 6px);
+          min-width: 168px;
+          margin: 0;
+          padding: 6px;
+          list-style: none;
+          background: #fff;
+          border: 1px solid #e7e7eb;
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+          z-index: 1200;
+      }
+      .acct_dropdown.open .acct_menu{
+          display: block;
+      }
+      .acct_menu li{
+          list-style: none;
+      }
+      .acct_menu a{
+          display: flex;
+          align-items: center;
+          height: 34px;
+          padding: 0 10px;
+          border-radius: 6px;
+          font-size: 13px;
+          line-height: 1;
+          color: #3b4048;
+          text-decoration: none;
+      }
+      .acct_menu a:hover{
+          background: #f2f4f7;
+          color: #07804b;
+      }
+      .acct_menu a .bk-icon{
+          width: 14px;
+          margin-right: 8px;
+          font-size: 14px;
+          color: #8b939e;
+          text-align: center;
+      }
+      .acct_menu a:hover .bk-icon{
+          color: #07804b;
+      }
+      .acct_menu_divider{
+          height: 1px;
+          margin: 6px 6px;
+          background: #eef0f3;
+      }
+      .acct_menu .acct_danger{
+          color: #c0392b;
+      }
+      .acct_menu .acct_danger:hover{
+          background: #fdecea;
+          color: #a93226;
+      }
+
+      /* 顶部标识：小图形标记 + 「开发中心」文字。
+         原来用的是一张 132×34 的 OpsAny 字标图，图上已经带了品牌字，
+         再跟中文标题并排就有两层文字，宽屏下还很占地方。
+         现在换成 26px 的方形标记（内联 SVG，不额外请求图片），只留中文标题。 */
+      .logo_bk{
+          padding-top: 0;
+      }
+      .logo_bk a{
+          display: flex;
+          align-items: center;
+          height: 100%;
+          text-decoration: none;
+      }
+      .logo_bk .logo_mark{
+          display: block;
+          flex: 0 0 26px;
+          width: 26px;
+          height: 26px;
+          border-radius: 7px;
+          /* 悬停时整块轻微提亮 */
+          transition: transform .16s ease;
+      }
+      .logo_bk a:hover .logo_mark{
+          transform: translateY(-1px);
+      }
+      .logo_bk .logo_title{
+          margin-left: 10px;
+          font-size: 17px;
+          font-weight: 600;
+          color: #1f2d3d;
+          line-height: 1;
+          letter-spacing: .2px;
+          white-space: nowrap;
+          transition: color .16s ease;
+      }
+      .logo_bk a:hover .logo_title{
+          color: #07804b;
+      }
+
+      /* 菜单项：40px 高（Ant Design 标准菜单项高度），左右各留 8px 不贴边 */
+      #menuBar .menu_item{
+          line-height: 40px;
+          margin-bottom: 2px;
+          border-radius: 6px;
+          transition: background-color .15s ease;
+      }
+      #menuBar .menu_item a{
+          display: block;
+          height: 40px;
+          line-height: 40px;
+          padding: 0 12px;
+          border-radius: 6px;
+          font-size: 14px;
+          color: rgba(0, 0, 0, .65);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+      #menuBar .menu_item a:hover{
+          text-decoration: none;
+      }
+      #menuBar .menu_item .menu_item_icon{
+          display: inline-block;
+          width: 16px;
+          margin-right: 9px;
+          font-size: 15px;
+          color: #8b939e;
+          text-align: center;
+          vertical-align: -2px;
+      }
+      #menuBar .menu_item:hover{
+          background-color: #f5f5f5;
+      }
+      #menuBar .menu_item:hover .menu_item_icon{
+          color: #5b6470;
+      }
+      /* 选中：浅绿底 + 绿字（主色对齐 SaaS 的 #52C41A） */
+      #menuBar .menu_item.selected{
+          background-color: #eaf7f1;
+      }
+      #menuBar .menu_item.selected a{
+          color: #07804b;
+          font-weight: 500;
+      }
+      #menuBar .menu_item.selected .menu_item_icon{
+          color: #0ba360;
+      }
+
+      /* base.css 里 html 是 overflow-y:scroll，内容不够高时右侧也挂一条空滚动条 */
+      html{
+          overflow-y: auto;
+      }
+
+      /* ============================================================
+         整体框架对齐 SaaS（OpsAny 各 SaaS 是 Ant Design Pro 那套）：
+           ┌───────────┬──────────────────────────────┐
+           │ 标识 200px │ 头部 50px（右侧账号）          │
+           ├───────────┼──────────────────────────────┤
+           │ 菜单 200px │ 内容区（画布 #f0f2f5，留白 24） │
+           └───────────┴──────────────────────────────┘
+         - 侧栏 200px 通高，标识放在侧栏顶部（原来标识在通栏顶栏里，
+           SaaS 里是侧栏顶部）
+         - 头部只占右侧内容列，不再横跨整页
+         - 分割线统一 #f0f0f0，画布 #f0f2f5，都与 Ant Design 默认值一致
+         ============================================================ */
+      :root{
+          --paas-head-h: 50px;
+          --paas-sider-w: 200px;
+          --paas-border: #f0f0f0;
+          --paas-canvas: #f0f2f5;
+
+          /* ============================================================
+             主色：取自登录页（login/frontend/src/App.vue 的 colorPrimary #0ba360）
+             之前 paas 里同时存在五种绿：
+               .btn-green #38be35 / 蓝鲸绿 #44b549 / 深绿 #1f7a3d /
+               选中态 #2f9e44 / 后来加的 #52c41a
+             导航选中、按钮、状态标签各用各的，看着不是一套。
+             现在统一到这里，新代码一律用变量。
+             ============================================================ */
+          --paas-primary: #0ba360;
+          --paas-primary-hover: #34cb88;    /* 登录页 colorLinkHover */
+          --paas-primary-active: #0a8f55;
+          --paas-primary-text: #07804b;     /* 浅底上的深绿字，保证对比度 */
+          --paas-primary-soft: #eaf7f1;
+          --paas-primary-soft-hover: #d8f0e5;
+          --paas-primary-border: #b7e6cd;
+
+          /* 页面留白：内容区四周 + 头部左右。SaaS 那边看着更紧，
+             这里从 24 收到 12，改一处全局生效 */
+          --paas-gutter: 12px;
+      }
+      /* 折叠态：侧栏 200 → 80，只留图标。
+         变量改在 html 上，标识块 / 头部左偏移 / 侧栏宽度会一起跟着变 */
+      html.sider_collapsed{
+          --paas-sider-w: 80px;
+      }
+      html.sider_collapsed .logo_bk{
+          justify-content: center;
+          padding: 0;
+      }
+      html.sider_collapsed .logo_title{
+          display: none;
+      }
+      /* 分组标题折成一条分隔线 */
+      html.sider_collapsed #menuBar .menu_title.menu_group{
+          height: 1px;
+          margin: 10px 12px;
+          padding: 0;
+          overflow: hidden;
+          text-indent: -9999px;
+          line-height: 0;
+          background: var(--paas-border);
+      }
+      html.sider_collapsed #menuBar .menu + .menu .menu_title.menu_group{
+          margin-top: 14px;
+      }
+      /* 菜单项只留图标，水平居中 */
+      html.sider_collapsed #menuBar .menu_item a{
+          padding: 0;
+          font-size: 0;
+          text-align: center;
+      }
+      html.sider_collapsed #menuBar .menu_item .menu_item_icon{
+          margin-right: 0;
+          font-size: 16px;
+          vertical-align: middle;
+      }
+      /* ============================================================
+         右侧页面头部（面包屑导航）
+         标题黑色加粗 22px + 「上级导航 › 当前页」+ 一句页面简介，
+         右上角放该页面的按钮。样式对齐 OpsAny SaaS 的 ContentHeader。
+         头部独立一块白底，下面紧跟内容卡片
+         ============================================================ */
+      .page_head{
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          min-height: 68px;
+          padding: 14px 18px;
+          margin-bottom: 12px;
+          background: #fff;
+      }
+      .page_head_main{
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 2px 16px;
+          min-width: 0;
+      }
+      .page_head_title{
+          font-size: 22px;
+          font-weight: 700;
+          line-height: 1.3;
+          color: #16202c;
+          white-space: nowrap;
+      }
+      .page_head_crumb{
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 14px;
+          line-height: 20px;
+          color: #8a94a6;
+          white-space: nowrap;
+      }
+      .page_head_crumb_item.is_current{
+          color: #4e5969;
+      }
+      .page_head_sep{
+          color: #c9cdd4;
+      }
+      /* 简介用主色，和 SaaS 那边的 .docs 一致 */
+      .page_head_desc{
+          font-size: 13px;
+          line-height: 20px;
+          color: var(--paas-primary);
+      }
+      .page_head_actions{
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-shrink: 0;
+      }
+      /* base.css 里 .btn 自带 margin-bottom:10px，在 flex 行里会把按钮顶歪 */
+      .page_head_actions .btn{
+          margin-bottom: 0;
+      }
+      /* 页面头部按钮统一「小图标 + 文字」：图标 14px、右侧留 6px，
+         颜色跟随文字（实心主色按钮上就是白色），与概览页 .ov_btn 同一口径。
+         同时覆盖历史按钮用的 bootstrap glyphicon，避免两种图标尺寸混用 */
+      .page_head_actions .btn .bk-icon,
+      .page_head_actions .btn .glyphicon{
+          margin-right: 6px;
+          font-size: 14px;
+          line-height: 1;
+          vertical-align: -1px;
+      }
+
+      /* 应用级页面（基本信息 / 环境变量 / 发布部署 / 发布历史）右侧整块白底卡片：
+         与「我的应用」里的 box-info 同一底色，内容不再直接压在灰色画布上。
+         上内边距统一 15px，配合「首个子元素不吃外边距」，各页面
+         「面包屑 → 内容」的距离才一致（页签那种贴边元素自己覆盖） */
+      .paas_page .container_box.cell_layout > .col_main .paas_app_card{
+          background: #fff;
+          min-height: 100%;
+          padding: 15px 15px 20px;
+      }
+      /* 统一「面包屑 → 首屏内容」的距离。
+         卡片上内边距 15px，首块不再吃自己的 margin-top —— 否则
+         .data-table-toolbar / .deploy_box 各带 15px，页面之间首行位置能差 15~25px。
+         注意用 div:first-of-type 而不是 :first-child：不少页面第一个元素是 <link>。 */
+      .paas_page .container_box.cell_layout > .col_main .box-info > div:first-of-type,
+      .paas_page .container_box.cell_layout > .col_main .paas_app_card > div:first-of-type{
+          margin-top: 0;
+      }
+      /* 发布历史/版本历史顶部的页签条：整条贴到卡片边缘，不要被上内边距顶下来 */
+      .paas_page .container_box.cell_layout > .col_main .paas_app_card > .main_hd:first-child{
+          margin: -15px -15px 0;
+      }
+      /* 环境变量页：.dev_center_wrap 自带 30px 内边距，叠在卡片 15px 上会显得很空 */
+      .paas_page .container_box.cell_layout > .col_main .paas_app_card .dev_center_wrap{
+          padding: 0;
+      }
+
+      /* 左侧栏「快捷入口：测试环境 / 正式环境」。
+         原来是一行 inline + margin-left:12px，四个字一共 180px 撑到 198px，
+         而侧栏内容区只有 164px 宽，最后一个字被 overflow 裁掉。
+         改成「标签一行 + 入口一行」，两行都留够余量。
+         注意：这段结构 paas_base.js 的 _render_pro_test 也会重新渲染一次，
+         改类名要两边一起改 */
+      #pro-test{
+          margin-top: 6px;
+          font-size: 12px;
+          line-height: 20px;
+      }
+      #pro-test .pro_test_label{
+          display: block;
+          color: #666;
+      }
+      #pro-test .pro_test_items{
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-top: 2px;
+      }
+      #pro-test .pro_test_item{
+          white-space: nowrap;
+          color: var(--paas-primary);
+          text-decoration: none;
+      }
+      #pro-test a.pro_test_item:hover{
+          text-decoration: underline;
+      }
+      /* 未提测 / 未上线时是灰色不可点的 */
+      #pro-test .pro_test_item.is-off{
+          color: #999;
+          cursor: default;
+      }
+
+      /* 右上角导航组（工作台 / Github / 开发框架 / 官方文档）：
+         统一的「图标 + 文字」胶囊，hover 出主色浅底。
+         由 .head_nav 来吃 margin-left:auto 把这一组连账号顶到最右，
+         账号区是固定间距，否则两个 auto 会把空白从中间劈开 */
+      .head .paas_head .head_nav{
+          display: flex;
+          align-items: center;
+          margin-left: auto;
+      }
+      .head .paas_head .head_nav_item{
+          display: inline-flex;
+          align-items: center;
+          height: 32px;
+          padding: 0 10px;
+          border-radius: 6px;
+          color: #333;
+          text-decoration: none;
+          transition: background-color .15s ease, color .15s ease;
+      }
+      .head .paas_head .head_nav_item + .head_nav_item{
+          margin-left: 2px;
+      }
+      .head .paas_head .head_nav_item:hover,
+      .head .paas_head .head_nav_item:focus{
+          background: var(--paas-primary-soft);
+          color: var(--paas-primary-text);
+          text-decoration: none;
+      }
+      /* 右上角导航统一用 16px 单色 svg（currentColor，hover 跟着文字变主色）；
+         工作台原来用它自己的彩色 workbench_logo.png，尺寸和配色都和其它三项不一致，
+         已换成通用的主页(home)小图标 */
+      .head .paas_head .head_nav_icon{
+          display: block;
+          width: 16px;
+          height: 16px;
+          margin-right: 6px;
+          /* svg 用 currentColor，hover 时跟着文字一起变主色 */
+          flex: 0 0 auto;
+      }
+      .head .paas_head .head_nav_text{
+          font-size: 14px;
+          line-height: 20px;
+          white-space: nowrap;
+      }
+
+      /* 头部右侧账号区：顶到最右（base.css 里 .account 是 float:right，flex 下不生效） */
+      .head .paas_head .account{
+          margin-left: 4px;
+          /* base.css 里 .account 是 height:60px + padding-top:10px：
+             头部只有 50，不覆盖会被垂直到 -5px；padding-top 还会把头像往下顶 10px
+             （实测头像中心 35，头部中心 25）。这里统一清掉并自己垂直居中。 */
+          display: flex;
+          align-items: center;
+          height: var(--paas-head-h);
+          padding: 0;
+      }
+      /* 主按钮统一成登录页那个绿（base.css 里 .btn-green 是 #38be35） */
+      .btn.btn-green{
+          background-color: var(--paas-primary);
+          border-color: var(--paas-primary);
+      }
+      .btn.btn-green:hover,
+      .btn.btn-green:focus{
+          background-color: var(--paas-primary-hover);
+          border-color: var(--paas-primary-hover);
+      }
+
+      /* Bootstrap 的 .btn-success(#5cb85c) / .btn-primary(蓝) / .btn-info(青)
+         也统一到主色，否则同一个页面里会出现「亮绿 / 蓝 / 青 / 主色绿」四种按钮。
+         注意「添加主机」那个按钮只写了 btn-info、没写 .btn，所以不能加 .btn 前缀。 */
+      .btn-info,
+      .btn-success,
+      .btn-primary,
+      .btn.btn-success,
+      .btn.btn-primary{
+          background-color: var(--paas-primary);
+          border-color: var(--paas-primary);
+          color: #fff;
+      }
+      .btn-info:hover,
+      .btn-info:focus,
+      .btn-success:hover,
+      .btn-success:focus,
+      .btn-primary:hover,
+      .btn-primary:focus,
+      .btn.btn-success:hover,
+      .btn.btn-success:focus,
+      .btn.btn-primary:hover,
+      .btn.btn-primary:focus{
+          background-color: var(--paas-primary-hover);
+          border-color: var(--paas-primary-hover);
+          color: #fff;
+      }
+
+      /* 次级按钮（原 .btn-azure 是青色 #13b8d5）：改成白底 + 主色描边。
+         一个页面里同时出现「实心绿 / 青色 / 蓝色链接」三种色，是这次觉得杂的主因；
+         搜索这类筛选动作不需要抢过主按钮的视觉权重。 */
+      .btn.btn-azure{
+          background-color: #fff;
+          border: 1px solid var(--paas-primary);
+          color: var(--paas-primary);
+      }
+      .btn.btn-azure:hover,
+      .btn.btn-azure:focus{
+          background-color: var(--paas-primary-soft);
+          border-color: var(--paas-primary);
+          color: var(--paas-primary-text);
+      }
+
+      /* 状态标签：收敛成「主色 / 中性」两档，不再出现 bootstrap 的
+         蓝(#5bc0de) + 橙(#f0ad4e) + 绿(#5cb85c) + 灰 四种色相。
+         已上线 = 主色实心（最高权重），测试中 = 主色浅底，
+         开发中 / 已下架 / 未部署 = 中性灰。 */
+      .label{
+          display: inline-block;
+          padding: 1px 8px;
+          font-size: 12px;
+          font-weight: 400;
+          line-height: 18px;
+          border-radius: 2px;
+          text-shadow: none;
+      }
+      .label-default{
+          background-color: #f5f5f5;
+          color: rgba(0, 0, 0, .45);
+      }
+      .label-warning{
+          background-color: #eef1f4;
+          color: #5a6470;
+      }
+      .label-info{
+          background-color: var(--paas-primary-soft);
+          color: var(--paas-primary-text);
+      }
+      .label-success{
+          background-color: var(--paas-primary);
+          color: #fff;
+      }
+
+      /* 收起态菜单的悬浮提示。
+         侧栏是 overflow-y:auto，放在里面的绝对定位元素会被横向裁掉，
+         所以挂一个 fixed 的容器，位置由 JS 算 */
+      .sider_tip{
+          position: fixed;
+          z-index: 1300;
+          padding: 5px 10px;
+          border-radius: 4px;
+          background: rgba(0, 0, 0, .82);
+          color: #fff;
+          font-size: 12px;
+          line-height: 16px;
+          white-space: nowrap;
+          pointer-events: none;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, .16);
+          opacity: 0;
+          transform: translateY(-50%) translateX(-4px);
+          transition: opacity .12s ease, transform .12s ease;
+      }
+      .sider_tip.show{
+          opacity: 1;
+          transform: translateY(-50%) translateX(0);
+      }
+
+      /* 头部左侧的折叠按钮 */
+      /* 折叠按钮：原来用 « » 双箭头，和应用详情页左侧「《 返回我的应用」太像，
+         老被当成返回按钮。改成 Ant Design Pro 那种「面板 + 单箭头」图标，
+         一看就是收/开菜单，不会再和返回混淆 */
+      .sider_toggle{
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 32px;
+          height: 32px;
+          padding: 0;
+          border: 0;
+          border-radius: 6px;
+          background: transparent;
+          color: rgba(0, 0, 0, .55);
+          cursor: pointer;
+          transition: background-color .15s ease, color .15s ease;
+      }
+      .sider_toggle:hover{
+          background: var(--paas-primary-soft);
+          color: var(--paas-primary-text);
+      }
+      .sider_toggle svg{
+          display: block;
+          width: 18px;
+          height: 18px;
+      }
+      .sider_toggle .st_icon_collapse{
+          display: none;
+      }
+      html.sider_collapsed .sider_toggle .st_icon_expand{
+          display: none;
+      }
+      html.sider_collapsed .sider_toggle .st_icon_collapse{
+          display: block;
+      }
+
+      /* 头部只覆盖内容列：左边让出侧栏宽度 */
+      .head{
+          position: fixed;
+          top: 0;
+          left: var(--paas-sider-w);
+          right: 0;
+          height: var(--paas-head-h);
+          z-index: 100;
+          transition: left .18s ease;
+      }
+      .head_box{
+          height: var(--paas-head-h);
+          background: #fff;
+          /* base.css 给 .head_box 加了 4px 的绿色顶条，现在标识块独立成侧栏顶部，
+             这条绿条只会出现在右半边，显得断开；SaaS 的头部也没有这条，
+             统一去掉 */
+          border-top: 0;
+          border-bottom: 1px solid var(--paas-border);
+      }
+      .head .inner.wrp.paas_head{
+          display: flex;
+          align-items: center;
+          /* 左边折叠按钮、右边账号：用 auto margin 把账号顶到最右，
+             比 space-between 稳（头部里还有一个 position:fixed 的标识块） */
+          justify-content: flex-start;
+          width: auto;
+          max-width: none;
+          height: var(--paas-head-h);
+          padding: 0 var(--paas-gutter);
+      }
+      /* 标识块：固定在侧栏顶部，和侧栏拼成一根 200px 宽的竖条 */
+      .logo_bk{
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 110;
+          display: flex;
+          align-items: center;
+          width: var(--paas-sider-w);
+          height: var(--paas-head-h);
+          padding: 0 16px;
+          background: #fff;
+          border-right: 1px solid var(--paas-border);
+          border-bottom: 1px solid var(--paas-border);
+          transition: width .18s ease, padding .18s ease;
+      }
+
+      /* 宽屏下用满宽度：原来主体和头部内容都写死 1200px 居中，
+         1440 的屏幕上左右各留 120px 空白。
+         左侧菜单贴住页面左边和顶栏（上侧不留缝），空白改留到菜单和右侧内容之间 */
+      #body.paas_page{
+          /* 必须是 100%，不能是 auto。
+             base.css 里 .body 有 width:1200px，置成 auto 后这个块在本页骨架里
+             会被收缩到内容宽度（1920 视口实测只有 1641px），body 的灰色底
+             #e7e8eb 就从右边露出来，看起来像「右侧多了一条很宽的竖条」 */
+          width: 100%;
+          max-width: none;
+          margin: 0;
+          padding: 0;
+          /* 固定挂在头部下方（top = 头部高）。
+             用 height:calc(100vh - 65px) 时实测这个块会被推到 y=74，
+             顶栏和菜单之间露出一条 9px 的灰缝，菜单和顶栏看着是断开的。
+             ⚠ 这里必须是 absolute，不能用 fixed：fixed 元素会**自建层叠上下文**，
+             页面里所有 bootstrap 弹窗（#host_modal 等 z-index:1050）都被关进
+             #body 这个上下文里（整体层级只相当于 auto/0），而 backdrop 是
+             bootstrap 直接 append 到 document.body 上的（z-index:1040），
+             于是半透明遮罩反而盖在弹窗上面 —— 弹窗看着能出来，但整页变灰、
+             点哪里都没反应（实测 elementFromPoint 命中的是 .modal-backdrop）。
+             换成 absolute（z-index:auto 不建层叠上下文）后几何位置完全不变。 */
+          position: absolute;
+          top: var(--paas-head-h);
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: auto;
+          /* 画布色与 Ant Design 一致 */
+          background: var(--paas-canvas);
+          overflow: hidden;
+      }
+      /* 原来 .col_side/.col_main 是 display:table-cell，外面没有 table，
+         浏览器会生成一个匿名表格把整块收缩到内容宽度（990px），宽屏上右侧
+         就空一大片。这里改成 flex，右侧自动占满剩余宽度 */
+      .paas_page .container_box.cell_layout{
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: stretch;
+          border: 0;
+          background: transparent;
+      }
+      .paas_page .container_box.cell_layout > .col_side{
+          display: block;
+          flex: 0 0 var(--paas-sider-w);
+          width: var(--paas-sider-w);
+          max-width: var(--paas-sider-w);
+          background: #fff;
+          border-right: 1px solid var(--paas-border);
+          height: 100%;
+          /* 菜单特别长时自己滚，页面整体不动 */
+          overflow-y: auto;
+          transition: flex-basis .18s ease, width .18s ease;
+      }
+      .paas_page .container_box.cell_layout > .col_main{
+          display: block;
+          flex: 1 1 auto;
+          width: auto;
+          min-width: 0;
+          height: 100%;
+          /* 全站唯一出现纵向滚动条的地方。
+             overflow-x 必须是 hidden：Bootstrap 的 .row 用负外边距做栅格，
+             在带内边距的滚动容器里会多出几十像素，横着也挂一条滚动条 */
+          overflow-y: auto;
+          overflow-x: hidden;
+          /* 这里原来有一条 border-top，和侧栏右边框拼成直角像"套边框"，
+             现在靠顶栏白底与画布浅灰的色差分界，不再画线 */
+          border-top: 0;
+          /* 四周留白（--paas-gutter，默认 12px） */
+          padding: var(--paas-gutter);
+      }
+      /* 内容区滚动条：base.css 里全局是 13px 宽、带 #f5f5f5 轨道 + 1px 边框，
+         压在 12px 留白旁边，看起来就是「右侧多了一条灰竖条」。
+         这里改成 8px 细条、轨道透明，只在需要滚动时露出一条淡灰滑块。 */
+      .paas_page .container_box.cell_layout > .col_main::-webkit-scrollbar{
+          width: 8px;
+          height: 8px;
+      }
+      .paas_page .container_box.cell_layout > .col_main::-webkit-scrollbar-track{
+          background: transparent;
+          border: 0;
+      }
+      /* base.css 还给 track-piece 加了 1px 左边的实线，就是那条细灰线 */
+      .paas_page .container_box.cell_layout > .col_main::-webkit-scrollbar-track-piece{
+          background: transparent;
+          border-left: 0;
+      }
+      .paas_page .container_box.cell_layout > .col_main::-webkit-scrollbar-thumb{
+          background: rgba(0, 0, 0, .18);
+          border: 0;
+          border-radius: 4px;
+      }
+      .paas_page .container_box.cell_layout > .col_main::-webkit-scrollbar-thumb:hover{
+          background: rgba(0, 0, 0, .3);
+      }
+
+      /* 有些页面模板（guide/newbie、app_env/home）自己又套了一层 .col_main。
+         不吃外壳的 padding 之后，它会吃到 base.css 里的
+         `.container_box.cell_layout .col_main{width:990px;height:650px}`，
+         宽屏下内容被压到 990px。这里把它还原成普通块。 */
+      .paas_page .container_box.cell_layout > .col_main .col_main{
+          /* base.css 给它的是 display:table-cell，光把 width 设成 auto
+             仍然会收缩到内容宽度（实测 1101px，右边空 90px），必须改成 block */
+          display: block;
+          width: auto;
+          height: auto;
+          padding: 0;
+          overflow: visible;
+      }
+
+      /* 左侧菜单：上下留 8px，和 Ant 的菜单一致 */
+      #menuBar{
+          margin-bottom: 0;
+          padding: 8px;
+      }
+      /* base.css 的 .menu 自带 8px padding-top，会让首组标题比内容区低一截 */
+      #menuBar .menu{
+          padding-top: 0;
+      }
+      #menuBar .menu_title.menu_group{
+          padding: 0 12px;
+          margin: 0 0 4px;
+          line-height: 20px;
+          font-weight: 400;
+          color: #8c8c8c;
+          letter-spacing: .3px;
+      }
+      /* 第二组起往下拉开距离，第一组紧贴顶部 */
+      #menuBar .menu + .menu .menu_title.menu_group{
+          margin-top: 16px;
       }
     </style>
+    <script type="text/javascript">
+      // 在首屏渲染前套上折叠态，避免刷新时先闪一下展开的侧栏
+      try {
+        if (window.localStorage && localStorage.getItem('paas_sider_collapsed') === '1') {
+          document.documentElement.className += ' sider_collapsed';
+        }
+      } catch (e) { /* 忽略 */ }
+    </script>
 </head>
 
 <body>
@@ -46,30 +882,109 @@
         <div class="head" id="header">
 
             <div class="head_box">
-                <div class="inner wrp">
+                <div class="inner wrp paas_head">
                   <span class="logo_bk">
-                      <a title="开发中心" href="${SITE_URL}">
-                        <img src="${STATIC_URL}img/logo/logo_develper_01.png"/>
-                      </a>
-                      <a title="开发中心" href="${SITE_URL}app/list/">
-                        <img src="${STATIC_URL}img/logo/logo_develper_02.png"/>
+                      <a title="${_("开发中心")}" href="${SITE_URL}overview/">
+                        <%doc>
+                          内联 SVG 标记：绿色圆角方块 + 白色尖括号（代表开发者中心）。
+                          用内联而不是图片：不额外发请求、任何分辨率都清晰、颜色跟主题走。
+                        </%doc>
+                        <svg class="logo_mark" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" focusable="false">
+                          <defs>
+                            <linearGradient id="paasMarkGradient" x1="0" y1="0" x2="1" y2="1">
+                              <stop offset="0" stop-color="#37ab5d"/>
+                              <stop offset="1" stop-color="#07804b"/>
+                            </linearGradient>
+                          </defs>
+                          <rect x="0" y="0" width="26" height="26" rx="7" fill="url(#paasMarkGradient)"/>
+                          <path d="M10.9 8.9 L6.8 13 L10.9 17.1"
+                                fill="none" stroke="#fff" stroke-width="1.9"
+                                stroke-linecap="round" stroke-linejoin="round"/>
+                          <path d="M15.1 8.9 L19.2 13 L15.1 17.1"
+                                fill="none" stroke="#fff" stroke-width="1.9"
+                                stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="logo_title">${_("开发中心")}</span>
                       </a>
                   </span>
+                    <!-- 折叠侧栏：和 Ant Design Pro 的 trigger 一样放在头部左侧 -->
+                    <button type="button" class="sider_toggle" id="sider_toggle"
+                            title="${_("折叠菜单")}" aria-label="${_("折叠菜单")}">
+                      <!-- 展开态：面板 + 向左箭头（点它收起菜单） -->
+                      <svg class="st_icon_expand" viewBox="0 0 18 18" fill="none" stroke="currentColor"
+                           stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="1.7" y="2.7" width="14.6" height="12.6" rx="2.2"/>
+                        <line x1="6.9" y1="2.7" x2="6.9" y2="15.3"/>
+                        <polyline points="12.5 7.1 10.7 9 12.5 10.9"/>
+                      </svg>
+                      <!-- 收起态：面板 + 向右箭头（点它展开菜单） -->
+                      <svg class="st_icon_collapse" viewBox="0 0 18 18" fill="none" stroke="currentColor"
+                           stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="1.7" y="2.7" width="14.6" height="12.6" rx="2.2"/>
+                        <line x1="6.9" y1="2.7" x2="6.9" y2="15.3"/>
+                        <polyline points="10.6 7.1 12.4 9 10.6 10.9"/>
+                      </svg>
+                    </button>
                     <input type='hidden' name='csrfmiddlewaretoken' value='${csrf_token}'>
+                    <!-- 顶栏右侧导航：工作台 / Github / 开发框架 / 官方文档。
+                         工作台是本站平台切换，同窗口；另外三个是外部站点，新窗口打开 -->
+                    <div class="head_nav">
+                      <a href="${WORKBENCH_URL}" class="head_nav_item" title="${_('工作台')}">
+                        <svg class="head_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+                        </svg>
+                        <span class="head_nav_text">${_("工作台")}</span>
+                      </a>
+                      <a href="https://github.com/unixhot/opsany-paas" class="head_nav_item"
+                         title="Github" target="_blank" rel="noopener noreferrer">
+                        <svg class="head_nav_icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                        </svg>
+                        <span class="head_nav_text">Github</span>
+                      </a>
+                      <a href="https://github.com/unixhot/opsany-saas-framework" class="head_nav_item"
+                         title="${_('开发框架')}" target="_blank" rel="noopener noreferrer">
+                        <svg class="head_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                          <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                        <span class="head_nav_text">${_("开发框架")}</span>
+                      </a>
+                      <a href="https://docs.opsany.com/" class="head_nav_item"
+                         title="${_('官方文档')}" target="_blank" rel="noopener noreferrer">
+                        <svg class="head_nav_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <span class="head_nav_text">${_("官方文档")}</span>
+                      </a>
+                    </div>
                     <div class="account">
-                        <div class="account_meta account_info account_meta_primary">
-                              <a href="${SITE_URL}accounts/profile/" class="nickname" title="${request.user.username if request.user and request.user.username else ''}">${request.user.username if request.user and request.user.username else ''}</a>
-                               <a href="${SITE_URL}accounts/profile/">
+                        <div class="acct_dropdown" id="acct_dropdown">
+                            <a href="javascript:void(0);" class="acct_trigger" title="${request.user.username if request.user and request.user.username else ''}">
                                 % if request.user.is_superuser:
                                   <img src="${STATIC_URL}img/getadminheadimg.jpg" class="avatar">
                                 % else:
                                   <img src="${STATIC_URL}img/getheadimg.jpg" class="avatar">
                                 % endif
-                               </a>
+                                <span class="acct_name">${request.user.username if request.user and request.user.username else ''}</span>
+                                <i class="bk-icon icon-angle-down acct_caret"></i>
+                            </a>
+                            <ul class="acct_menu">
+                                <li><a href="${SITE_URL}accounts/profile/"><i class="bk-icon icon-user"></i>${_("个人设置")}</a></li>
+                                % if request.user.is_staff and request.user.is_superuser:
+                                <li><a href="${SITE_URL}login/accounts/user/list/"><i class="bk-icon icon-user-shape"></i>${_("用户管理")}</a></li>
+                                % endif
+                                % if request.user.username:
+                                <li class="acct_menu_divider"></li>
+                                <li><a id="logout" class="acct_danger" href="${LOGOUT_URL}">${_("退出登录")}</a></li>
+                                % endif
+                            </ul>
                         </div>
-                        % if request.user.username:
-                            <div class="account_meta account_logout account_meta_primary"><a id="logout" href="${LOGOUT_URL}">注销</a></div>
-                        % endif
                     </div>
 
                 </div>
@@ -79,7 +994,7 @@
         <!-- 头部横向导航 end -->
     </%block>
       <!-- 中间主体内容 start -->
-      <div id="body" class="body page_index">
+      <div id="body" class="body page_index paas_page">
           <div id="js_container_box" class="container_box cell_layout side_l">
 
             <%block name="body_content">
@@ -100,12 +1015,6 @@
 
           </div>
 
-          <div id="return_top" class="return_btn return_top" href="#" title="返回顶部" style="display:none;">
-          <span aria-hidden="true" class="glyphicon glyphicon-chevron-up"></span>
-        </div>
-        <div id="return_bottom" class="return_btn return_bottom" href="#" title="返回底部" style="display:none;">
-          <span aria-hidden="true" class="glyphicon glyphicon-chevron-down"></span>
-        </div>
 
         <!-- <div class="faq"> -->
           <!-- <ul class="links"> -->
@@ -115,25 +1024,12 @@
         <!-- </div> -->
       </div>
       <!-- 中间主体内容 end -->
-      <!-- 尾部声明 start -->
-      <div class="foot" id="footer">
-        <ul class="links ft">
-            <!--
-            <li>
-                <a href="https://www.womaiyun.com/" target="_blank" hotrep="hp.footer.feedback" class="link">官网</a>
-                | <a href="${SITE_URL}" target="_blank" hotrep="hp.footer.feedback" class="link">工作台</a>
-            </li>
-            -->
-            <li><p class="copyright">Copyright © 2012-${NOW.year} OpsAny. All Rights Reserved.</p> </li>
-        </ul>
-      </div>
-      <!-- 尾部声明 end -->
       <!--logo修改-->
       <div id="div_m_logo" style="display:none">
           <form method='post' id='form_logo' action=''  enctype='multipart/form-data'>
               <input type="hidden" name="csrfmiddlewaretoken" value="${csrf_token}"/>
               <input type='file' name='logo_m' id='logo_m'>
-              <div class="ml3 mt10" style="color:#999;">建议LOGO大小为100px*100px</div>
+              <div class="ml3 mt10" style="color:#999;">${_("建议LOGO大小为100px*100px")}</div>
               <div class="ml3 mt10" style="color:red" id="logo_error_tips"></div>
               <div class="ml3 mt10" style="color:green" id="logo_success_tips"></div>
           </form>
@@ -141,6 +1037,106 @@
       </div>
       <!-- jQery库 公共脚本 -->
       <script src="${STATIC_URL}assets/jquery-1.8.2.min.js"></script>
+      <script type="text/javascript">
+        // 第三方组件（分页等）读取的界面文案，避免在压缩过的 js 里硬编码中文
+        window.I18N = window.I18N || {
+            prev: "${_('上一页')}",
+            next: "${_('下一页')}",
+            loading: "${_('正在努力加载数据...')}",
+            create_app_title: "${_('创建应用')}",
+            owner_placeholder: "${_('负责人，可选多个')}",
+            creating_app: "${_('正在创建应用，请稍后...')}",
+            create_app_failed: "${_('创建应用失败，请稍后重试')}",
+            quick_entry: "${_('快捷入口：')}",
+            test_env: "${_('测试环境')}",
+            prod_env: "${_('正式环境')}",
+            test_offline_tip: "${_('应用未提测或已下架')}",
+            prod_offline_tip: "${_('应用未上线或已下架')}",
+            reset_password: "${_('重置密码')}",
+            cancel: "${_('取消')}",
+            password_not_match: "${_('两次输入的新密码不一致')}",
+            password_reset_ok: "${_('密码重置成功')}",
+            modify_user_info: "${_('修改个人信息')}",
+            modify_user_info_ok: "${_('用户信息修改成功')}",
+            invalid_chname: "${_('中文名只能包含数字、字母、中文汉字、下划线，长度在1-16个字符')}",
+            invalid_phone: "${_('仅支持中国大陆手机号码（11位数字）')}",
+            invalid_email: "${_('请输入正确的邮箱格式')}",
+            save_failed: "${_('保存失败，请稍后重试')}"
+        };
+      </script>
+      <script type="text/javascript">
+        // 右上角账号下拉：点击展开/收起，点空白处或按 Esc 关闭
+        jQuery(function(){
+          var $d = jQuery('#acct_dropdown');
+          if (!$d.length) { return; }
+          $d.find('.acct_trigger').on('click', function(e){
+            e.preventDefault();
+            $d.toggleClass('open');
+          });
+          jQuery(document).on('click', function(e){
+            if (!jQuery.contains($d[0], e.target)) {
+              $d.removeClass('open');
+            }
+          });
+          jQuery(document).on('keydown', function(e){
+            if (e.keyCode === 27) { $d.removeClass('open'); }
+          });
+        });
+      </script>
+      <script type="text/javascript">
+        // 折叠侧栏。状态存 localStorage，刷新/翻页后保持
+        jQuery(function(){
+          jQuery('#sider_toggle').on('click', function(){
+            var collapsed = document.documentElement.classList.toggle('sider_collapsed');
+            try {
+              localStorage.setItem('paas_sider_collapsed', collapsed ? '1' : '0');
+            } catch (e) { /* 隐私模式下写不进去，忽略 */ }
+            jQuery(this)
+              .attr('title', collapsed ? '${_("展开菜单")}' : '${_("折叠菜单")}')
+              .attr('aria-label', collapsed ? '${_("展开菜单")}' : '${_("折叠菜单")}');
+          });
+        });
+      </script>
+      <script type="text/javascript">
+        // 侧栏收起后，鼠标悬浮在图标上显示菜单名。
+        // 侧栏是 overflow-y:auto，浮层放在里面会被横向裁掉，所以在 body 下挂一个
+        // fixed 的容器，位置按当前图标算。
+        jQuery(function(){
+          var $tip = jQuery('<div class="sider_tip"></div>').appendTo(document.body);
+          var collapsed = function(){
+            return document.documentElement.classList.contains('sider_collapsed');
+          };
+          jQuery('#menuBar')
+            .on('mouseenter', '.menu_item a[data-title]', function(){
+              if (!collapsed()) { return; }
+              var r = this.getBoundingClientRect();
+              $tip.text(jQuery(this).attr('data-title'))
+                  .css({
+                    left: Math.round(r.right + 10) + 'px',
+                    top: Math.round(r.top + r.height / 2) + 'px'
+                  })
+                  .addClass('show');
+            })
+            .on('mouseleave', '.menu_item a[data-title]', function(){
+              $tip.removeClass('show');
+            });
+          // 侧栏滚动 / 点击 / 展开时把提示收掉，别让它浮在半空
+          document.addEventListener('scroll', function(){ $tip.removeClass('show'); }, true);
+          jQuery(document).on('click', function(){ $tip.removeClass('show'); });
+        });
+      </script>
+      <script type="text/javascript">
+        // 左上角 logo → 概览页。已经在概览页时点它就是刷新页面：
+        // href 和目标地址相同，浏览器多数情况下会复用缓存，这里显式 reload 一次。
+        jQuery(function(){
+          jQuery('.logo_bk a').on('click', function(){
+            if (this.getAttribute('href') === window.location.pathname) {
+              window.location.reload();
+              return false;
+            }
+          });
+        });
+      </script>
       <script src="${STATIC_URL}assets/jquery.zeroclipboard-0.2.0/jquery.zeroclipboard.min.js"></script>
       <!-- bootstrap JS 公共脚本 -->
       <script src="${STATIC_URL}assets/bootstrap-3.1.1/js/bootstrap.min.js"></script>

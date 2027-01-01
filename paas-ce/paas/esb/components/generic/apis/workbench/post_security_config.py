@@ -13,6 +13,8 @@ class PostSecurityConfig(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新安全配置") }}
+
     ### 功能描述
 
     同步安全配置信息
@@ -49,6 +51,15 @@ class PostSecurityConfig(Component):
         "message": "信息修改成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/workbench/post_security_config/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "security_config": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

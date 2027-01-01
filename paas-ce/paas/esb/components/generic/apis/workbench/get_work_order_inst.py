@@ -13,6 +13,8 @@ class GetWorkOrderInst(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取工单实例列表") }}
+
     ### 功能描述
 
     获取工单实例列表
@@ -41,7 +43,13 @@ class GetWorkOrderInst(Component):
     | search_type | string | 否  | 搜索字段 |
     | search_data | string | 否  | 搜索数据 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/workbench/get_work_order_inst/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&current=xxx&pageSize=xxx&data_type=xxx&data=xxx&order_by=xxx&order_type=xxx&status=xxx&create_min_time=xxx&create_max_time=xxx&number=xxx&title=xxx&score=xxx&contents=xxx&follow=xxx&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -52,6 +60,13 @@ class GetWorkOrderInst(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_work_order_inst/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&current=xxx&pageSize=xxx&data_type=xxx&data=xxx&order_by=xxx&order_type=xxx&status=xxx&create_min_time=xxx&create_max_time=xxx&number=xxx&title=xxx&score=xxx&contents=xxx&follow=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

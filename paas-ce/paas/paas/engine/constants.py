@@ -25,6 +25,40 @@ SERVER_CATEGORY_CHOICES = [
 
 class ExternalServerCategoryEnum(Enum):
     MQ = "rabbitmq"
+    REDIS = "redis"
 
 
-THIRD_SERVER_CATEGORY_CHOICES = [(ExternalServerCategoryEnum.MQ.value, "RabbitMQ服务"), ]
+THIRD_SERVER_CATEGORY_CHOICES = [
+    (ExternalServerCategoryEnum.MQ.value, "RabbitMQ服务"),
+    (ExternalServerCategoryEnum.REDIS.value, "Redis服务"),
+]
+
+
+# ============================================================
+# 4.1 主机类型
+#   agent : 老的 PaaSAgent，存量默认值，行为不变
+#   ssh   : Linux 主机，平台通过 SSH 执行 docker
+#   k8s   : Kubernetes 集群（代码就绪，默认不开放）
+# ============================================================
+HOST_TYPE_AGENT = "agent"
+HOST_TYPE_SSH = "ssh"
+HOST_TYPE_K8S = "k8s"
+
+HOST_TYPE_CHOICES = [
+    (HOST_TYPE_AGENT, "PaaSAgent"),
+    (HOST_TYPE_SSH, "SSH 主机"),
+    (HOST_TYPE_K8S, "Kubernetes"),
+]
+
+HOST_STATUS_CHOICES = [
+    ("unknown", "未检测"),
+    ("ok", "可用"),
+    ("error", "异常"),
+]
+
+AUTH_TYPE_PASSWORD = "password"
+AUTH_TYPE_KEY = "key"
+AUTH_TYPE_CHOICES = [
+    (AUTH_TYPE_PASSWORD, "密码"),
+    (AUTH_TYPE_KEY, "SSH 私钥"),
+]

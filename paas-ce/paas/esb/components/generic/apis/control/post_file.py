@@ -13,6 +13,8 @@ class PostFile(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("文件分发") }}
+
     ### 功能描述
 
     文件分发
@@ -53,6 +55,15 @@ class PostFile(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_file/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_list": "xxx", "file_url": "xxx", "file_path": "xxx", "timeout": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

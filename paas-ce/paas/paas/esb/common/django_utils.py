@@ -77,7 +77,15 @@ def i18n_form(form):
 
 
 def get_cur_language():
+    """当前语言，用于挑选 mdfiles/<lang>/ 下的帮助文档
+
+    原来只要不是 zh-hans 就一律回落中文，导致 en/ 目录下的英文帮助文档
+    永远用不上（页面上帮助面板一直是中文）。
+
+    现在 mdfiles 下有三套目录：zh-hans / zh-hant / en，三者都放行；
+    其他语言（含 de/ja 这类以后可能加进来的）回落到简体。
+    """
     cur_language = translation.get_language()
-    if cur_language not in ['zh-hans']:
+    if cur_language not in ('zh-hans', 'zh-hant', 'en'):
         cur_language = 'zh-hans'
     return cur_language

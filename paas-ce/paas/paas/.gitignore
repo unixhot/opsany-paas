@@ -52,6 +52,10 @@ coverage.xml
 # Translations
 *.mo
 *.pot
+# 例外：locale 下的 .mo 要入库。
+# 镜像构建是 ADD ./paas + 不跑 compilemessages，.mo 必须跟着代码走，
+# 否则换台机器 / CI 干净 clone 构建出来的镜像没有翻译（界面全中文）。
+!locale/*/LC_MESSAGES/*.mo
 
 # Django stuff:
 *.log

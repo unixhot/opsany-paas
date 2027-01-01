@@ -44,6 +44,9 @@ else
     if [ -z "$ADMIN_PASSWORD" ];then
         source ${INSTALL_PATH}/conf/.passwd_env
     fi
+    if [ -z "$ADMIN_PASSWORD" ];then
+        export ADMIN_PASSWORD="admin"
+    fi
 fi
 
 # Check Install requirement

@@ -1,5 +1,9 @@
 # 快速入门
 
+> **适用版本**：OpsAny 2.x
+> **最后更新**：2026-10　|　对应工具集：opsany-mcp-server 2.3.x
+> 本文为背景资料，**与 [SKILL.md](../SKILL.md) 冲突时以 SKILL.md 为准**（本文只讲原理，工具参数见 mcp-tools.md）。
+
 ----
 
 OpsAny支持快速对接企业已经部署并生产运行的开源运维工具如Ansible、Zabbix、Prometheus、Jenkins等，避免推倒重来或重复性建设。通过多云场景下的CMDB（资源平台）打通端到端的自动化运维全链路。<br>

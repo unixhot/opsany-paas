@@ -21,10 +21,8 @@ from account.forms import PasswordChangeForm
 class BkTokenTestCase(TestCase):
 
     @mock.patch('account.backends.get_user_info')
-    @mock.patch('account.backends.verify_bk_login')
-    def test_toekn_validate(self, mock_verify_bk_login, mock_get_user_info):
+    def test_toekn_validate(self, mock_get_user_info):
 
-        mock_verify_bk_login.return_value = (True, {"username": "test"})
         mock_get_user_info.return_value = (True, {"username": "test",
                                                   "company": "test",
                                                   "phone": "13911111111",
@@ -46,16 +44,15 @@ class BkTokenTestCase(TestCase):
 
         # bk_token invalid
         request.COOKIES[settings.BK_COOKIE_NAME] = 'whatever'
-        mock_verify_bk_login.return_value = (False, {"username": "test"})
+        mock_get_user_info.return_value = (False, {})
         ok, _ = is_bk_token_valid(request)
         self.assertFalse(ok)
 
-        # update user info fail, still success
+        # 返回体里没有 username（token 有效但不是有效用户）
         request.COOKIES[settings.BK_COOKIE_NAME] = 'whatever'
-        mock_verify_bk_login.return_value = (True, {"username": "test"})
-        mock_get_user_info.return_value = (False, {})
+        mock_get_user_info.return_value = (True, {})
         ok, _ = is_bk_token_valid(request)
-        self.assertTrue(ok)
+        self.assertFalse(ok)
 
 
 class BkBackendTestCase(TestCase):
@@ -69,22 +66,16 @@ class BkBackendTestCase(TestCase):
         request = rf.get('/')
 
         # fail
-        mock_is_bk_token_valid.return_value = (False, '')
+        mock_is_bk_token_valid.return_value = (False, None)
         b = BkBackend()
         result = b.authenticate(request)
         self.assertFalse(result)
 
-        # get model via username fail
-        mock_is_bk_token_valid.return_value = (True, '')
+        # success：直接返回 is_bk_token_valid 给出的用户对象
+        mock_is_bk_token_valid.return_value = (True, self.user)
         b = BkBackend()
         result = b.authenticate(request)
-        self.assertFalse(result)
-
-        # get model via username success
-        mock_is_bk_token_valid.return_value = (True, 'test')
-        b = BkBackend()
-        result = b.authenticate(request)
-        self.assertTrue(result)
+        self.assertEqual(result, self.user)
 
     def tearDown(self):
         BkUser.objects.get(username='test').delete()

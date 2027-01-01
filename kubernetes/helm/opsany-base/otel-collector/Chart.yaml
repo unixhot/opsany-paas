@@ -1,0 +1,6 @@
+apiVersion: v2
+name: otel-collector
+description: OpsAny Observe OpenTelemetry Collector gateway (OTLP -> ClickHouse + probe scraping)
+type: application
+version: 2.4.0
+appVersion: "0.166.0-nightly.b9425f2"

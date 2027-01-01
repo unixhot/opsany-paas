@@ -54,9 +54,9 @@ class LogoutView(LoginExemptMixin, View):
     """
     登出
     """
-    def get(self, request):
+    def get(self, request, *args, **kwargs):
         account = Account()
-        return account.logout(request)
+        return account.logout(request, logout_type=request.GET.get("type") or kwargs.get("mobile"))
 
 
 class UserPageView(TemplateView):

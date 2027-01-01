@@ -13,6 +13,8 @@ class SendMail(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("发送邮件") }}
+
     ### 功能描述
 
     发送邮件
@@ -54,6 +56,15 @@ class SendMail(Component):
         "message": "信息发送成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/workbench/send_mail/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "receiver": "xxx", "subject": "xxx", "operator": "xxx", "text": "xxx", "text_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

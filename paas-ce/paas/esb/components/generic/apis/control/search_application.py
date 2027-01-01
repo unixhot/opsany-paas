@@ -12,6 +12,8 @@ class SearchApplication(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("搜索应用集") }}
+
     ### 功能描述
 
     搜索主机应用集
@@ -50,6 +52,15 @@ class SearchApplication(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/search_application/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_id": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

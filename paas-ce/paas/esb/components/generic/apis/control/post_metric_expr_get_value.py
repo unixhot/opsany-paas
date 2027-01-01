@@ -13,6 +13,8 @@ class PostMetricExprGetValue(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("根据指标表达式获取相关数据") }}
+
     ### 功能描述
 
     根据指标表达式获取相关数据
@@ -30,7 +32,22 @@ class PostMetricExprGetValue(Component):
     | data_ype | str |  否 | 数据类型 |
     | params | dict |  否 | 参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "expr_list": "xxx",
+        "zabbix_expr_list": "xxx",
+        "prom_expr_list": "xxx",
+        "data_ype": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -41,6 +58,15 @@ class PostMetricExprGetValue(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_metric_expr_get_value/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "expr_list": "xxx", "zabbix_expr_list": "xxx", "prom_expr_list": "xxx", "data_ype": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

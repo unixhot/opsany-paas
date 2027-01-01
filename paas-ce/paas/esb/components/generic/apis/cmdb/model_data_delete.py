@@ -13,6 +13,8 @@ class ModelDataDelete(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("资源仓库删除数据") }}
+
     ### 功能描述
 
     资源仓库删除数据
@@ -57,6 +59,15 @@ class ModelDataDelete(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/model_data_delete/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "model_code": "xxx", "force": "xxx", "code_list": "xxx", "code": "xxx"}'
+    ```
+
     """
     # 组件所属系统的系统名
     sys_name = configs.SYSTEM_NAME

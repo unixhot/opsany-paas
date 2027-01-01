@@ -1,0 +1,2925 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-02 07:37+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: account/admin.py:29
+msgid "Personal info"
+msgstr ""
+
+#: account/admin.py:30
+msgid "Contact info"
+msgstr ""
+
+#: account/admin.py:31
+msgid "Permissions"
+msgstr ""
+
+#: account/admin.py:32
+msgid "Important dates"
+msgstr ""
+
+#: account/models.py:38
+msgid "date joined"
+msgstr ""
+
+#: account/models.py:48
+msgid "user"
+msgstr ""
+
+#: account/models.py:49
+msgid "users"
+msgstr ""
+
+#: app/constants.py:31
+msgid "已下架"
+msgstr ""
+
+#: app/constants.py:32
+msgid "开发中"
+msgstr ""
+
+#: app/constants.py:33
+msgid "测试中"
+msgstr ""
+
+#: app/constants.py:34
+msgid "已上线"
+msgstr ""
+
+#: app/constants.py:35
+msgid "正在提测"
+msgstr ""
+
+#: app/constants.py:36
+msgid "正在上线"
+msgstr ""
+
+#: app/constants.py:37
+msgid "正在下架"
+msgstr ""
+
+#: app/models.py:131
+msgid "未部署"
+msgstr ""
+
+#: app_env/constants.py:17
+msgid "所有环境"
+msgstr ""
+
+#: app_env/constants.py:18
+msgid "测试环境"
+msgstr ""
+
+#: app_env/constants.py:19
+msgid "正式环境"
+msgstr ""
+
+#: components/login.py:88
+msgid "绑定用户微信失败"
+msgstr ""
+
+#: components/login.py:98
+msgid "解绑用户微信失败"
+msgstr ""
+
+#: esb/apps/api_docs/api_views.py:83 esb/apps/api_docs/views.py:116
+msgid "暂无系统简介"
+msgstr ""
+
+#: esb/apps/api_docs/api_views.py:110
+msgid "满足需求"
+msgstr ""
+
+#: esb/apps/api_docs/views.py:25 esb/apps/manager/system/forms.py:23
+#: esb/bkcore/models.py:29
+msgid "系统名称"
+msgstr ""
+
+#: esb/apps/guide/views.py:25
+msgid "API网关介绍"
+msgstr ""
+
+#: esb/apps/guide/views.py:26
+msgid "组件编码"
+msgstr ""
+
+#: esb/apps/guide/views.py:27
+msgid "自助接入"
+msgstr ""
+
+#: esb/apps/guide/views.py:28
+msgid "API调用说明"
+msgstr ""
+
+#: esb/apps/guide/views.py:29
+msgid "自定义配置管理"
+msgstr ""
+
+#: esb/apps/guide/views.py:30
+msgid "CMSI消息组件"
+msgstr ""
+
+#: esb/apps/guide/views.py:35
+msgid "微信消息组件"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:37
+#: esb/apps/manager/channel/forms.py:23 esb/bkcore/models.py:91
+#: esb/bkcore/models.py:250
+msgid "执行API"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:38
+#: esb/apps/manager/channel/forms.py:24 esb/bkcore/models.py:92
+#: esb/bkcore/models.py:251
+msgid "查询API"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:41
+msgid "API名称"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:43
+#: esb/apps/manager/channel/forms.py:32 esb/bkcore/models.py:104
+msgid "所属系统"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:50 esb/bkcore/models.py:257
+msgid "目标接口地址"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:53
+#, python-brace-format
+msgid "可使用 http://domain.com/users/{username}/ 形式的路径变量"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:56
+msgid "目标接口请求类型"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:61 esb/bkcore/models.py:259
+msgid "编码POST参数方式"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:64
+msgid "默认使用 json 编码请求参数，选择 form 后使用 form-urlencoded 编码"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:67 esb/bkcore/models.py:260
+msgid "额外请求头信息"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:72 esb/bkcore/models.py:261
+msgid "额外请求参数"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:78 esb/bkcore/models.py:263
+msgid "注册到的API路径"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:80
+#, python-brace-format
+msgid "以斜杠开头，只能包含斜杠、大小写字母、数字、下划线，如：\"/host/get_host_list/\"，可额外包含路径变量，如 \"/users/{username}/\"；注册到的请求类型+注册到的API路径，在自助接入中需全局唯一"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:84
+msgid "输入的路径不符合要求"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:87 esb/bkcore/models.py:264
+msgid "注册到的请求类型"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:93
+msgid "对请求参数应用mapping"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:98
+msgid "对返回结果应用mapping"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:103
+#: esb/apps/manager/channel/forms.py:58 esb/bkcore/models.py:111
+#: esb/bkcore/models.py:277
+msgid "超时时长"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:106
+#: esb/apps/manager/channel/forms.py:61 esb/apps/manager/system/forms.py:36
+#: esb/apps/manager/system/forms.py:47
+msgid "输入格式不正确"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:111
+#: esb/apps/manager/channel/forms.py:66 esb/bkcore/models.py:111
+#: esb/bkcore/models.py:278
+msgid "单位秒，未设置时以所属系统超时时长为准"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:115
+#: esb/apps/manager/channel/forms.py:70 esb/bkcore/models.py:112
+#: esb/bkcore/models.py:279
+msgid "API类型"
+msgstr ""
+
+#: esb/apps/manager/buffet_comp/forms.py:130
+#: esb/apps/manager/buffet_comp/forms.py:150
+#, python-format
+msgid "路径 %s 已经被占用了，请修改"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:27 esb/bkcore/models.py:95
+msgid "无限制"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:28 esb/bkcore/models.py:96
+msgid "普通权限"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:38 esb/bkcore/models.py:102
+msgid "通道路径"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:42
+msgid "通道路径，以斜杠开头，只能包含斜杠、字母、数字、下划线(_)、连接符(-)，一般设置为\"/system_name/component_name/\"，例如\"/host/get_host_list/\"；通道路径需唯一"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:44
+msgid "输入的通道路径不符合要求"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:48 esb/bkcore/models.py:105
+msgid "对应组件代号"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:52
+msgid "组件代号，只能包含小写字母、数字、下划线或点号，由三部分组成：\"前缀(generic).系统名小写.组件类名小写\"，例如 \"generic.host.get_host_list\""
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:54 esb/apps/manager/channel/forms.py:102
+msgid "输入的组件代号不符合要求"
+msgstr ""
+
+#: esb/apps/manager/channel/forms.py:88 esb/apps/manager/channel/forms.py:139
+msgid "通道路径已存在"
+msgstr ""
+
+#: esb/apps/manager/channel/views.py:182
+msgid "企业微信"
+msgstr ""
+
+#: esb/apps/manager/channel/views.py:183
+msgid "微信公众号"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:28
+msgid "输入的系统名称不符合要求"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:30
+msgid "系统唯一标识，由英文字母、下划线(_)或数字组成，并且以字母开头"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:33 esb/bkcore/models.py:38
+msgid "执行类超时时长"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:40 esb/apps/manager/system/forms.py:51
+#: esb/bkcore/models.py:39 esb/bkcore/models.py:41
+msgid "单位秒，未设置时超时时长为30秒"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:44 esb/bkcore/models.py:40
+msgid "查询类超时时长"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:55 esb/bkcore/models.py:37
+msgid "备注"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:93
+msgid "默认系统名称，不能使用"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:95 esb/apps/manager/system/forms.py:104
+msgid "系统名称已存在"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:108
+msgid "默认系统名称，不能修改"
+msgstr ""
+
+#: esb/apps/manager/system/forms.py:110
+msgid "系统下存在通道，不能修改"
+msgstr ""
+
+#: esb/bkcore/constants.py:15 esb/configs/default.py:61
+msgid "统一登录"
+msgstr ""
+
+#: esb/bkcore/constants.py:19 esb/configs/default.py:71
+msgid "配置平台"
+msgstr ""
+
+#: esb/bkcore/constants.py:23 esb/configs/default.py:76
+#: esb/configs/default.py:77
+msgid "管控平台"
+msgstr ""
+
+#: esb/bkcore/constants.py:27 esb/configs/default.py:81
+msgid "作业平台"
+msgstr ""
+
+#: esb/bkcore/constants.py:31 esb/configs/default.py:86
+msgid "消息管理"
+msgstr ""
+
+#: esb/bkcore/constants.py:35 esb/configs/default.py:91
+#: esb/configs/default.py:92
+msgid "标准运维"
+msgstr ""
+
+#: esb/bkcore/constants.py:53
+msgid "是否跳过用户身份验证"
+msgstr ""
+
+#: esb/bkcore/constants.py:59
+msgid "默认分类"
+msgstr ""
+
+#: esb/bkcore/models.py:30
+msgid "系统标签"
+msgstr ""
+
+#: esb/bkcore/models.py:30
+msgid "系统简要说明"
+msgstr ""
+
+#: esb/bkcore/models.py:31
+msgid "组件开发负责人"
+msgstr ""
+
+#: esb/bkcore/models.py:32
+msgid "系统接口负责人"
+msgstr ""
+
+#: esb/bkcore/models.py:33
+msgid "记录系统接口负责人，以便进行消息通知或直接联系，长度为128字符以内"
+msgstr ""
+
+#: esb/bkcore/models.py:34
+msgid "系统链接"
+msgstr ""
+
+#: esb/bkcore/models.py:35
+msgid "标准的HTTP链接，多个以分号分隔"
+msgstr ""
+
+#: esb/bkcore/models.py:36
+msgid "系统所属组织"
+msgstr ""
+
+#: esb/bkcore/models.py:42
+msgid "文档分类ID"
+msgstr ""
+
+#: esb/bkcore/models.py:97
+msgid "敏感权限"
+msgstr ""
+
+#: esb/bkcore/models.py:98
+msgid "特殊权限"
+msgstr ""
+
+#: esb/bkcore/models.py:101
+msgid "通道名称"
+msgstr ""
+
+#: esb/bkcore/models.py:101
+msgid "通道名称，长度限制为64字符，例如\"查询服务器列表\""
+msgstr ""
+
+#: esb/bkcore/models.py:102
+msgid "通道请求路径，例如\"/host/get_host_list/\""
+msgstr ""
+
+#: esb/bkcore/models.py:103
+msgid "请求类型"
+msgstr ""
+
+#: esb/bkcore/models.py:106
+msgid "对应的组件代号，该组件必须注册到API网关中，例如 \"generic.host.get_host_list\""
+msgstr ""
+
+#: esb/bkcore/models.py:107
+msgid "组件英文名"
+msgstr ""
+
+#: esb/bkcore/models.py:108
+msgid "是否开启"
+msgstr ""
+
+#: esb/bkcore/models.py:109
+msgid "最后更新时间"
+msgstr ""
+
+#: esb/bkcore/models.py:110 esb/bkcore/models.py:190 esb/bkcore/models.py:207
+#: esb/bkcore/models.py:326 esb/bkcore/models.py:352 esb/bkcore/models.py:353
+#: esb/bkcore/models.py:395 esb/bkcore/models.py:426
+msgid "创建时间"
+msgstr ""
+
+#: esb/bkcore/models.py:113
+msgid "组件配置"
+msgstr ""
+
+#: esb/bkcore/models.py:114
+msgid "权限级别"
+msgstr ""
+
+#: esb/bkcore/models.py:115
+msgid "是否隐藏"
+msgstr ""
+
+#: esb/bkcore/models.py:115
+msgid "是否显示文档，及是否在权限申请中展示"
+msgstr ""
+
+#: esb/bkcore/models.py:116
+msgid "是否校验访问频率"
+msgstr ""
+
+#: esb/bkcore/models.py:117
+msgid "请求频率配置"
+msgstr ""
+
+#: esb/bkcore/models.py:118
+msgid "限制访问频率，允许多种规则，例如{\"app_ratelimit\": {\"__default\": {\"token\":1000, \"minute\": 1}, \"gcloud\": {\"token\":1000, \"minute\": 1}}}"
+msgstr ""
+
+#: esb/bkcore/models.py:183
+msgid "功能code"
+msgstr ""
+
+#: esb/bkcore/models.py:184
+msgid "功能名称"
+msgstr ""
+
+#: esb/bkcore/models.py:185
+msgid "是否开启该功能"
+msgstr ""
+
+#: esb/bkcore/models.py:186
+msgid "控制功能是否对外开放，若选择，则该功能将对外开放"
+msgstr ""
+
+#: esb/bkcore/models.py:187
+msgid "功能测试白名单"
+msgstr ""
+
+#: esb/bkcore/models.py:188
+msgid "支持两种格式数据，以逗号、分号分隔的字符串，及JSON格式字符串"
+msgstr ""
+
+#: esb/bkcore/models.py:189
+msgid "功能描述"
+msgstr ""
+
+#: esb/bkcore/models.py:202
+msgid "蓝鲸智云应用编码"
+msgstr ""
+
+#: esb/bkcore/models.py:203
+msgid "用户名"
+msgstr ""
+
+#: esb/bkcore/models.py:204
+msgid "token内容"
+msgstr ""
+
+#: esb/bkcore/models.py:205
+msgid "token过期时间"
+msgstr ""
+
+#: esb/bkcore/models.py:206 esb/bkcore/models.py:445
+msgid "最后访问时间"
+msgstr ""
+
+#: esb/bkcore/models.py:254
+msgid "名称"
+msgstr ""
+
+#: esb/bkcore/models.py:255
+msgid "系统"
+msgstr ""
+
+#: esb/bkcore/models.py:258
+msgid "HTTP请求类型"
+msgstr ""
+
+#: esb/bkcore/models.py:269
+msgid "状态"
+msgstr ""
+
+#: esb/bkcore/models.py:271
+msgid "输入Mappings"
+msgstr ""
+
+#: esb/bkcore/models.py:272 esb/bkcore/models.py:274
+msgid "JSON格式数据"
+msgstr ""
+
+#: esb/bkcore/models.py:273
+msgid "输出Mappings"
+msgstr ""
+
+#: esb/bkcore/models.py:323
+msgid "应用编码"
+msgstr ""
+
+#: esb/bkcore/models.py:323
+msgid "此处请用英文字母"
+msgstr ""
+
+#: esb/bkcore/models.py:324
+msgid "应用Token"
+msgstr ""
+
+#: esb/bkcore/models.py:325
+msgid "应用简介"
+msgstr ""
+
+#: esb/bkcore/models.py:348
+msgid "组件ID"
+msgstr ""
+
+#: esb/bkcore/models.py:348
+msgid "对应 ESBChannel 中的组件ID"
+msgstr ""
+
+#: esb/bkcore/models.py:349
+msgid "组件文档（MD格式）"
+msgstr ""
+
+#: esb/bkcore/models.py:350
+msgid "组件文档（HTML格式）"
+msgstr ""
+
+#: esb/bkcore/models.py:370 esb/bkcore/models.py:371
+msgid "API文档"
+msgstr ""
+
+#: esb/bkcore/models.py:393
+msgid "分类名称"
+msgstr ""
+
+#: esb/bkcore/models.py:394
+msgid "优先级"
+msgstr ""
+
+#: esb/bkcore/models.py:394
+msgid "展示时，数字小的展示在前面"
+msgstr ""
+
+#: esb/bkcore/models.py:401 esb/bkcore/models.py:402
+msgid "系统文档分类"
+msgstr ""
+
+#: esb/bkcore/models.py:423
+msgid "蓝鲸应用编码"
+msgstr ""
+
+#: esb/bkcore/models.py:424
+msgid "API ID"
+msgstr ""
+
+#: esb/bkcore/models.py:425
+msgid "APP访问API过期时间"
+msgstr ""
+
+#: esb/bkcore/models.py:427
+msgid "APP最后访问时间"
+msgstr ""
+
+#: esb/bkcore/models.py:433 esb/bkcore/models.py:434
+msgid "APP API权限"
+msgstr ""
+
+#: esb/bkcore/models.py:442
+msgid "微信APPID"
+msgstr ""
+
+#: esb/bkcore/models.py:443
+msgid "凭证"
+msgstr ""
+
+#: esb/bkcore/models.py:444
+msgid "凭证过期时间"
+msgstr ""
+
+#: esb/bkcore/models.py:449 esb/bkcore/models.py:450
+msgid "微信公众号AccessToken"
+msgstr ""
+
+#: esb/common/decorators.py:29
+msgid "您没有访问权限，请联系系统管理员添加！"
+msgstr ""
+
+#: esb/configs/default.py:16
+msgctxt "menu"
+msgid "简介"
+msgstr ""
+
+#: esb/configs/default.py:21
+msgctxt "menu"
+msgid "系统管理"
+msgstr ""
+
+#: esb/configs/default.py:26
+msgctxt "menu"
+msgid "通道管理"
+msgstr ""
+
+#: esb/configs/default.py:31
+msgctxt "menu"
+msgid "自助接入"
+msgstr ""
+
+#: esb/configs/default.py:41
+msgctxt "menu"
+msgid "使用指南"
+msgstr ""
+
+#: esb/configs/default.py:46
+msgctxt "menu"
+msgid "API文档"
+msgstr ""
+
+#: esb/configs/default.py:62
+msgid "统一登录，管理用户登录验证，及用户信息"
+msgstr ""
+
+#: esb/configs/default.py:72
+msgid "配置平台是一款面向应用的CMDB，在ITIL体系里，CMDB是构建其它流程的基石，而在蓝鲸智云体系里，配置平台就扮演着基石的角色，为应用提供了各种运维场景的配置数据服务。"
+msgstr ""
+
+#: esb/configs/default.py:82
+msgid "作业平台（Job）是一套基于蓝鲸智云管控平台Agent管道之上的基础操作平台，具备大并发处理能力；除了支持脚本执行、文件拉取/分发、定时任务等一系列可实现的基础运维场景以外，还运用流程化的理念很好的将零碎的单个任务组装成一个作业流程；而每个任务都可做为一个原子节点，提供给其它系统和平台调度，实现调度自动化。"
+msgstr ""
+
+#: esb/configs/default.py:87
+msgid "消息管理，用于支持向用户发送多种类型的消息，包括邮件、短信、语音通知等"
+msgstr ""
+
+#: esb/configs/default.py:100
+msgctxt "doccategory"
+msgid "默认分类"
+msgstr ""
+
+#: esb/configs/default.py:106
+msgctxt "doccategory"
+msgid "基础用户服务"
+msgstr ""
+
+#: esb/configs/default.py:112
+msgctxt "doccategory"
+msgid "配置管理"
+msgstr ""
+
+#: esb/configs/default.py:118
+msgctxt "doccategory"
+msgid "主机管控"
+msgstr ""
+
+#: esb/configs/default.py:124
+msgctxt "doccategory"
+msgid "管理工具"
+msgstr ""
+
+#: user_center/decorators.py:29
+msgid "系统管理员未启用微信通知组件"
+msgstr ""
+
+#: user_center/decorators.py:31
+msgid "您已绑定微信，无需再绑定"
+msgstr ""
+
+#: user_center/views.py:57
+msgid "后台获取公众号二维码失败，请联系系统管理员检查微信配置"
+msgstr ""
+
+#: user_center/views.py:61 user_center/views.py:108
+msgid "创建记录失败，请联系系统管理员处理"
+msgstr ""
+
+#: user_center/views.py:93
+msgid "API请求异常，请联系管理员处理"
+msgstr ""
+
+#: user_center/views.py:123
+msgid "您没有权限，请联系系统管理员"
+msgstr ""
+
+#: user_center/views.py:129
+msgid "绑定失败，请联系系统管理员"
+msgstr ""
+
+#: user_center/views.py:134
+msgid "绑定出错，请联系系统管理员"
+msgstr ""
+
+#: user_center/weixin/core.py:170
+msgid "验证失败：signature参数不能为空"
+msgstr ""
+
+#: user_center/weixin/core.py:172
+msgid "验证失败：timestamp参数不能为空"
+msgstr ""
+
+#: user_center/weixin/core.py:174
+msgid "验证失败：nonce参数不能为空"
+msgstr ""
+
+#: user_center/weixin/core.py:178
+msgid "验证失败：signature错误"
+msgstr ""
+
+#: user_center/weixin/core.py:227
+msgid "绑定成功"
+msgstr ""
+
+#: user_center/weixin/utils.py:98
+msgid "不存在该微信二维码的扫描用户"
+msgstr ""
+
+#: templates/engine/external_server.html:76
+msgid "(一般不需要更改)"
+msgstr ""
+
+#: templates/base_center.html:70
+msgid "API网关"
+msgstr ""
+
+#: templates/engine/server.html:151
+msgid "Agent 端口"
+msgstr ""
+
+#: templates/engine/server.html:155
+msgid "App 端口"
+msgstr ""
+
+#: templates/engine/server.html:127
+msgid "Kubernetes（暂未开放）"
+msgstr ""
+
+#: templates/engine/external_server.html:75
+msgid "RabbitMQ服务可部署在任意一台服务器上，但需保证"
+msgstr ""
+
+#: templates/engine/external_server.html:74
+msgid "RabbitMQ服务是用来做应用后台任务（celery任务）的消息队列"
+msgstr ""
+
+#: templates/engine/server.html:98
+msgid "SSH 主机"
+msgstr ""
+
+#: templates/engine/server.html:125
+msgid "SSH 主机（Linux + Docker）"
+msgstr ""
+
+#: templates/engine/server.html:129
+msgid "SSH 主机：目标机器只需 sshd + docker，平台会通过 SSH 在上面构建镜像并启动容器"
+msgstr ""
+
+#: templates/engine/server.html:188
+msgid "SSH 密码"
+msgstr ""
+
+#: templates/engine/server.html:169
+msgid "SSH 用户"
+msgstr ""
+
+#: templates/engine/server.html:179
+msgid "SSH 私钥"
+msgstr ""
+
+#: templates/engine/server.html:165
+msgid "SSH 端口"
+msgstr ""
+
+#: templates/release/test_form.part:45
+msgid "[开发者中心-第三方服务]"
+msgstr ""
+
+#: templates/engine/server.html:101
+msgid "。启用新机器后，之后的部署都会在新机器上进行。"
+msgstr ""
+
+#: templates/release/test_form.part:84 templates/release/online_form.part:84
+msgid "一键部署"
+msgstr ""
+
+#: templates/base.html:147
+msgid "上一页"
+msgstr ""
+
+#: templates/base.html:148
+msgid "下一页"
+msgstr ""
+
+#: templates/release/offline_form.part:37 templates/release/home.html:134
+#: templates/release/home.html:138
+msgid "下架"
+msgstr ""
+
+#: templates/release/offline_form.part:5
+msgid "下架环境"
+msgstr ""
+
+#: templates/release/home.html:104
+msgid "下载本地安装包"
+msgstr ""
+
+#: templates/release/home.html:79
+msgid "与"
+msgstr ""
+
+#: templates/base_center.html:30
+msgid "个人信息"
+msgstr ""
+
+#: templates/app/list.html:38
+msgid "个应用"
+msgstr ""
+
+#: templates/base_center.html:50 templates/engine/server.html:6
+msgid "主机管理"
+msgstr ""
+
+#: templates/engine/server.html:96 templates/engine/server.html:122
+msgid "主机类型"
+msgstr ""
+
+#: templates/engine/external_server.html:72 templates/engine/server.html:94
+msgid "使用说明"
+msgstr ""
+
+#: templates/engine/server.html:137
+msgid "例如 10.0.0.5"
+msgstr ""
+
+#: templates/engine/external_server.html:53
+msgid "保存"
+msgstr ""
+
+#: templates/release/online_form.part:43
+msgid "修改bug"
+msgstr ""
+
+#: templates/app/list.html:38
+msgid "共"
+msgstr ""
+
+#: templates/base_center.html:42 templates/release/home.html:78
+msgid "内置应用"
+msgstr ""
+
+#: templates/engine/server.html:191
+msgid "凭据在保存时由应用引擎加密存储，页面上不会回显"
+msgstr ""
+
+#: templates/app/list.html:10
+msgid "创建应用"
+msgstr ""
+
+#: templates/app/list_table.part:6
+msgid "创建者"
+msgstr ""
+
+#: templates/app/list_table.part:53 templates/engine/external_server.html:58
+#: templates/engine/server.html:84
+msgid "删除"
+msgstr ""
+
+#: templates/engine/server.html:102
+msgid "删除主机"
+msgstr ""
+
+#: templates/engine/external_server.html:62
+msgid "刷新"
+msgstr ""
+
+#: templates/engine/server.html:82
+msgid "刷新：重新检测并更新状态"
+msgstr ""
+
+#: templates/engine/external_server.html:54 templates/engine/server.html:238
+msgid "取消"
+msgstr ""
+
+#: templates/engine/server.html:103
+msgid "只有管理员可以管理主机信息。"
+msgstr ""
+
+#: templates/engine/external_server.html:78
+msgid "只有管理员可以管理第三方服务信息"
+msgstr ""
+
+#: templates/engine/external_server.html:77
+msgid "只能添加一台RabbitMQ服务"
+msgstr ""
+
+#: templates/engine/server.html:69
+msgid "可用"
+msgstr ""
+
+#: templates/engine/server.html:65
+msgid "否"
+msgstr ""
+
+#: templates/engine/external_server.html:21 templates/engine/server.html:21
+#: templates/engine/server.html:100
+msgid "启用"
+msgstr ""
+
+#: templates/release/test_form.part:39
+msgid "启用celery"
+msgstr ""
+
+#: templates/release/test_form.part:43
+msgid "启用周期性任务"
+msgstr ""
+
+#: templates/release/test_form.part:14
+msgid "启用服务"
+msgstr ""
+
+#: templates/engine/server.html:80
+msgid "启用：先检测，通过后设为该类别当前生效的主机"
+msgstr ""
+
+#: templates/engine/external_server.html:75 templates/engine/server.html:96
+msgid "和"
+msgstr ""
+
+#: templates/engine/external_server.html:19 templates/engine/server.html:178
+msgid "密码"
+msgstr ""
+
+#: templates/app/list_table.part:9
+msgid "常用功能"
+msgstr ""
+
+#: templates/app/list_table.part:4
+msgid "应用ID"
+msgstr ""
+
+#: templates/base_center.html:36
+msgid "应用中心"
+msgstr ""
+
+#: templates/base_center.html:38
+msgid "应用创建"
+msgstr ""
+
+#: templates/app/list_table.part:5
+msgid "应用名称"
+msgstr ""
+
+#: templates/release/home.html:123
+msgid "应用已上线，请重新测试部署后，再进行正式部署"
+msgstr ""
+
+#: templates/release/home.html:125
+msgid "应用已下架，请重新测试部署后，再进行正式部署"
+msgstr ""
+
+#: templates/release/home.html:60
+msgid "应用未进行上线部署或者已经下架，访问入口关闭！"
+msgstr ""
+
+#: templates/release/home.html:34
+msgid "应用未进行测试部署或者已经下架，访问入口关闭！"
+msgstr ""
+
+#: templates/release/home.html:138
+msgid "应用未部署或者已下架，不能进行下架操作"
+msgstr ""
+
+#: templates/release/home.html:127
+msgid "应用未部署，请测试部署后，再进行正式部署"
+msgstr ""
+
+#: templates/release/home.html:89
+msgid "应用正在“下架”，请稍后进行其他操作！"
+msgstr ""
+
+#: templates/release/home.html:87
+msgid "应用正在“正式部署”，请稍后进行其他操作！"
+msgstr ""
+
+#: templates/release/home.html:85
+msgid "应用正在“测试部署”，请稍后进行其他操作！"
+msgstr ""
+
+#: templates/base.html:12 templates/base.html:51 templates/base.html:54
+msgid "开发中心"
+msgstr ""
+
+#: templates/release/home.html:100
+msgid "开发框架代码&配置修改"
+msgstr ""
+
+#: templates/engine/server.html:71
+msgid "异常"
+msgstr ""
+
+#: templates/base_center.html:39 templates/app/list.html:9
+msgid "我的应用"
+msgstr ""
+
+#: templates/app/list.html:24
+msgid "搜索"
+msgstr ""
+
+#: templates/app/list.html:18
+msgid "搜索：按ID、名称、创建者"
+msgstr ""
+
+#: templates/engine/external_server.html:22 templates/engine/server.html:23
+msgid "操作"
+msgstr ""
+
+#: templates/engine/server.html:182
+msgid "数据目录"
+msgstr ""
+
+#: templates/base_center.html:62
+msgid "新手指南"
+msgstr ""
+
+#: templates/engine/server.html:65
+msgid "是"
+msgstr ""
+
+#: templates/release/online_form.part:31
+msgid "是否显示新特性"
+msgstr ""
+
+#: templates/app/list.html:22
+msgid "显示已下架应用"
+msgstr ""
+
+#: templates/release/online_form.part:29
+msgid "显示新特性"
+msgstr ""
+
+#: templates/release/online_form.part:35
+msgid "更新特性"
+msgstr ""
+
+#: templates/release/home.html:93
+msgid "最近操作"
+msgstr ""
+
+#: templates/engine/server.html:135
+msgid "服务器 IP"
+msgstr ""
+
+#: templates/engine/server.html:73
+msgid "未检测"
+msgstr ""
+
+#: templates/release/test_form.part:45
+msgid "未注册激活第三方服务: Rabbitmq. 无法启用celery和周期性任务."
+msgstr ""
+
+#: templates/release/test_form.part:53 templates/release/online_form.part:54
+msgid "构建方式"
+msgstr ""
+
+#: templates/base.html:149
+msgid "正在努力加载数据..."
+msgstr ""
+
+#: templates/release/home.html:19 templates/release/home.html:45
+msgid "正在运行"
+msgstr ""
+
+#: templates/app/list_table.part:64
+msgid "正式地址"
+msgstr ""
+
+#: templates/engine/server.html:63 templates/engine/server.html:143
+msgid "正式服务器"
+msgstr ""
+
+#: templates/release/home.html:121 templates/release/home.html:123
+#: templates/release/home.html:125 templates/release/home.html:127
+msgid "正式部署"
+msgstr ""
+
+#: templates/engine/server.html:89
+msgid "没有主机信息"
+msgstr ""
+
+#: templates/engine/external_server.html:68
+msgid "没有第三方服务信息"
+msgstr ""
+
+#: templates/base.html:71
+msgid "注销"
+msgstr ""
+
+#: templates/engine/server.html:101
+msgid "测试 / 正式环境分别只能启用一台主机"
+msgstr ""
+
+#: templates/app/list_table.part:58
+msgid "测试地址"
+msgstr ""
+
+#: templates/engine/server.html:63 templates/engine/server.html:142
+msgid "测试服务器"
+msgstr ""
+
+#: templates/engine/server.html:225
+msgid "测试结果"
+msgstr ""
+
+#: templates/engine/server.html:235
+msgid "测试连接"
+msgstr ""
+
+#: templates/engine/server.html:78
+msgid "测试连接：只检测 SSH / docker / 磁盘 / 端口，不改变启用状态"
+msgstr ""
+
+#: templates/engine/server.html:11 templates/engine/server.html:114
+msgid "添加主机"
+msgstr ""
+
+#: templates/engine/external_server.html:11
+msgid "添加第三方服务"
+msgstr ""
+
+#: templates/engine/external_server.html:60
+msgid "激活"
+msgstr ""
+
+#: templates/app/list_table.part:18
+msgid "点击更换logo"
+msgstr ""
+
+#: templates/release/home.html:180 templates/release/home.html:182
+msgid "点击查看详情"
+msgstr ""
+
+#: templates/release/test_form.part:63 templates/release/online_form.part:64
+msgid "目标主机上的绝对路径，例如 /data/uploads/demo.tar"
+msgstr ""
+
+#: templates/engine/external_server.html:17
+msgid "端口"
+msgstr ""
+
+#: templates/engine/server.html:19
+msgid "端口 / 连接"
+msgstr ""
+
+#: templates/engine/external_server.html:75
+msgid "端口未被占用"
+msgstr ""
+
+#: templates/engine/external_server.html:76
+msgid "端口默认"
+msgstr ""
+
+#: templates/base_center.html:55
+msgid "第三方服务"
+msgstr ""
+
+#: templates/engine/external_server.html:6
+msgid "第三方服务信息"
+msgstr ""
+
+#: templates/engine/external_server.html:20 templates/engine/server.html:20
+#: templates/engine/server.html:139
+msgid "类别"
+msgstr ""
+
+#: templates/engine/server.html:17
+msgid "类型"
+msgstr ""
+
+#: templates/engine/external_server.html:56 templates/engine/server.html:77
+msgid "编辑"
+msgstr ""
+
+#: templates/engine/server.html:190
+msgid "编辑时留空表示不修改已有凭据"
+msgstr ""
+
+#: templates/engine/server.html:211
+msgid "编辑时留空表示不修改已有配置"
+msgstr ""
+
+#: templates/release/offline_form.part:56
+msgid "获取下架信息失败！"
+msgstr ""
+
+#: templates/release/online_form.part:102
+msgid "获取正式部署信息失败！"
+msgstr ""
+
+#: templates/release/test_form.part:102
+msgid "获取测试部署信息失败！"
+msgstr ""
+
+#: templates/engine/server.html:175
+msgid "认证方式"
+msgstr ""
+
+#: templates/release/online_form.part:37 templates/release/online_form.part:45
+msgid "请输入内容..."
+msgstr ""
+
+#: templates/engine/external_server.html:40
+msgid "请输入密码"
+msgstr ""
+
+#: templates/engine/external_server.html:31
+msgid "请输入服务器IP"
+msgstr ""
+
+#: templates/engine/external_server.html:37
+msgid "请输入用户名"
+msgstr ""
+
+#: templates/engine/external_server.html:34
+msgid "请输入端口"
+msgstr ""
+
+#: templates/engine/external_server.html:43
+msgid "请选择服务器类型"
+msgstr ""
+
+#: templates/release/home.html:9
+msgid "运行状态"
+msgstr ""
+
+#: templates/engine/server.html:99
+msgid "连接测试"
+msgstr ""
+
+#: templates/engine/server.html:219
+msgid "选填"
+msgstr ""
+
+#: templates/app/list_table.part:50
+msgid "部署"
+msgstr ""
+
+#: templates/release/test_form.part:6 templates/release/online_form.part:21
+msgid "部署版本"
+msgstr ""
+
+#: templates/app/list.html:21
+msgid "隐藏已下架应用"
+msgstr ""
+
+#: templates/engine/server.html:96
+msgid "，平台直接通过 SSH 在上面构建镜像、启动容器。"
+msgstr ""
+
+#: templates/engine/server.html:97
+msgid "：Agent 端口是 PaaSAgent 的启动端口，App 服务端口是 agent 容器内 nginx 的端口。这是升级前就有的方式，行为没有变化。"
+msgstr ""
+
+#: templates/engine/server.html:102
+msgid "：删除后无法再在该机器上部署应用；已部署的容器需要先下架。"
+msgstr ""
+
+#: templates/engine/server.html:99
+msgid "：只做检测不改变启用状态，会检查 SSH 登录、docker 版本、磁盘剩余和端口段占用。"
+msgstr ""
+
+#: templates/engine/server.html:96
+msgid "：同一台机器只能是一种类型。PaaSAgent 需要预装 agent；SSH 主机只需要"
+msgstr ""
+
+#: templates/engine/server.html:98
+msgid "：平台会在该主机上用 docker 启动应用容器，端口由平台从 17000-17999 自动分配并绑定到内网 IP；入口转发仍由本平台的 nginx 完成，主机上不需要装 nginx。请确保该主机的 docker 可用、数据目录可写，且本平台能通过 SSH 访问它。"
+msgstr ""
+
+#: templates/engine/server.html:100
+msgid "：点击时会先做一次同样的检测，通过后把这台主机设为该类别当前生效的主机；检测不通过会直接提示原因，不会启用。"
+msgstr ""
+
+#: templates/guide/newbie.html:81
+msgid "(应用ID)"
+msgstr ""
+
+#: templates/guide/newbie.html:81
+msgid "(应用TOKEN)"
+msgstr ""
+
+#: templates/app/list_tip.part:10
+msgid "1 创建应用"
+msgstr ""
+
+#: templates/app/list_tip.part:14
+msgid "2 应用部署"
+msgstr ""
+
+#: templates/guide/newbie.html:118
+msgid "Django数据库操作"
+msgstr ""
+
+#: templates/guide/newbie.html:122
+msgid "Migration的使用（"
+msgstr ""
+
+#: templates/guide/newbie.html:77
+msgid "Python开发框架（2.0.0）："
+msgstr ""
+
+#: templates/guide/newbie.html:81
+msgid "config/__init__.py 文件"
+msgstr ""
+
+#: templates/guide/newbie.html:85
+msgid "config/__init__.py 文件: BK_URL 的值设置为:"
+msgstr ""
+
+#: templates/guide/newbie.html:102
+msgid "config/default.py 文件：CELERY_IMPORTS（添加celery任务模块）"
+msgstr ""
+
+#: templates/guide/newbie.html:100
+msgid "config/default.py 文件：IS_USE_CELERY的值设置为:"
+msgstr ""
+
+#: templates/guide/newbie.html:101
+msgid "config/dev.py 文件：BROKER_URL（请创建本地开发的 celery消息队列，并修改配置信息，推荐使用 RabbitMQ）"
+msgstr ""
+
+#: templates/guide/newbie.html:87
+msgid "config/dev.py 文件：DATABASES（请创建本地开发数据库，并修改配置信息）;"
+msgstr ""
+
+#: templates/guide/newbie.html:89
+msgid "config/prod.py 文件：DATABASES（请创建正式环境数据库，并修改配置信息）。"
+msgstr ""
+
+#: templates/guide/newbie.html:88
+msgid "config/stag.py 文件：DATABASES（请创建测试环境数据库，并修改配置信息）;"
+msgstr ""
+
+#: templates/base_app.html:27
+msgid "《 返回我的应用"
+msgstr ""
+
+#: templates/release/record.html:7 templates/saas/record.html:20
+msgid "上线记录"
+msgstr ""
+
+#: templates/release/release_flow.part:34
+msgid "上线部署失败"
+msgstr ""
+
+#: templates/release/release_flow.part:32
+msgid "上线部署成功"
+msgstr ""
+
+#: templates/release/release_flow.part:42
+msgid "下架失败"
+msgstr ""
+
+#: templates/saas/offline.html:29
+msgid "下架应用"
+msgstr ""
+
+#: templates/release/release_flow.part:40
+msgid "下架成功"
+msgstr ""
+
+#: templates/guide/newbie.html:168
+msgid "下架操作：系统将应用代码从您选择的环境上撤销部署，届时用户将无法访问该应用，但是该应用的数据库依然保留。"
+msgstr ""
+
+#: templates/release/record.html:8 templates/saas/record.html:21
+msgid "下架记录"
+msgstr ""
+
+#: templates/resource/index.html:23
+msgid "下载"
+msgstr ""
+
+#: templates/account/profile.html:19 templates/account/profile_modify.html:3
+msgid "中文名："
+msgstr ""
+
+#: templates/release/home.html:94
+msgid "于"
+msgstr ""
+
+#: templates/app/create_detail.part:77
+msgid "仓库地址"
+msgstr ""
+
+#: templates/app/create_detail.part:62
+msgid "代码仓库"
+msgstr ""
+
+#: templates/app/info.html:126
+msgid "代码仓库："
+msgstr ""
+
+#: templates/release/version.html:32
+msgid "修复BUG："
+msgstr ""
+
+#: templates/account/profile.html:39
+msgid "修改个人信息"
+msgstr ""
+
+#: templates/app_env/home.html:27
+msgid "值"
+msgstr ""
+
+#: templates/release/record.html:5 templates/saas/record.html:19
+msgid "全部记录"
+msgstr ""
+
+#: templates/release/test_form.part:66
+msgid "内网无法访问外网依赖源时，建议在本地构建好镜像后用“导入”或“直接使用已有镜像”。"
+msgstr ""
+
+#: templates/saas/list_table.part:49 templates/saas/list_table.part:59
+msgid "内置应用运行时由安装脚本以容器方式管理，请使用 saas-ce-install.sh / opsany-ce-update.sh 升级"
+msgstr ""
+
+#: templates/app/info.html:36
+msgid "创建者："
+msgstr ""
+
+#: templates/app/info.html:156 templates/saas/info.html:79
+msgid "删除应用"
+msgstr ""
+
+#: templates/home/index.html:135
+msgid "加载更多"
+msgstr ""
+
+#: templates/release/home.html:79
+msgid "升级/维护请使用"
+msgstr ""
+
+#: templates/saas/release.html:65
+msgid "升级请使用"
+msgstr ""
+
+#: templates/release/test_form.part:89 templates/release/online_form.part:90
+msgid "升级请使用 saas-ce-install.sh / opsany-ce-update.sh。"
+msgstr ""
+
+#: templates/base_app.html:60
+msgid "发布历史"
+msgstr ""
+
+#: templates/release/version.html:12
+msgid "发布日期："
+msgstr ""
+
+#: templates/release/version.html:11
+msgid "发布者："
+msgstr ""
+
+#: templates/saas/info.html:11 templates/saas/record.html:12
+msgid "发布记录"
+msgstr ""
+
+#: templates/base_app.html:58 templates/app/info.html:3
+msgid "发布部署"
+msgstr ""
+
+#: templates/app_env/home.html:26
+msgid "变量名"
+msgstr ""
+
+#: templates/app_env/home.html:88
+msgid "变量名和变量的值均以大小写英文字母，数字或者下划线组成，变量名最大长度为50字符，值的最大长度为1000字符。"
+msgstr ""
+
+#: templates/app/info.html:162
+msgid "只有创建人能删除该应用，请在删除前与其他同事提前沟通，确定"
+msgstr ""
+
+#: templates/app/info.html:164
+msgid "只有开发中的应用才能删除，提测和上线过的应用不能删除！"
+msgstr ""
+
+#: templates/saas/info.html:85
+msgid "只有未部署的应用才能删除，已部署过的应用不能删除！"
+msgstr ""
+
+#: templates/app_env/home.html:82
+msgid "同一个变量, 仅允许配置到"
+msgstr ""
+
+#: templates/guide/newbie.html:127 templates/guide/newbie.html:136
+msgid "在django的models.py中建立数据库模型后，执行manage.py makemigrations yourappname;"
+msgstr ""
+
+#: templates/guide/newbie.html:138
+msgid "在工程中新增app，只需再次执行2—4的步骤即可;"
+msgstr ""
+
+#: templates/app_env/home.html:83
+msgid "在您的应用中可以执行"
+msgstr ""
+
+#: templates/app/info.html:129
+msgid "地址："
+msgstr ""
+
+#: templates/base_app.html:50 templates/app/info.html:22
+#: templates/saas/info.html:9 templates/saas/info.html:16
+#: templates/saas/record.html:10
+msgid "基本信息"
+msgstr ""
+
+#: templates/guide/newbie.html:82
+msgid "基本信息 中可以查看到这两个值的信息）;"
+msgstr ""
+
+#: templates/app/create.html:8
+msgid "基本信息填写"
+msgstr ""
+
+#: templates/app/list_tip.part:11
+msgid "填写应用信息，创建应用"
+msgstr ""
+
+#: templates/guide/newbie.html:68
+msgid "填写应用基本注册信息（应用 ID、代码仓库信息等）;"
+msgstr ""
+
+#: templates/release/record_list.part:23
+msgid "失败"
+msgstr ""
+
+#: templates/release/offline_form.part:43 templates/saas/offline.html:53
+msgid "如需停止运行，请使用 docker stop / docker rm 处理对应容器。"
+msgstr ""
+
+#: templates/guide/newbie.html:18
+msgid "安装环境"
+msgstr ""
+
+#: templates/home/index.html:115
+msgid "完成"
+msgstr ""
+
+#: templates/app/info.html:143
+msgid "密码："
+msgstr ""
+
+#: templates/home/index.html:12
+msgid "工作台 | OpsAny"
+msgstr ""
+
+#: templates/app/info.html:137
+msgid "帐号："
+msgstr ""
+
+#: templates/account/profile.html:37
+msgid "常用操作："
+msgstr ""
+
+#: templates/account/profile.html:31 templates/account/profile_modify.html:13
+msgid "常用邮箱："
+msgstr ""
+
+#: templates/home/index.html:141
+msgid "常用链接"
+msgstr ""
+
+#: templates/app/create_detail.part:7
+msgid "应用 ID"
+msgstr ""
+
+#: templates/base_app.html:34
+msgid "应用 ID&nbsp&nbsp："
+msgstr ""
+
+#: templates/app/info.html:33
+msgid "应用 ID："
+msgstr ""
+
+#: templates/app/info.html:13 templates/saas/info.html:19
+msgid "应用ID："
+msgstr ""
+
+#: templates/app/info.html:16
+msgid "应用TOKEN："
+msgstr ""
+
+#: templates/guide/newbie.html:121
+msgid "应用使用Django自带的Migration来管理数据库。Migration是django自带的同步models和数据库的数据迁移工具，Migration能够检测对models的更改并同步到数据库。"
+msgstr ""
+
+#: templates/app/create.html:14
+msgid "应用创建失败，请重新填写！错误信息："
+msgstr ""
+
+#: templates/app/create_detail.part:26
+msgid "应用名称，长度小于20个字符。"
+msgstr ""
+
+#: templates/base_app.html:30 templates/app/info.html:39
+#: templates/saas/info.html:22
+msgid "应用名称："
+msgstr ""
+
+#: templates/release/online_form.part:7
+msgid "应用已上线，请重新测试部署后，再执行正式部署操作！"
+msgstr ""
+
+#: templates/release/online_form.part:10
+msgid "应用已下架，请重新测试部署后，再执行正式部署操作！"
+msgstr ""
+
+#: templates/base_app.html:40
+msgid "应用未上线或已下架"
+msgstr ""
+
+#: templates/base_app.html:39
+msgid "应用未提测或已下架"
+msgstr ""
+
+#: templates/release/online_form.part:13
+msgid "应用未进行测试部署，请测试部署后，再执行正式部署操作！"
+msgstr ""
+
+#: templates/app/create_detail.part:36
+msgid "应用简要介绍，长度小于30个字符。"
+msgstr ""
+
+#: templates/base_app.html:48
+msgid "应用管理"
+msgstr ""
+
+#: templates/base_app.html:56
+msgid "应用部署"
+msgstr ""
+
+#: templates/guide/newbie.html:164
+msgid "应用部署”"
+msgstr ""
+
+#: templates/home/index.html:38 templates/home/index.html:109
+msgid "应用面板"
+msgstr ""
+
+#: templates/base.html:136
+msgid "建议LOGO大小为100px*100px"
+msgstr ""
+
+#: templates/app_env/home.html:89
+msgid "开发框架: 可以使用变量"
+msgstr ""
+
+#: templates/release/home.html:101
+msgid "开发框架代码 & 配置修改"
+msgstr ""
+
+#: templates/app/info.html:52
+msgid "开发语言："
+msgstr ""
+
+#: templates/guide/newbie.html:36 templates/guide/newbie.html:114
+msgid "开发项目"
+msgstr ""
+
+#: templates/release/online_form.part:66
+msgid "当前正式环境主机类型："
+msgstr ""
+
+#: templates/release/test_form.part:65
+msgid "当前测试环境主机类型："
+msgstr ""
+
+#: templates/saas/info.html:49
+msgid "当前版本信息"
+msgstr ""
+
+#: templates/saas/offline.html:36
+msgid "当前部署文件："
+msgstr ""
+
+#: templates/saas/offline.html:58
+msgid "当前部署版本："
+msgstr ""
+
+#: templates/account/profile.html:64 templates/account/profile.html:70
+#: templates/account/profile_modify.html:5
+#: templates/account/profile_modify.html:10
+#: templates/account/profile_modify.html:15
+msgid "必填"
+msgstr ""
+
+#: templates/base_app.html:38
+msgid "快捷入口："
+msgstr ""
+
+#: templates/app_env/home.html:81
+msgid "您可以设置应用运行时的环境变量，在进行"
+msgstr ""
+
+#: templates/release/home.html:194
+msgid "您访问的应用信息不存在！"
+msgstr ""
+
+#: templates/app/list_tip.part:3
+msgid "您还没有应用，"
+msgstr ""
+
+#: templates/saas/list_table.part:72
+msgid "您还没有相关应用信息"
+msgstr ""
+
+#: templates/release/record_list.part:21
+msgid "成功"
+msgstr ""
+
+#: templates/app_env/home.html:82
+msgid "或者"
+msgstr ""
+
+#: templates/app_env/home.html:82
+msgid "所有环境(包含正式/测试)"
+msgstr ""
+
+#: templates/guide/newbie.html:125
+msgid "执行 manage.py migrate;"
+msgstr ""
+
+#: templates/guide/newbie.html:134
+msgid "执行 manage.py migrate（作用是在数据库中创建django自带的表，包括django_migrations的表，用来存放数据库的变更历史）;"
+msgstr ""
+
+#: templates/guide/newbie.html:126
+msgid "执行 manage.py startapp yourappname、添加yourappname到config/default.py文件\"INSTALLED_APPS_CUSTOM\"中;"
+msgstr ""
+
+#: templates/guide/newbie.html:135
+msgid "执行 manage.py startapp yourappname、添加yourappname到config/settings_custom.py文件\"INSTALLED_APPS_CUSTOM\"中;"
+msgstr ""
+
+#: templates/guide/newbie.html:128
+msgid "执行manage.py migrate yourappname。"
+msgstr ""
+
+#: templates/guide/newbie.html:150
+msgid "执行python manage.py runserver 127.0.0.1:8000 启动项目;"
+msgstr ""
+
+#: templates/home/index.html:13 templates/home/index.html:14
+msgid "技术运营中台"
+msgstr ""
+
+#: templates/home/index.html:113
+msgid "排序"
+msgstr ""
+
+#: templates/release/record.html:6
+msgid "提测记录"
+msgstr ""
+
+#: templates/saas/list.html:17
+msgid "搜索：按ID、名称"
+msgstr ""
+
+#: templates/release/record_list.part:6
+msgid "操作人"
+msgstr ""
+
+#: templates/app_env/home.html:81
+msgid "操作时会生效。"
+msgstr ""
+
+#: templates/release/record_list.part:8
+msgid "操作时间"
+msgstr ""
+
+#: templates/release/record_list.part:5
+msgid "操作类型"
+msgstr ""
+
+#: templates/release/record_list.part:7
+msgid "操作结果"
+msgstr ""
+
+#: templates/app/create_detail.part:81
+msgid "支持以下协议：http(s)://, git://"
+msgstr ""
+
+#: templates/app/list_tip.part:16
+msgid "支持应用下架"
+msgstr ""
+
+#: templates/app/list_tip.part:15
+msgid "支持部署到测试、正式两个环境"
+msgstr ""
+
+#: templates/saas/offline.html:64 templates/saas/info.html:61
+msgid "文件大小："
+msgstr ""
+
+#: templates/account/profile.html:59
+msgid "新密码："
+msgstr ""
+
+#: templates/resource/index.html:32
+msgid "无可用资源"
+msgstr ""
+
+#: templates/app/info.html:149
+msgid "显示密码"
+msgstr ""
+
+#: templates/release/version.html:39
+msgid "暂无bug信息"
+msgstr ""
+
+#: templates/release/version.html:24
+msgid "暂无特性信息"
+msgstr ""
+
+#: templates/guide/newbie.html:139
+msgid "更改models.py的内容，只需执行manage.py makemigrations yourappname和 manage.py migrate yourappname即可。"
+msgstr ""
+
+#: templates/release/version.html:17
+msgid "更新特性："
+msgstr ""
+
+#: templates/release/home.html:94
+msgid "最近操作："
+msgstr ""
+
+#: templates/app_env/home.html:74
+msgid "未设置环境变量"
+msgstr ""
+
+#: templates/guide/newbie.html:146
+msgid "本地启动项目"
+msgstr ""
+
+#: templates/guide/newbie.html:50
+msgid "本地开发环境安装"
+msgstr ""
+
+#: templates/guide/newbie.html:54
+msgid "本地开发环境搭建教程"
+msgstr ""
+
+#: templates/guide/newbie.html:149
+msgid "本地配置host：127.0.0.1 dev.xxx.xxx（注意：必须与PaaS平台主站在同一个一级域名）;"
+msgstr ""
+
+#: templates/resource/index.html:25
+msgid "查看文档"
+msgstr ""
+
+#: templates/guide/newbie.html:122
+msgid "查看详细使用"
+msgstr ""
+
+#: templates/saas/release.html:46
+msgid "正在上传..."
+msgstr ""
+
+#: templates/release/release_flow.part:15
+msgid "正在上线部署中不能返回"
+msgstr ""
+
+#: templates/release/release_flow.part:18
+msgid "正在下架中不能返回"
+msgstr ""
+
+#: templates/release/record_list.part:26
+msgid "正在处理..."
+msgstr ""
+
+#: templates/release/release_flow.part:12
+msgid "正在测试部署中不能返回"
+msgstr ""
+
+#: templates/release/release_flow.part:16
+msgid "正在进行上线部署，请稍候..."
+msgstr ""
+
+#: templates/release/release_flow.part:19
+msgid "正在进行下架操作，请稍候..."
+msgstr ""
+
+#: templates/release/release_flow.part:13
+msgid "正在进行测试部署，请稍候..."
+msgstr ""
+
+#: templates/app/info.html:94
+msgid "正式地址："
+msgstr ""
+
+#: templates/guide/newbie.html:167
+msgid "正式部署：将应用代码在正式环境上进行部署，部署成功后就可以在正式环境中使用您的应用。"
+msgstr ""
+
+#: templates/guide/newbie.html:137
+msgid "步骤（3）执行成功后再执行manage.py migrate yourappname ，这时候数据库中已经建立了您定义的表;"
+msgstr ""
+
+#: templates/saas/record.html:26
+msgid "没有记录"
+msgstr ""
+
+#: templates/app/info.html:9
+msgid "注册信息"
+msgstr ""
+
+#: templates/guide/newbie.html:90
+msgid "注意："
+msgstr ""
+
+#: templates/guide/newbie.html:130 templates/guide/newbie.html:141
+msgid "注意： 必须按上面的步骤顺序执行，在执行第（1）步时最好不要加入自己的app，除非您保证自己的app已经有migration的initial文件。"
+msgstr ""
+
+#: templates/guide/newbie.html:56
+msgid "注意：应用测试、正式部署时会自动安装运行环境，并部署应用"
+msgstr ""
+
+#: templates/app/list_tip.part:6
+msgid "流程介绍："
+msgstr ""
+
+#: templates/app/info.html:89
+msgid "测试地址："
+msgstr ""
+
+#: templates/guide/newbie.html:90
+msgid "测试环境 和 正式环境 的数据库需要对 AppServer 授权"
+msgstr ""
+
+#: templates/app_env/home.html:81 templates/release/home.html:117
+msgid "测试部署"
+msgstr ""
+
+#: templates/release/release_flow.part:26
+msgid "测试部署失败"
+msgstr ""
+
+#: templates/release/release_flow.part:24
+msgid "测试部署成功"
+msgstr ""
+
+#: templates/guide/newbie.html:166
+msgid "测试部署：将应用代码在测试环境上进行部署，部署成功后就可以在测试环境中使用您的应用。"
+msgstr ""
+
+#: templates/app_env/home.html:20
+msgid "添加变量"
+msgstr ""
+
+#: templates/guide/newbie.html:95
+msgid "添加并激活 AppServer"
+msgstr ""
+
+#: templates/app/info.html:116
+msgid "源代码管理信息"
+msgstr ""
+
+#: templates/guide/newbie.html:54
+msgid "点击了解"
+msgstr ""
+
+#: templates/guide/newbie.html:79
+msgid "点击克隆OpsAny开发框架代码"
+msgstr ""
+
+#: templates/guide/newbie.html:67
+msgid "点击左侧导航中的“我的应用”，在页面右上角点击“创建应用”；"
+msgstr ""
+
+#: templates/saas/list_table.part:7
+msgid "版本"
+msgstr ""
+
+#: templates/release/version.html:10
+msgid "版本号："
+msgstr ""
+
+#: templates/base_app.html:51 templates/app_env/home.html:11
+msgid "环境变量"
+msgstr ""
+
+#: templates/app_env/home.html:87
+msgid "环境变量名都以\"BKAPP_\"为前缀，您输入名字时不需要输入前缀。"
+msgstr ""
+
+#: templates/release/online_form.part:67
+msgid "生产环境默认使用已有镜像，避免在线上机器上拉代码构建。"
+msgstr ""
+
+#: templates/app_env/home.html:28
+msgid "生效环境"
+msgstr ""
+
+#: templates/account/profile.html:13
+msgid "用户名："
+msgstr ""
+
+#: templates/home/index.html:80 templates/home/index.html:145
+#: templates/account/profile.html:47
+msgid "用户管理"
+msgstr ""
+
+#: templates/account/profile.html:45
+msgid "用户管理："
+msgstr ""
+
+#: templates/app/create_detail.part:14
+msgid "由小写英文字母、连接符(-)或数字组成，长度为3~16个字符, 并且以字母开头。"
+msgstr ""
+
+#: templates/account/profile.html:68
+msgid "确认密码："
+msgstr ""
+
+#: templates/guide/newbie.html:79
+msgid "示例："
+msgstr ""
+
+#: templates/app/list_tip.part:3
+msgid "立即创建"
+msgstr ""
+
+#: templates/home/index.html:90 templates/home/index.html:92
+msgid "绑定微信"
+msgstr ""
+
+#: templates/account/profile.html:25 templates/account/profile_modify.html:8
+msgid "联系电话："
+msgstr ""
+
+#: templates/guide/newbie.html:99
+msgid "若需要使用 celery，请修改以下配置："
+msgstr ""
+
+#: templates/home/index.html:87
+msgid "解绑微信"
+msgstr ""
+
+#: templates/app_env/home.html:89
+msgid "设置容器最大内存, 值为整数, 单位M。"
+msgstr ""
+
+#: templates/guide/newbie.html:151
+msgid "访问http://dev.xxx.xxx:8000/ 即可进行本地开发调试。"
+msgstr ""
+
+#: templates/app/info.html:85 templates/saas/info.html:28
+#: templates/saas/list_table.part:65
+msgid "访问地址"
+msgstr ""
+
+#: templates/saas/info.html:32
+msgid "访问地址："
+msgstr ""
+
+#: templates/app_env/home.html:85
+msgid "访问您设置的环境变量."
+msgstr ""
+
+#: templates/release/offline_form.part:42 templates/saas/offline.html:52
+msgid "该应用为内置应用，不支持在界面上部署或下架。"
+msgstr ""
+
+#: templates/release/test_form.part:88 templates/release/online_form.part:89
+#: templates/saas/release.html:64
+msgid "该应用为内置应用，运行时由安装脚本以容器方式管理，不支持在界面上部署。"
+msgstr ""
+
+#: templates/release/home.html:78
+msgid "该应用为内置应用，运行时由安装脚本以容器方式管理，界面上不提供部署与下架操作。"
+msgstr ""
+
+#: templates/app_env/home.html:29
+msgid "说明"
+msgstr ""
+
+#: templates/saas/release.html:48
+msgid "请先选择要部署的文件"
+msgstr ""
+
+#: templates/saas/info.html:83
+msgid "请在删除前与其他同事提前沟通，确定"
+msgstr ""
+
+#: templates/account/profile.html:65
+msgid "请输入密码，长度在8-20个字符，可支持数字、字母以及!@#$%^*()_-+=，必须保证密码包含大小写字母和数字"
+msgstr ""
+
+#: templates/app/create_detail.part:42
+msgid "负责人"
+msgstr ""
+
+#: templates/app/create_detail.part:56
+msgid "负责人可以管理、部署该应用"
+msgstr ""
+
+#: templates/app/info.html:59
+msgid "负责人："
+msgstr ""
+
+#: templates/app/create_detail.part:85
+msgid "账号"
+msgstr ""
+
+#: templates/release/release_flow.part:12
+#: templates/release/release_flow.part:15
+#: templates/release/release_flow.part:18
+#: templates/release/release_flow.part:22
+#: templates/release/release_flow.part:30
+#: templates/release/release_flow.part:38
+msgid "返回上一层"
+msgstr ""
+
+#: templates/base.html:106
+msgid "返回底部"
+msgstr ""
+
+#: templates/base.html:103
+msgid "返回顶部"
+msgstr ""
+
+#: templates/release/home.html:94
+msgid "进行"
+msgstr ""
+
+#: templates/release/record_list.part:9
+msgid "选择参数"
+msgstr ""
+
+#: templates/saas/release.html:41
+msgid "选择文件"
+msgstr ""
+
+#: templates/app/create_detail.part:73
+msgid "通过Git方式获取应用代码"
+msgstr ""
+
+#: templates/guide/newbie.html:63
+msgid "通过以下几个步骤来创建您的应用"
+msgstr ""
+
+#: templates/saas/release.html:30
+msgid "部署应用"
+msgstr ""
+
+#: templates/release/home.html:83
+msgid "部署操作"
+msgstr ""
+
+#: templates/saas/info.html:55 templates/saas/release.html:39
+msgid "部署文件："
+msgstr ""
+
+#: templates/saas/release.html:105
+msgid "部署日志："
+msgstr ""
+
+#: templates/saas/info.html:52
+msgid "部署版本："
+msgstr ""
+
+#: templates/guide/newbie.html:42 templates/guide/newbie.html:161
+msgid "部署项目"
+msgstr ""
+
+#: templates/saas/offline.html:77 templates/saas/info.html:70
+msgid "配置信息："
+msgstr ""
+
+#: templates/guide/newbie.html:30 templates/guide/newbie.html:75
+msgid "配置修改"
+msgstr ""
+
+#: templates/account/profile.html:40
+msgid "重置密码"
+msgstr ""
+
+#: templates/release/test_form.part:61 templates/release/online_form.part:62
+msgid "镜像地址，例如 registry.opsany.cn/opsany-app/"
+msgstr ""
+
+#: templates/app/info.html:160
+msgid "非创建人不允许删除应用，如需删除请联系创建人。"
+msgstr ""
+
+#: templates/app/info.html:49
+msgid "首次上线："
+msgstr ""
+
+#: templates/app/info.html:46
+msgid "首次提测："
+msgstr ""
+
+#: templates/release/home.html:30 templates/release/home.html:35
+#: templates/release/home.html:56 templates/release/home.html:61
+msgid "马上访问"
+msgstr ""
+
+#: templates/guide/newbie.html:82
+msgid "（开发中心 -> 点击应用ID ->"
+msgstr ""
+
+#: templates/guide/newbie.html:122
+msgid "）方法如下:"
+msgstr ""
+
+#: templates/guide/newbie.html:79
+msgid "，将框架代码放到自己的代码仓库中，并按以下提示修改："
+msgstr ""
+
+#: templates/base.html:153
+msgid "创建应用失败，请稍后重试"
+msgstr ""
+
+#: templates/base.html:152
+msgid "正在创建应用，请稍后..."
+msgstr ""
+
+#: templates/base.html:151
+msgid "负责人，可选多个"
+msgstr ""
+
+#: scripts/wrap_cjk.py:80 scripts/wrap_cjk.py:82 scripts/wrap_cjk.py:93
+msgid "%s"
+msgstr ""
+
+#: scripts/extract_mako_i18n.py:9 scripts/extract_mako_i18n.py:42
+#: scripts/wrap_cjk.py:4 scripts/wrap_cjk.py:88
+msgid "..."
+msgstr ""
+
+#: release/constants.py:86
+msgid "APP上线"
+msgstr ""
+
+#: release/constants.py:87
+msgid "APP下架"
+msgstr ""
+
+#: release/constants.py:83
+msgid "APP创建"
+msgstr ""
+
+#: release/constants.py:85
+msgid "APP提测"
+msgstr ""
+
+#: release/constants.py:43
+msgid "SVN代码初始化"
+msgstr ""
+
+#: release/constants.py:35
+msgid "上线"
+msgstr ""
+
+#: common/context_processors.py:24
+msgid "保存成功"
+msgstr ""
+
+#: release/constants.py:45
+msgid "初始化APP代码"
+msgstr ""
+
+#: release/constants.py:46 release/constants.py:84
+msgid "删除APP"
+msgstr ""
+
+#: release/constants.py:41
+msgid "基本信息注册"
+msgstr ""
+
+#: templates/base_app.html:71
+msgid "基本信息管理"
+msgstr ""
+
+#: release/constants.py:34
+msgid "提测"
+msgstr ""
+
+#: release/constants.py:42
+msgid "数据库创建"
+msgstr ""
+
+#: release/constants.py:44
+msgid "数据库授权"
+msgstr ""
+
+#: templates/base_center.html:72
+msgid "使用指南"
+msgstr ""
+
+#: templates/base_center.html:67
+msgid "简介"
+msgstr ""
+
+#: templates/base_center.html:69
+msgid "系统管理"
+msgstr ""
+
+#: templates/base_center.html:70
+msgid "通道管理"
+msgstr ""
+
+#: templates/base_center.html:47
+msgid "平台设置"
+msgstr ""
+
+#: esb/apps/api_docs/templates/api_docs/system_api_base.html:467
+msgid "API列表"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:170
+#: esb/apps/manager/templates/manager/channel/list.html:172
+#: esb/apps/manager/templates/manager/buffet_comp/list.html:54
+#: esb/apps/manager/templates/manager/buffet_comp/list.html:55
+msgid "API地址"
+msgstr ""
+
+#: esb/apps/api_docs/templates/api_docs/index.html:133
+msgid "API查询"
+msgstr ""
+
+#: esb/mainsite/templates/mainsite/base.html:7
+#: esb/mainsite/templates/mainsite/base.html:8
+msgid "API网关 | 技术运营中台"
+msgstr ""
+
+#: esb/mainsite/templates/mainsite/base.html:6
+msgid "API网关 | 数字化运维平台"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:32
+msgid "API网关接入方式简述"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:20
+msgid "API网关简介"
+msgstr ""
+
+#: esb/mainsite/templates/mainsite/base.html:105
+msgid "esb/img/logo_esb_01.png"
+msgstr ""
+
+#: esb/mainsite/templates/mainsite/base.html:106
+msgid "esb/img/logo_esb_02.png"
+msgstr ""
+
+#: esb/configs/default.py:118
+msgid "主机管控"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/system/edit.html:19
+msgid "修改系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/edit.html:9
+msgid "修改通道"
+msgstr ""
+
+#: esb/apps/bootstrapform/templates/bootstrapform/field.html:61
+#: esb/apps/bootstrapform/templates/bootstrapform/field.html:66
+msgid "创建新系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/edit.html:31
+msgid "变量值"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:83
+msgid "在线自助接入流程"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:35
+msgid "在线自助接入：通过在线配置接口信息，提供API服务。适用于将HTTP协议、无需特殊处理的接口，直接对接的场景。"
+msgstr ""
+
+#: esb/configs/default.py:106
+msgid "基础用户服务"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:186
+#: esb/apps/manager/templates/manager/buffet_comp/list.html:67
+msgid "复制到剪贴板"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:74
+#: esb/apps/manager/templates/manager/index.html:104
+msgid "完成接入"
+msgstr ""
+
+#: esb/mainsite/templates/mainsite/base.html:105
+msgid "工作台"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:154
+msgid "已关闭"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/helpers/buffet_tab.html:8
+msgid "已接入"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:107
+#: esb/apps/manager/templates/manager/system/list.html:74
+msgid "帮助"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:26
+#: esb/apps/manager/templates/manager/channel/edit.html:71
+msgid "开启请求频率限制"
+msgstr ""
+
+#: esb/apps/api_docs/templates/api_docs/index.html:136
+msgid "快速查找接口"
+msgstr ""
+
+#: esb/apps/api_docs/templates/api_docs/system_api_base.html:467
+msgid "总数"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/system/list.html:65
+msgid "您还没有相关组件系统信息"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:200
+msgid "您还没有相关组件通道信息"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/list.html:83
+msgid "您还没有相关自助接入API信息"
+msgstr ""
+
+#: esb/apps/api_docs/templates/api_docs/system_api_base.html:432
+msgid "所有系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:67
+msgid "按指令`重启服务`"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/edit.html:91
+#: esb/apps/manager/templates/manager/system/edit.html:50
+msgid "提交修改"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/system/add.html:28
+#: esb/apps/manager/templates/manager/system/edit.html:28
+msgid "文档分类"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:27
+msgid "更多内容请查看"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:111
+#: esb/apps/manager/templates/manager/system/list.html:78
+msgid "更多详情请查看"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:135
+msgid "更新时间"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:31
+#: esb/apps/manager/templates/manager/channel/edit.html:76
+msgid "最大请求数"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:45
+msgid "根据需求编码组件逻辑"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:38
+#: esb/apps/manager/templates/manager/channel/edit.html:83
+msgid "每个蓝鲸应用"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:34
+#: esb/apps/manager/templates/manager/channel/edit.html:79
+msgid "每分钟"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:35
+#: esb/apps/manager/templates/manager/channel/edit.html:80
+msgid "每小时"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:33
+#: esb/apps/manager/templates/manager/channel/edit.html:78
+msgid "每秒"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:54
+#: esb/apps/manager/templates/manager/index.html:91
+msgid "注册系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/apply.html:15
+#: esb/apps/manager/templates/manager/buffet_comp/edit.html:15
+msgid "注册配置"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:98
+msgid "添加API配置"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/apply.html:72
+#: esb/apps/manager/templates/manager/buffet_comp/edit.html:73
+msgid "添加一行"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/system/add.html:19
+msgid "添加新系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:9
+msgid "添加新通道"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/system/list.html:33
+msgid "添加系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:61
+msgid "添加组件通道"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:85
+msgid "添加通道"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:90
+msgid "点击`系统管理`，注册API所属系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:53
+msgid "点击`系统管理`，注册组件所属系统"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:97
+msgid "点击`自助接入`，配置API及对接接口的信息"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:60
+msgid "点击`通道管理`，注册编码的组件信息"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/helpers/buffet_tab.html:14
+msgid "申请接入"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/edit.html:52
+msgid "确认修改"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:46
+#: esb/apps/manager/templates/manager/system/add.html:48
+#: esb/apps/manager/templates/manager/system/add_system_tmpl.html:23
+msgid "确认添加"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/apply.html:51
+msgid "确认申请"
+msgstr ""
+
+#: esb/configs/default.py:124
+msgid "管理工具"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/system/list.html:25
+msgid "系统列表"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/system/list.html:46
+msgid "系统负责人"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:38
+msgid "组件编码接入流程"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:34
+msgid "组件编码接入：编码组件逻辑，并通过注册系统以及组件通道，提供API服务。适用于需自定义处理逻辑的场景。"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:77
+msgid "组件通道列表"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:46
+msgid "编码具体组件逻辑"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/apply.html:30
+#: esb/apps/manager/templates/manager/buffet_comp/edit.html:31
+msgid "请求发出前"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/buffet_comp/apply.html:40
+#: esb/apps/manager/templates/manager/buffet_comp/edit.html:41
+msgid "请求目的地"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:97
+#: esb/apps/manager/templates/manager/channel/list.html:134
+msgid "请求路径"
+msgstr ""
+
+#: esb/apps/api_docs/templates/api_docs/system_api_index.html:18
+msgid "资源名称"
+msgstr ""
+
+#: esb/apps/api_docs/templates/api_docs/system_api_index.html:19
+msgid "资源描述"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:21
+#: esb/apps/manager/templates/manager/buffet_comp/base.html:14
+msgid "跳转到使用指南"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/list.html:177
+msgid "跳转到浏览器"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:39
+msgid "跳转到组件编码介绍"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:84
+msgid "跳转到自助接入介绍"
+msgstr ""
+
+#: esb/configs/default.py:112
+msgid "配置管理"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/index.html:68
+msgid "重启服务"
+msgstr ""
+
+#: esb/apps/manager/templates/manager/channel/add.html:38
+#: esb/apps/manager/templates/manager/channel/edit.html:83
+msgid "频率限制维度"
+msgstr ""
+
+#: account/views.py:103
+msgid "不支持的界面语言"
+msgstr ""
+
+#: templates/base.html:314
+msgid "两次输入的新密码不一致"
+msgstr ""
+
+#: templates/base.html:318
+msgid "中文名只能包含数字、字母、中文汉字、下划线，长度在1-16个字符"
+msgstr ""
+
+#: templates/base.html:319
+msgid "仅支持中国大陆手机号码（11位数字）"
+msgstr ""
+
+#: templates/base.html:321
+msgid "保存失败，请稍后重试"
+msgstr ""
+
+#: templates/base.html:315
+msgid "密码重置成功"
+msgstr ""
+
+#: templates/base.html:317
+msgid "用户信息修改成功"
+msgstr ""
+
+#: templates/account/profile.html:37
+msgid "界面语言："
+msgstr ""
+
+#: templates/base.html:320
+msgid "请输入正确的邮箱格式"
+msgstr ""
+
+#: templates/account/profile.html:45
+msgid "默认跟随登录时选择的语言，修改后页面会自动刷新。"
+msgstr ""
+
+#: templates/release/home.html:261
+msgid "测试"
+msgstr ""
+
+#: templates/release/home.html:225
+msgid "该应用为内置应用，不支持在界面上部署或下架"
+msgstr ""
+
+#: templates/home/overview.html:499
+msgid "API 网关"
+msgstr ""
+
+#: templates/base.html:350
+msgid "个人设置"
+msgstr ""
+
+#: templates/home/overview.html:421
+msgid "主机"
+msgstr ""
+
+#: templates/home/overview.html:405
+msgid "主机总数"
+msgstr ""
+
+#: templates/home/overview.html:477
+msgid "从开发框架开始"
+msgstr ""
+
+#: templates/home/overview.html:453
+msgid "内置"
+msgstr ""
+
+#: templates/home/overview.html:463
+msgid "创建一个"
+msgstr ""
+
+#: templates/home/overview.html:484
+msgid "十分钟跑通第一个应用"
+msgstr ""
+
+#: templates/home/overview.html:425
+msgid "容器化部署，无需安装代理"
+msgstr ""
+
+#: templates/home/overview.html:372
+msgid "已注册的应用"
+msgstr ""
+
+#: templates/home/overview.html:364
+msgid "应用"
+msgstr ""
+
+#: templates/home/overview.html:401
+msgid "应用引擎"
+msgstr ""
+
+#: templates/home/overview.html:368
+msgid "应用总数"
+msgstr ""
+
+#: templates/home/overview.html:388
+msgid "开发者自行创建的应用"
+msgstr ""
+
+#: templates/home/overview.html:463
+msgid "开始吧"
+msgstr ""
+
+#: templates/home/overview.html:470
+msgid "快捷开始"
+msgstr ""
+
+#: templates/home/overview.html:500
+msgid "接入与托管 API"
+msgstr ""
+
+#: templates/home/overview.html:508
+msgid "更多"
+msgstr ""
+
+#: templates/home/overview.html:441
+msgid "最近创建的应用"
+msgstr ""
+
+#: templates/home/overview.html:507
+msgid "最近部署动态"
+msgstr ""
+
+#: templates/home/overview.html:442
+msgid "查看全部"
+msgstr ""
+
+#: templates/base_center.html:32 templates/home/overview.html:351
+msgid "概览"
+msgstr ""
+
+#: templates/home/overview.html:352
+msgid "欢迎回来"
+msgstr ""
+
+#: templates/home/overview.html:396
+msgid "正式环境正在运行"
+msgstr ""
+
+#: templates/home/overview.html:433
+msgid "测试与正式环境的部署次数"
+msgstr ""
+
+#: templates/home/overview.html:380
+msgid "由安装脚本注册，界面不提供部署"
+msgstr ""
+
+#: templates/home/overview.html:492
+msgid "登记部署用的服务器"
+msgstr ""
+
+#: templates/home/overview.html:417
+msgid "老版本代理式部署"
+msgstr ""
+
+#: templates/home/overview.html:455
+msgid "自建"
+msgstr ""
+
+#: templates/home/overview.html:384
+msgid "自建应用"
+msgstr ""
+
+#: templates/home/overview.html:429
+msgid "近 7 天部署"
+msgstr ""
+
+#: templates/home/overview.html:463
+msgid "还没有应用，"
+msgstr ""
+
+#: templates/home/overview.html:352
+msgid "这里是开发中心，下面是你当前环境的应用与运行概况。"
+msgstr ""
+
+#: templates/base.html:353
+msgid "退出登录"
+msgstr ""
+
+#: templates/base.html:669 templates/base.html:670
+msgid "展开菜单"
+msgstr ""
+
+#: templates/base.html:538 templates/base.html:669 templates/base.html:670
+msgid "折叠菜单"
+msgstr ""
+
+#: templates/base.html
+msgid "开发框架"
+msgstr ""
+
+#: templates/base.html
+msgid "官方文档"
+msgstr ""
+
+#: app/views.py
+msgid "负责人[%s]不存在，请重新选择"
+msgstr ""
+
+#: templates/base_center.html
+msgid "《 返回内置应用"
+msgstr ""
+
+#: templates/base_center.html
+msgid "返回"
+msgstr ""
+
+#: templates/base_center.html
+msgid "返回内置应用"
+msgstr ""

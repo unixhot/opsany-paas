@@ -1,19 +1,33 @@
 # Base Image
-FROM registry.cn-beijing.aliyuncs.com/opsany/python:3.12.4-alpine3.20
+FROM registry.cn-beijing.aliyuncs.com/opsany/python:3.12.14-slim-bookworm
 
 # Install PATH
 RUN mkdir -p /opt/opsany/logs && mkdir /etc/supervisord.d
 
-# Install Gcc
-RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories \
-    && apk add --no-cache gcc g++ make libffi-dev openssl-dev zlib-dev jpeg-dev \
-    && pip --no-cache-dir install supervisor -i http://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com
+# Install System Dependencies
+#   - bookworm 的 apt 源是 deb822 格式 /etc/apt/sources.list.d/debian.sources，
+#     替换路径写错会静默失效（仍能 update，只是走官方源）
+#   - 🔴 supervisor 只用 apt 装的那份：Python 3.12 的 slim 镜像没有 pkg_resources，
+#     pip 装 supervisor 会覆盖 /usr/bin/supervisord → 容器启动即
+#     ModuleNotFoundError: No module named 'pkg_resources'
+#   - pkg-config + libmariadb-dev：mysqlclient 2.x 编译需要
+#   - libssl-dev / libffi-dev / zlib1g-dev / libjpeg-dev / libpcre3-dev：
+#     uWSGI、cffi、Pillow 编译需要
+#   - tzdata：ENV TZ 要生效必须装它，slim 镜像默认不带
+#   - 与 opsany-saas-*（22 个仓库统一 3.12.14-slim-bookworm）的安装清单保持一致
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources \
+    && sed -i 's/security.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get update && apt-get -y install build-essential pkg-config supervisor libmariadb-dev libffi-dev libssl-dev zlib1g-dev libjpeg-dev libpcre3-dev tzdata net-tools telnet iputils-ping openssh-client openssl vim procps lsof \
+    && apt-get clean && rm -rf /var/lib/apt/lists/* \
+    && echo '    StrictHostKeyChecking no' >> /etc/ssh/ssh_config
 
 # Add paas
 ADD ./paas /opt/opsany/paas
 
 # Pip Install
 RUN pip --no-cache-dir install -r /opt/opsany/paas/appengine/requirements.txt -i http://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com
+
+ENV TZ="Asia/Shanghai"
 
 #Supervisord config
 ADD supervisord.conf /etc/supervisord.conf

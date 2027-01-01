@@ -21,6 +21,12 @@ rule_files:
   # - "first_rules.yml"
   # - "second_rules.yml"
 
+# 按主机生成的独立抓取任务（每台开启 basic auth 的实例一个 job）。
+# basic_auth 是 job 级配置，无法通过 label 下发，只能一个实例一个 job 文件。
+# 需要 Prometheus 2.43+。
+scrape_config_files:
+  - "/etc/prometheus/scrape_jobs/*.yml"
+
 # A scrape configuration containing exactly one endpoint to scrape:
 # Here it's Prometheus itself.
 scrape_configs:
@@ -41,1079 +47,252 @@ scrape_configs:
 #    static_configs:
 #      - targets: ["LOCAL_IP:9100"]
 
-  - job_name: 'consul-prometheus'  # 从consul读取主机信息
-    consul_sd_configs:
-    - server: 'PROM_CONSUL_SERVER:8500'  # 配置consul服务，PROM_CONSUL_SERVER只需填入域名或IP地址
-      token: CONSUL_TOKEN
-      services: []
-    relabel_configs:
-      # 新增：如果 tags 中包含 blackbox_ 开头的标签，则丢弃
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_.*
-        action: drop
-      - regex: __meta_consul_service_metadata_(.+) # 添加meta的重新匹配，Mate数据为Labels标签
-        action: labelmap   #
-      - source_labels: [__meta_consul_service_id]  # 过滤consul自测服务数据 consul 127.0.0.1:8300
-        regex: ^(consul)
-        action: drop
-      - source_labels: [__meta_consul_service_metadata_endwith]  # 过滤scrape, 此为自定义的exporter
-        regex: ^(scrape)
-        action: drop
-
-  - job_name: consul-prometheus-scrape  # 自定义Exporter 通过参数获取不同实例exporter指标
+  - job_name: 'host'  # 主机与容器监控，目标由管控平台写入 targets/host.json（file_sd）
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/host.json'
+        refresh_interval: 30s
+  - job_name: custom-exporter  # 自定义Exporter（云监控插件）按参数抓不同实例
     scrape_interval: 15s
     scrape_timeout: 5s
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500' # 修改你consul服务所在的ip地址
-        token: CONSUL_TOKEN
-        refresh_interval: 15s
-        services: []
-    metrics_path: /scrape # 监控多实例时要把/metrics自定义为/scrape
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/custom-exporter.json'
+        refresh_interval: 30s
+    metrics_path: /scrape # 插件提供 /scrape?target=实例标识
     relabel_configs:
-      - regex: __meta_consul_service_metadata_(.+) # 添加meta的重新匹配，Mate数据为Labels标签
-        action: labelmap   #
-      - source_labels: ['__meta_consul_service']
-        regex: "consul"  # 过滤consul自测服务数据 consul 127.0.0.1:8300
-        action: drop
-      - source_labels: ['__meta_consul_service_metadata_endwith']  # 将endwith=scrape匹配出来作为自定义传参配置
-        regex: "scrape"
-        action: keep
-      - source_labels: ['__meta_consul_service_metadata_instance']  # 定义endpoint的参数 target=instance
+      # __address__ 是插件自身地址（file_sd 的 targets），要抓哪个实例由 instance 决定：
+      # 插件的 /scrape 接口按实例唯一标识去连真实目标，所以参数取 instance 而不是地址
+      - source_labels: [instance]
         target_label: __param_target
+
+  # ==================== 数据库 / 中间件 / Web（未开认证） ====================
+  # 一个类型一个 job：抓取参数一致（15s、/metrics），差别只在地址与标签。
+  # 开了 basic auth 的实例不在这里，由 scrape_jobs/ 下各自的独立 job 抓。
+  - job_name: mysql
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/mysql.json'
+        refresh_interval: 30s
+  - job_name: redis
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/redis.json'
+        refresh_interval: 30s
+  - job_name: mongodb
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/mongodb.json'
+        refresh_interval: 30s
+  - job_name: elasticsearch
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/elasticsearch.json'
+        refresh_interval: 30s
+  - job_name: etcd
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/etcd.json'
+        refresh_interval: 30s
+  - job_name: rabbitmq
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/rabbitmq.json'
+        refresh_interval: 30s
+  - job_name: consul
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/consul.json'
+        refresh_interval: 30s
+  - job_name: kafka
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/kafka.json'
+        refresh_interval: 30s
+  - job_name: nginx
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/nginx.json'
+        refresh_interval: 30s
 
   # ==================== Blackbox 探测任务（按频率拆分） ====================
-  # 说明：每个协议支持 1m,5m,10m,15m,20m,30m 六种频率，通过 Consul 标签区分
-  # 标签格式：blackbox_<协议>_<频率>，例如 blackbox_http_1m, blackbox_tcp_5m 等
-  # 动态 Blackbox 地址：优先使用 Consul Meta 中的 blackbox_addr，若缺失则回退到 PROM_CONSUL_SERVER:9115
+  # 只有两样东西是 job 级配置：
+  #   · scrape_interval —— 频率不同必须拆 job（1/5/10/15/20/30 分钟 → 6 个）
+  #   · metrics_path / params —— 这里只保留 /probe，module 由 target 标签传入
+  # 所以协议不拆 job：http / tcp / icmp / grpc / ssh 共用同一个 job，
+  # 各自的 module（http_2xx、tcp_connect …）通过 file_sd 的 module 标签
+  # 经 relabel 传给 __param_module。
+  # 原实现 6 协议 × 6 频率 = 36 个 job，其中 30 个是同一份配置的复制。
+  # 目标从 targets/blackbox_<频率>.json 读，由管控平台按任务生成。
 
-  # ---------- 1. HTTP GET 探测 ----------
-  - job_name: "consul-blackbox_http_1m"
+  - job_name: "blackbox_1m"
     scrape_interval: 1m
     metrics_path: /probe
     params:
-      module: [http_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
+      module: [http_2xx]   # 兜底：blackbox 没有默认 module，缺参数会直接报错
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/blackbox_1m.json'
+        refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_1m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
+      # 探测目标（完整 URL 或 host:port）先挪到参数位，__address__ 随后指向 exporter
+      - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
+      # module 来自 file_sd 的标签；缺失时不覆盖，沿用上面的兜底值
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
+      - target_label: __address__
+        replacement: LOCAL_IP:9115
 
-  - job_name: "consul-blackbox_http_5m"
+  - job_name: "blackbox_5m"
     scrape_interval: 5m
     metrics_path: /probe
     params:
-      module: [http_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
+      module: [http_2xx]   # 兜底：blackbox 没有默认 module，缺参数会直接报错
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/blackbox_5m.json'
+        refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_5m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
+      # 探测目标（完整 URL 或 host:port）先挪到参数位，__address__ 随后指向 exporter
+      - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
+      # module 来自 file_sd 的标签；缺失时不覆盖，沿用上面的兜底值
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
+      - target_label: __address__
+        replacement: LOCAL_IP:9115
 
-  - job_name: "consul-blackbox_http_10m"
+  - job_name: "blackbox_10m"
     scrape_interval: 10m
     metrics_path: /probe
     params:
-      module: [http_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
+      module: [http_2xx]   # 兜底：blackbox 没有默认 module，缺参数会直接报错
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/blackbox_10m.json'
+        refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_10m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
+      # 探测目标（完整 URL 或 host:port）先挪到参数位，__address__ 随后指向 exporter
+      - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
+      # module 来自 file_sd 的标签；缺失时不覆盖，沿用上面的兜底值
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
+      - target_label: __address__
+        replacement: LOCAL_IP:9115
 
-  - job_name: "consul-blackbox_http_15m"
+  - job_name: "blackbox_15m"
     scrape_interval: 15m
     metrics_path: /probe
     params:
-      module: [http_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
+      module: [http_2xx]   # 兜底：blackbox 没有默认 module，缺参数会直接报错
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/blackbox_15m.json'
+        refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_15m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
+      # 探测目标（完整 URL 或 host:port）先挪到参数位，__address__ 随后指向 exporter
+      - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
+      # module 来自 file_sd 的标签；缺失时不覆盖，沿用上面的兜底值
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
+      - target_label: __address__
+        replacement: LOCAL_IP:9115
 
-  - job_name: "consul-blackbox_http_20m"
+  - job_name: "blackbox_20m"
     scrape_interval: 20m
     metrics_path: /probe
     params:
-      module: [http_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
+      module: [http_2xx]   # 兜底：blackbox 没有默认 module，缺参数会直接报错
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/blackbox_20m.json'
+        refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_20m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
+      # 探测目标（完整 URL 或 host:port）先挪到参数位，__address__ 随后指向 exporter
+      - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
+      # module 来自 file_sd 的标签；缺失时不覆盖，沿用上面的兜底值
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
+      - target_label: __address__
+        replacement: LOCAL_IP:9115
 
-  - job_name: "consul-blackbox_http_30m"
+  - job_name: "blackbox_30m"
     scrape_interval: 30m
     metrics_path: /probe
     params:
-      module: [http_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
+      module: [http_2xx]   # 兜底：blackbox 没有默认 module，缺参数会直接报错
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/targets/blackbox_30m.json'
+        refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_30m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
+      # 探测目标（完整 URL 或 host:port）先挪到参数位，__address__ 随后指向 exporter
+      - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
+      # module 来自 file_sd 的标签；缺失时不覆盖，沿用上面的兜底值
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
+      - target_label: __address__
+        replacement: LOCAL_IP:9115
 
-  # ---------- 2. HTTP POST 探测 ----------
-  - job_name: "consul-blackbox_http_post_1m"
-    scrape_interval: 1m
-    metrics_path: /probe
+  # ==================== SNMP 网络设备采集 ====================
+  # 目标由管控平台在纳管/修改网络设备时写入 /etc/prometheus/snmp_targets/*.json（file_sd）。
+  # 为什么用 file_sd 而不是 consul：SNMP 设备不是「一机一个 exporter」，
+  # 而是由 snmp_exporter 按 target 参数远程采集，标签（厂商模块 / 凭据档案）
+  # 必须能随设备增删即时生效，file_sd 的 refresh_interval 正好满足。
+  - job_name: 'snmp'
+    scrape_interval: 60s
+    scrape_timeout: 30s
+    metrics_path: /snmp
     params:
-      module: [http_post_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
+      auth: ['opsany_v2']
+      module: ['if_mib']
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/snmp_targets/*.json'
+        refresh_interval: 60s
     relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_post_1m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
+      # 目标地址（设备 IP）转成 snmp_exporter 的 target 参数，并作为 instance 标签
+      - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_http_post_5m"
-    scrape_interval: 5m
-    metrics_path: /probe
-    params:
-      module: [http_post_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_post_5m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_http_post_10m"
-    scrape_interval: 10m
-    metrics_path: /probe
-    params:
-      module: [http_post_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_post_10m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_http_post_15m"
-    scrape_interval: 15m
-    metrics_path: /probe
-    params:
-      module: [http_post_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_post_15m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_http_post_20m"
-    scrape_interval: 20m
-    metrics_path: /probe
-    params:
-      module: [http_post_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_post_20m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_http_post_30m"
-    scrape_interval: 30m
-    metrics_path: /probe
-    params:
-      module: [http_post_2xx]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_http_post_30m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  # ---------- 3. TCP 端口探测 ----------
-  - job_name: "consul-blackbox_tcp_1m"
-    scrape_interval: 1m
-    metrics_path: /probe
-    params:
-      module: [tcp_connect]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_tcp_1m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_tcp_5m"
-    scrape_interval: 5m
-    metrics_path: /probe
-    params:
-      module: [tcp_connect]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_tcp_5m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_tcp_10m"
-    scrape_interval: 10m
-    metrics_path: /probe
-    params:
-      module: [tcp_connect]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_tcp_10m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_tcp_15m"
-    scrape_interval: 15m
-    metrics_path: /probe
-    params:
-      module: [tcp_connect]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_tcp_15m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_tcp_20m"
-    scrape_interval: 20m
-    metrics_path: /probe
-    params:
-      module: [tcp_connect]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_tcp_20m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_tcp_30m"
-    scrape_interval: 30m
-    metrics_path: /probe
-    params:
-      module: [tcp_connect]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_tcp_30m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  # ---------- 4. ICMP Ping 探测 ----------
-  - job_name: "consul-blackbox_icmp_1m"
-    scrape_interval: 1m
-    metrics_path: /probe
-    params:
-      module: [icmp]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_icmp_1m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_icmp_5m"
-    scrape_interval: 5m
-    metrics_path: /probe
-    params:
-      module: [icmp]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_icmp_5m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_icmp_10m"
-    scrape_interval: 10m
-    metrics_path: /probe
-    params:
-      module: [icmp]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_icmp_10m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_icmp_15m"
-    scrape_interval: 15m
-    metrics_path: /probe
-    params:
-      module: [icmp]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_icmp_15m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_icmp_20m"
-    scrape_interval: 20m
-    metrics_path: /probe
-    params:
-      module: [icmp]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_icmp_20m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_icmp_30m"
-    scrape_interval: 30m
-    metrics_path: /probe
-    params:
-      module: [icmp]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_icmp_30m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address]
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  # ---------- 5. gRPC 探测 ----------
-  - job_name: "consul-blackbox_grpc_1m"
-    scrape_interval: 1m
-    metrics_path: /probe
-    params:
-      module: [grpc]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_grpc_1m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_grpc_5m"
-    scrape_interval: 5m
-    metrics_path: /probe
-    params:
-      module: [grpc]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_grpc_5m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_grpc_10m"
-    scrape_interval: 10m
-    metrics_path: /probe
-    params:
-      module: [grpc]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_grpc_10m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_grpc_15m"
-    scrape_interval: 15m
-    metrics_path: /probe
-    params:
-      module: [grpc]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_grpc_15m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_grpc_20m"
-    scrape_interval: 20m
-    metrics_path: /probe
-    params:
-      module: [grpc]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_grpc_20m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_grpc_30m"
-    scrape_interval: 30m
-    metrics_path: /probe
-    params:
-      module: [grpc]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_grpc_30m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  # ---------- 6. SSH Banner 探测 ----------
-  - job_name: "consul-blackbox_ssh_1m"
-    scrape_interval: 1m
-    metrics_path: /probe
-    params:
-      module: [ssh_banner]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_ssh_1m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_ssh_5m"
-    scrape_interval: 5m
-    metrics_path: /probe
-    params:
-      module: [ssh_banner]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_ssh_5m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_ssh_10m"
-    scrape_interval: 10m
-    metrics_path: /probe
-    params:
-      module: [ssh_banner]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_ssh_10m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_ssh_15m"
-    scrape_interval: 15m
-    metrics_path: /probe
-    params:
-      module: [ssh_banner]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_ssh_15m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_ssh_20m"
-    scrape_interval: 20m
-    metrics_path: /probe
-    params:
-      module: [ssh_banner]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_ssh_20m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
-
-  - job_name: "consul-blackbox_ssh_30m"
-    scrape_interval: 30m
-    metrics_path: /probe
-    params:
-      module: [ssh_banner]
-    consul_sd_configs:
-      - server: 'PROM_CONSUL_SERVER:8500'
-        token: CONSUL_TOKEN
-        services: []
-    relabel_configs:
-      - source_labels: [__meta_consul_tags]
-        regex: .*blackbox_ssh_30m.*
-        action: keep
-      - regex: __meta_consul_service_metadata_(.+)
-        action: labelmap
-      - source_labels: [__meta_consul_service_address, __meta_consul_service_port]
-        separator: ":"
-        target_label: __param_target
-      - source_labels: [__param_target]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_instance]
-        target_label: instance
-      - source_labels: [__meta_consul_service_metadata_blackbox_addr]
-        target_label: __address__
-      - source_labels: [__address__]
-        regex: '^$'
-        target_label: __address__
-        replacement: PROM_CONSUL_SERVER:9115
+      # file_sd 里的 snmp_module / snmp_auth 覆盖默认的 module / auth
+      - source_labels: [snmp_module]
+        regex: (.+)
+        target_label: __param_module
+      - source_labels: [snmp_auth]
+        regex: (.+)
+        target_label: __param_auth
+      # 设备名与类型作为标签，面板按 device_type 过滤时用得上
+      - source_labels: [snmp_name]
+        regex: (.+)
+        target_label: device_name
+      - source_labels: [snmp_type]
+        regex: (.+)
+        target_label: device_type
+      # 真正要抓的地址是 snmp_exporter 本身，设备 IP 只作为参数
+      - target_label: __address__
+        replacement: LOCAL_IP:9116

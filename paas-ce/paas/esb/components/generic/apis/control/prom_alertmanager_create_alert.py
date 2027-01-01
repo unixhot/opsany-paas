@@ -13,6 +13,8 @@ class PromAlertmanagerCreateAlert(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("Alertmanager创建告警") }}
+
     ### 功能描述
 
     Alertmanager创建告警
@@ -27,7 +29,19 @@ class PromAlertmanagerCreateAlert(Component):
     | prom_id | str | 是    |  prom ID |
     | alerts | list(json) | 是    | 告警信息 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "alerts": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +52,15 @@ class PromAlertmanagerCreateAlert(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_alertmanager_create_alert/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "alerts": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

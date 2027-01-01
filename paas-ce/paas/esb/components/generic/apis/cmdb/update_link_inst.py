@@ -13,6 +13,8 @@ class UpdateLinkInst(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新关联关系") }}
+
     ### 功能描述
 
     更新连接关系
@@ -35,7 +37,25 @@ class UpdateLinkInst(Component):
 
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "api_from": "xxx",
+        "code": "xxx",
+        "model_code": "xxx",
+        "model_code_name": "xxx",
+        "field_code": "xxx",
+        "target_code_list": "xxx",
+        "target_code": "xxx",
+        "method": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -46,6 +66,15 @@ class UpdateLinkInst(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/update_link_inst/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "api_from": "xxx", "code": "xxx", "model_code": "xxx", "model_code_name": "xxx", "field_code": "xxx", "target_code_list": "xxx", "target_code": "xxx", "method": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

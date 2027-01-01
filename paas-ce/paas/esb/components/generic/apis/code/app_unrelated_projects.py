@@ -12,6 +12,8 @@ class AppUnrelatedProjects(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取未关联仓库") }}
+
     ### 功能描述
 
     获取未关联仓库
@@ -28,7 +30,13 @@ class AppUnrelatedProjects(Component):
     | search_data | str | 否 | 要查找的关键词 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/code/app_unrelated_projects/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&app_name=xxx&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +46,13 @@ class AppUnrelatedProjects(Component):
         "data": []
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/code/app_unrelated_projects/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&app_name=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

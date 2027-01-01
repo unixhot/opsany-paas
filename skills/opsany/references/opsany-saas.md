@@ -1,5 +1,9 @@
 # OpsAny SAAS应用架构
 
+> **适用版本**：OpsAny 2.0.0+（容器部署为默认方式）
+> **最后更新**：2026-10　|　对应工具集：opsany-mcp-server 2.3.x
+> 本文为背景资料，**与 [SKILL.md](../SKILL.md) 冲突时以 SKILL.md 为准**。
+
 OpsAny SaaS应用是基于PaaS平台构建的各个独立的平台，可以使用PaaSAgent进行部署，也可以单独使用容器进行部署。
 
 - 使用PaaSAgent部署SaaS平台（目前已经被弃用，仅用于开发和测试环境。）

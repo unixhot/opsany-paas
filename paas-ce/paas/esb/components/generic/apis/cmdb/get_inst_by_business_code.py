@@ -13,6 +13,8 @@ class GetInstByBusinessCode(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("根据业务CODE获取实例信息") }}
+
     ### 功能描述
 
     通过业务code获取其所有的主机列表
@@ -29,7 +31,13 @@ class GetInstByBusinessCode(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_inst_by_business_code/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code1=xxx&code2=xxx&code3=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -49,6 +57,13 @@ class GetInstByBusinessCode(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_inst_by_business_code/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code1=xxx&code2=xxx&code3=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

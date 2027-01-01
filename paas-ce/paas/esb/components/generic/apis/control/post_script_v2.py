@@ -13,6 +13,8 @@ class PostScriptV2(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("执行脚本V2,在cmdb实例绑定的主机上执行") }}
+
     ### 功能描述
 
     执行脚本V2,在cmdb实例绑定的主机上执行
@@ -54,6 +56,15 @@ class PostScriptV2(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_script_v2/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "instances": "xxx", "script_url": "xxx", "args": "xxx", "run_user": "xxx", "timeout": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

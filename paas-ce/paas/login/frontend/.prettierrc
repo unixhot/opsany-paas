@@ -18,6 +18,5 @@
 	"trailingComma": "es5",
 	"useTabs": true,
 	"embeddedLanguageFormatting": "auto",
-	"vueIndentScriptAndStyle": false,
-	"parser": "vue"
+	"vueIndentScriptAndStyle": false
 }

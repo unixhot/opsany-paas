@@ -10,6 +10,23 @@
  */
 REL_MANAGER = (function(){
   return {
+    // 是否为内置应用（脚本注册的官方 SaaS）：这类应用禁止在界面上部署/下架
+    _is_builtin_app: function(){
+      var flag = $('.deploy_block').data('builtin');
+      return flag === 1 || flag === '1' || flag === true;
+    },
+    _block_builtin: function(){
+      if (REL_MANAGER._is_builtin_app()){
+        art.dialog({
+          width: 380,
+          icon: 'warning',
+          lock: true,
+          content: '该应用为内置应用，运行时由安装脚本以容器方式管理，不支持在界面上部署或下架。升级请使用 saas-ce-install.sh / opsany-ce-update.sh。'
+        }).time(3);
+        return true;
+      }
+      return false;
+    },
     // 删除app
     app_del: function(obj, app_code){
       var app_del_url = BLUEKING.config.paas_host() + 'release/'+app_code+'/delete/';
@@ -18,7 +35,8 @@ REL_MANAGER = (function(){
         width: 300,
         icon: 'question',
         lock: true,
-        content: "<div class='t_s14'>您确定要删除应用“"+app_code+"”吗?</div>",
+        content: "<div class='t_s14'>删除会同时清除该应用<strong>测试与正式环境的容器、入口路由和全部配置</strong>，"
+               + "且无法恢复。<br><br>确定删除应用“"+app_code+"”吗?</div>",
         ok: function(){
           art.dialog({id: 'bktips',width: 300,icon: 'warning', lock: true,content: '正在进行删除操作，请稍后...'});
           $.post(app_del_url, function(data){
@@ -52,7 +70,8 @@ REL_MANAGER = (function(){
         width: 300,
         icon: 'question',
         lock: true,
-        content: "<div class='t_s14'>您确定要删除应用“"+app_code+"”吗?</div>",
+        content: "<div class='t_s14'>删除会同时清除该应用<strong>测试与正式环境的容器、入口路由和全部配置</strong>，"
+               + "且无法恢复。<br><br>确定删除应用“"+app_code+"”吗?</div>",
         ok: function(){
           art.dialog({id: 'bktips', width: 300,icon: 'warning', lock: true,content: '正在进行删除操作，请稍后...'});
           $.post(app_del_url, function(data){
@@ -79,47 +98,192 @@ REL_MANAGER = (function(){
         cancelVal: "取消"
       });
     },
+    // 4.1 容器类型主机：收集“构建方式”相关参数
+    // PaaSAgent 场景下页面上没有这个表单块，返回空对象，请求参数与升级前一致。
+    //
+    // 🔴 两个表单（测试 / 正式）里各有一份 #build_mode，id 相同。
+    // 不能用全局 $('#build_mode') —— 它会永远命中 DOM 里靠前的测试表单，
+    // 于是「仅生产」时用户在生产表单选的值被忽略。这里按当前可见的表单取值。
+    _deploy_options: function(){
+      var $scope = $('.deploy_content div[n_form]:visible');
+      if (!$scope.length){
+        $scope = $(document);
+      }
+      var build_mode = $scope.find('#build_mode').val();
+      if (!build_mode){
+        return {};
+      }
+      var options = {build_mode: build_mode};
+      if (build_mode === 'build'){
+        // 分支只对「平台构建」有意义：从该分支拉代码再 build
+        var branch = $.trim($scope.find('#deploy_branch').val());
+        if (branch){ options.branch = branch; }
+      }
+      if (build_mode === 'image'){
+        var image = $.trim($scope.find('#deploy_image').val());
+        if (!image){
+          art.dialog({id: 'bktips', width: 420, icon: 'error', lock: true,
+                      content: '请填写要部署的镜像地址'}).time(2);
+          return null;
+        }
+        options.image = image;
+      } else if (build_mode === 'import'){
+        var tar = $.trim($scope.find('#deploy_image_tar').val());
+        if (!tar){
+          art.dialog({id: 'bktips', width: 420, icon: 'error', lock: true,
+                      content: '请填写镜像 tar 包在目标主机上的绝对路径，例如 /data/uploads/demo.tar'}).time(2);
+          return null;
+        }
+        options.image_tar = tar;
+      }
+      return options;
+    },
+
+    // 部署页：按当前环境加载仓库分支，默认选中默认分支
+    load_branches: function(){
+      var $input = $('#deploy_branch');
+      if (!$input.length){ return; }
+
+      var formId = $('.deploy_content div[n_form]:visible').attr('id') || 'test_form';
+      var mode = (formId === 'online_form') ? 'prod' : 'test';
+      if ($input.data('loaded-for') === mode){ return; }
+      $input.data('loaded-for', mode);
+
+      var code = (typeof app_code !== 'undefined') ? app_code : '';
+      if (!code){ return; }
+
+      var url = BLUEKING.config.paas_host() + 'release/' + code + '/branches/?mode=' + mode;
+      $.get(url, function(resp){
+        var data = (resp && resp.data) || {};
+        var branches = data.branches || [];
+        var $list = $('#deploy_branch_list').empty();
+        for (var i = 0; i < branches.length; i++){
+          $list.append($('<option></option>').attr('value', branches[i]));
+        }
+        // 只在用户没手工改过时带默认值，避免覆盖已填内容
+        if (!$input.val() || $input.data('autofilled')){
+          if (data.default_branch){
+            $input.val(data.default_branch);
+            $input.data('autofilled', true);
+          }
+        }
+        var $tip = $('#deploy_branch_tip');
+        if (branches.length){
+          $tip.text('已加载 ' + branches.length + ' 个分支，默认 ' + (data.default_branch || branches[0]));
+        } else {
+          $tip.text((resp && resp.message) ? resp.message : '未读取到分支，可手工填写');
+        }
+      }, 'json');
+    },
+
     // app提测
     app_test: function(obj, app_code){
+      if (REL_MANAGER._block_builtin()){
+        return false;
+      }
       //按钮灰掉
       if ($(obj).hasClass('btn-disabled')){
         return false;
       }
 
       //组装参数
-      var is_use_celery = $("#is_use_celery").attr("checked")
-      var is_use_celery_beat = $("#is_use_celery_beat").attr("checked")
+      var is_use_celery = $("#is_use_celery").is(":checked") ? "checked" : "";
+      var is_use_celery_beat = $("#is_use_celery_beat").is(":checked") ? "checked" : "";
       var form_data = {is_use_celery: is_use_celery,
                        is_use_celery_beat: is_use_celery_beat};
+      var deploy_options = REL_MANAGER._deploy_options();
+      if (deploy_options === null){
+        return false;
+      }
+      $.extend(form_data, deploy_options);
+      // 「测试 + 生产」：测试成功后由前端继续提交正式部署。
+      // 不在这一步透传给后端，是为了让第二步仍然走完整的正式部署接口
+      // （独立的事件、独立的操作记录、独立的状态流转），
+      // 而不是在引擎里隐式串联 —— 任一步失败都只影响自己。
+      window.OPSANY_CHAIN_ENV = (window.OPSANY_DEPLOY_ENV === 'both') ? 'prod' : '';
       var test_url = BLUEKING.config.paas_host() + 'release/'+app_code+'/test/';
       // 提交测试部署任务
       REL_MANAGER._app_release_task(obj, app_code, test_url, form_data, 1);
     },
 
     // app上线
-    app_online: function(obj, app_code){
+    // options.skip_confirm: 「测试 + 生产」链路自动提交时跳过二次确认
+    //                       （用户在上一步选环境时已经确认过一次）
+    // options.chain       : 标记本次是链路里的第二步，仅用于提示文案
+    app_online: function(obj, app_code, options){
+      if (REL_MANAGER._block_builtin()){
+        return false;
+      }
       //按钮灰掉
       if ($(obj).hasClass('btn-disabled')){
         return false;
       }
 
+      options = options || {};
+
       var tips = $("#is_tips").attr('checked');
       var is_tips = tips ? '1' : '0';
-      var features = $('#features').val();
-      var bugs = $('#bugs').val();
+      // 链路自动提交时页面上没有这两个字段（只加载了测试表单），
+      // 用空串兜底，避免把 undefined 传成 null 落到发版记录里。
+      var features = $('#features').val() || '';
+      var bugs = $('#bugs').val() || '';
 
       //组装参数
-      var form_data = {
-        'is_tips': is_tips,
-        'features': features,
-        'bugs': bugs,
+      var deploy_options = REL_MANAGER._deploy_options();
+      if (deploy_options === null){
+        return false;
+      }
+
+      var submit = function(confirmed){
+        var form_data = {
+          'is_tips': is_tips,
+          'features': features,
+          'bugs': bugs,
+          // env=prod 是「用户显式选择了生产」的标记：
+          // 后端据此允许跳过「必须先提测」的门禁。
+          'env': 'prod'
+        };
+        // 仅生产表单里的启用服务选项；「测试+生产」链路提交第二步时
+        // 生产表单并未显示，不能携带空值覆盖测试阶段保存的触发器。
+        if ($('#online_form').is(':visible')) {
+          form_data.is_use_celery = $('#is_use_celery_online').is(':checked') ? 'checked' : '';
+          form_data.is_use_celery_beat = $('#is_use_celery_beat_online').is(':checked') ? 'checked' : '';
+        }
+        if (confirmed){
+          form_data.confirm_prod = 1;
+        }
+        $.extend(form_data, deploy_options);
+        var online_url = BLUEKING.config.paas_host() + 'release/'+app_code+'/online/';
+        REL_MANAGER._app_release_task(obj, app_code, online_url, form_data, 2);
       };
-      var online_url = BLUEKING.config.paas_host() + 'release/'+app_code+'/online/';
-      //上线操作
-      REL_MANAGER._app_release_task(obj, app_code, online_url, form_data, 2);
+
+      if (options.skip_confirm){
+        submit(true);
+        return;
+      }
+
+      art.dialog({
+        title: '部署到生产环境',
+        width: 440,
+        icon: 'warning',
+        lock: true,
+        content: '即将把当前版本部署到<b>生产环境</b>，正在运行的正式实例会被替换。<br>'
+               + '该操作不需要先经过测试环境，确认继续？',
+        ok: function(){
+          submit(true);
+        },
+        okVal: '确认部署',
+        cancelVal: '取消',
+        cancel: function(){
+          window.OPSANY_CHAIN_ENV = '';
+        }
+      });
     },
     // app下架
     app_offline: function(obj, app_code){
+      if (REL_MANAGER._block_builtin()){
+        return false;
+      }
       //获取表单信息
       var t_check = $("#t_check").attr('checked');
       var o_check = $("#o_check").attr('checked');
@@ -169,13 +333,12 @@ REL_MANAGER = (function(){
 
       var _env = '';
       if (app_state == 1) {
-        _env = '上线部署';
-      } else if (app_state == 2){
         _env = '测试部署';
+      } else if (app_state == 2){
+        _env = '正式部署';
       } else {
         _env = '下架';
       }
-      // var _env = app_state==2? '上线': '测试';
       tips_msg = '<div class="ml30"><span style="font-size: 16px;margin-left:30px;"><i class="icon-loading mr10"></i>正在提交' + _env + '请求，请稍后...</div>';
 
       // 部署流程图显示
@@ -193,12 +356,14 @@ REL_MANAGER = (function(){
         //部署任务提交失败
         if(!data.result){
           REL_MANAGER.back();
+          // 第一步就失败了，「测试 + 生产」链路不能继续
+          window.OPSANY_CHAIN_ENV = '';
 
           var _operate = '';
           if(app_state == 1){
             _operate = '测试部署';
           }else if(app_state == 2){
-            _operate = '上线部署';
+            _operate = '正式部署';
           }else{
             _operate = '下架';
           }
@@ -216,7 +381,9 @@ REL_MANAGER = (function(){
           //显示部署操作按钮
           $('button[n_btn=deploy]').parent().find('span[n_m=run]').remove();
           $('button[n_btn=deploy]').show();
-          $('button[n_btn=deploy]').removeAttr("disabled");
+          if (!REL_MANAGER._is_builtin_app()){
+            $('button[n_btn=deploy]').removeAttr("disabled");
+          }
           // 显示SaaS部署操作按钮
           $('button[n_btn=saas_deploy]').removeAttr("disabled");
         }else if(data.result){
@@ -386,17 +553,33 @@ REL_MANAGER = (function(){
 
       //提测操作成功提示
       $('.appstate').html('');
-      $('button[n_btn=deploy]').removeClass('disabled');
-      $('button[n_btn=deploy]').removeAttr('disabled');
+      if (!REL_MANAGER._is_builtin_app()){
+        $('button[n_btn=deploy]').removeClass('disabled');
+        $('button[n_btn=deploy]').removeAttr('disabled');
+      }
 
       //其他操作状态修改
       if(app_state == 1){ //测试
-        REL_MANAGER._modify_online_state('show');
+        // 没有正式服务器时不要点亮「仅生产」，否则点了只会在提交时才报错
+        if (window.OPSANY_HAS_PROD_HOST !== 0) {
+          REL_MANAGER._modify_online_state('show');
+        }
         // 下架操作打开
         REL_MANAGER._modify_offline_state('show');
+
+        // 「测试 + 生产」：测试成功后自动继续正式部署。
+        // 第二步走完整的正式部署接口，失败只影响正式环境，测试环境保持已部署。
+        if (window.OPSANY_CHAIN_ENV === 'prod') {
+          window.OPSANY_CHAIN_ENV = '';
+          REL_MANAGER.back();
+          REL_MANAGER.app_online(null, app_code, {skip_confirm: true, chain: true});
+          return;
+        }
       } else if(app_state == 2){//上线
 
-        REL_MANAGER._modify_online_state('hide', false, '<span aria-hidden="true" class="glyphicon glyphicon-info-sign"></span>应用已上线，请重新测试部署后，再执行正式部署操作！');
+        // 生产部署成功后不再把「仅生产」置灰：直接更新生产是常态操作，
+        // 只有「进行中」状态才需要阻止并发。
+        $('#online_form_error').hide();
         REL_MANAGER._modify_offline_state('show');
 
       } else {//下架
@@ -425,7 +608,8 @@ REL_MANAGER = (function(){
         }
 
         if(mode == 'all' || mode == 'prod'){
-          REL_MANAGER._modify_online_state('hide', false, '<span aria-hidden="true" class="glyphicon glyphicon-info-sign"></span>应用已下架，请您重新测试部署后，再进行正式部署操作！');
+          // 生产下架后仍允许再次部署生产（环境选择是独立入口，不再依赖流程状态）
+          $('#online_form_error').hide();
         }else{
           //测试环境下架 可以进行正式部署
         }
@@ -548,6 +732,8 @@ REL_MANAGER = (function(){
         $('#' + formId).html('<div style="text-align: center;margin-top:50px;opacity:0.2;filter:alpha(opacity=20);"><img src="' + static_url + 'img/base/icon32_loading_light1e5b3a.gif"></div>');
         $.get(url, function(data){
           $('#' + formId).html(data);
+          // 表单注入后再拉分支列表（列表依赖当前环境的主机）
+          if (REL_MANAGER.load_branches) { REL_MANAGER.load_branches(); }
 
           if (app_state == 8 || app_state == 9 || app_state == 10) {
             if(first){
@@ -608,7 +794,10 @@ REL_MANAGER = (function(){
 
 
     // 使用/取消celery/celery_beat
-    check_use_celery: function(is_checked) {
+    check_use_celery: function(is_checked, mode) {
+			var online = mode === 'online';
+			var celerySel = online ? '#is_use_celery_online' : '#is_use_celery';
+			var beatSel = online ? '#is_use_celery_beat_online' : '#is_use_celery_beat';
 			if(!is_checked){
 				//提示
 				art.dialog({
@@ -618,20 +807,23 @@ REL_MANAGER = (function(){
 							    lock: true,
 							    content: "<font style='color:red;'>您确认该应用没有使用celery吗？取消celery部署后，应用相关celery功能将不能使用！</font>",
 							    ok: function(){
-							    	$('#is_use_celery_beat').removeAttr('checked');
+							    	$(beatSel).prop('checked', false);
 							    },
 							    okVal: "确认",
 							    cancelVal: "关闭",
 							    cancel:function(){
-							    	$('#is_use_celery').attr('checked', 'checked');
+							    	$(celerySel).prop('checked', true);
 							    }
 							});
 			}
     },
 
-    check_use_celery_beat: function(is_checked) {
+    check_use_celery_beat: function(is_checked, mode) {
+			var online = mode === 'online';
+			var celerySel = online ? '#is_use_celery_online' : '#is_use_celery';
+			var beatSel = online ? '#is_use_celery_beat_online' : '#is_use_celery_beat';
 			if(is_checked){
-				$('#is_use_celery').attr('checked', 'checked');
+				$(celerySel).prop('checked', true);
 			}else{
 				art.dialog({
 							    title: "温馨提示",
@@ -643,7 +835,7 @@ REL_MANAGER = (function(){
 							    okVal: "确认",
 							    cancelVal: "关闭",
 							    cancel:function(){
-							    	$('#is_use_celery_beat').attr('checked', 'checked');
+							    	$(beatSel).prop('checked', true);
 							    }
 							});
 			}

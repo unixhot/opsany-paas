@@ -13,6 +13,8 @@ class PostCheckHttpReachable(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("检测http服务是否可以访问") }}
+
     ### 功能描述
 
     校验Prometheus实例绑定的控制器http服务是否可以访问
@@ -29,7 +31,20 @@ class PostCheckHttpReachable(Component):
     | timeout | string | 否 | 超时时间 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id_list": "xxx",
+        "url": "xxx",
+        "timeout": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +55,15 @@ class PostCheckHttpReachable(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_check_http_reachable/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id_list": "xxx", "url": "xxx", "timeout": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -13,6 +13,8 @@ class ModelCreate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("资源模型创建模型") }}
+
     ### 功能描述
 
     资源模型创建模型
@@ -30,6 +32,45 @@ class ModelCreate(Component):
     | model_group        | string | 否    | 模型分组 |
     | built_in        | string | 否    | 是否内置 |
     | name        | string | 否    | 模型名称 |
+
+    ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "code": "xxx",
+        "model_type": "xxx",
+        "clone_model": "xxx",
+        "model_group": "xxx",
+        "built_in": true,
+        "name": "xxx"
+    }
+    ```
+
+    ### 返回结果示例
+
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/model_create/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "code": "xxx", "model_type": "xxx", "clone_model": "xxx", "model_group": "xxx", "built_in": "xxx", "name": "xxx"}'
+    ```
 
     """
     # 组件所属系统的系统名

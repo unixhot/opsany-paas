@@ -13,6 +13,8 @@ class PromServerCheckDelete(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("删除服务拨测yml文件") }}
+
     ### 功能描述
 
     删除服务拨测yml文件
@@ -51,6 +53,15 @@ class PromServerCheckDelete(Component):
         "message": "操作成功",
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_server_check_delete/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "proxy_id": "xxx", "file_name": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

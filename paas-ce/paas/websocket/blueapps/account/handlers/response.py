@@ -23,17 +23,17 @@ class ResponseHandler(object):
     def build_401_response(self, request):
 
         # 强制要求进行跳转的方式
-        if getattr(settings, 'IS_AJAX_PLAIN_MODE', False) and request.is_ajax():
+        if getattr(settings, 'IS_AJAX_PLAIN_MODE', False) and (request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest'):
             return self._build_ajax_401_response(request)
 
         # Just redirect to PAAS-LOGIN-PLATRORM no matter whether request.is_ajax
         if self._conf.HAS_PLAIN:
-            if request.is_ajax():
+            if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
                 return self._build_ajax_401_response(request)
             else:
                 return self._build_page_401_response(request)
         else:
-            if request.is_ajax():
+            if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
                 context = {
                     'has_plain': False
                 }

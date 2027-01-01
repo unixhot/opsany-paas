@@ -14,6 +14,8 @@ class GetRepo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取制品库信息") }}
+
     ### 功能描述
 
     获取制品库信息
@@ -29,7 +31,13 @@ class GetRepo(Component):
     | repository_id | str | 是 | 制品库id |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/repo/get_repo/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=1&repository_id=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -50,6 +58,13 @@ class GetRepo(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/repo/get_repo/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=1&repository_id=xxx'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

@@ -12,6 +12,8 @@ class PostMetricInst(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("查询指标采集监控实例") }}
+
     ### 功能描述
 
     查询管控指标采集绑定实例
@@ -26,7 +28,19 @@ class PostMetricInst(Component):
     | metric_plugin_code | str | 是    |  指标采集唯一标识 |
     | data_type | list | 是    | 数据类型（count | data） |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "metric_plugin_code": "xxx",
+        "data_type": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +51,15 @@ class PostMetricInst(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/post_metric_inst/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "metric_plugin_code": "xxx", "data_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

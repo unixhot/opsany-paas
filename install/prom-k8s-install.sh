@@ -72,7 +72,7 @@ install_init(){
 
 consul_install(){
     shell_log "Start: Consul Install..."
-    CONSUL_TOKEN=$(uuid -v4)
+    CONSUL_TOKEN=$(openssl rand -hex 16 | sed -E 's/(.{8})(.{4})(.{4})(.{4})(.{12})/\1-\2-\3-\4-\5/')
     echo $CONSUL_TOKEN > ${INSTALL_PATH}/conf/.consul_token
     sed -i "s#PROM_CONSUL_SERVER#$CONSUL_SERVER_IP#g" ${INSTALL_PATH}/kubernetes/helm/opsany-base/prometheus/prometheus.yml
     sed -i "s#CONSUL_TOKEN#$CONSUL_TOKEN#g" ${INSTALL_PATH}/kubernetes/helm/opsany-base/prometheus/prometheus.yml

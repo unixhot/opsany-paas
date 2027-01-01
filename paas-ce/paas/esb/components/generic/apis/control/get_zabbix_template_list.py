@@ -13,6 +13,8 @@ class GetZabbixTemplateList(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取Zabbix Server实例模板") }}
+
     ### 功能描述
 
      获取Zabbix Server实例模板(基础监控Zabbix模板使用)
@@ -20,7 +22,18 @@ class GetZabbixTemplateList(Component):
     ### 请求参数
     {{ common_args_desc }}
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | params | string | 否 | - |
+    | zabbix_id | string | 是 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_zabbix_template_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&params=xxx&zabbix_id=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -31,6 +44,13 @@ class GetZabbixTemplateList(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_zabbix_template_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&params=xxx&zabbix_id=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

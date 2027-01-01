@@ -7,6 +7,33 @@ from requests.packages.urllib3.exceptions import InsecureRequestWarning
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
 
+# 登录页语言 cookie（opsany_language）的取值归一化。
+# 前端写的是 key（chinese_simplified / chinese_traditional / english），
+# 但历史数据或人工改过的可能是 zh-CN / en 这类写法，统一映射后再透传给 rbac。
+# 键统一是「小写 + 下划线转连字符」后的形式。
+LANGUAGE_BY_KEY = {
+    "chinese-simplified": "chinese_simplified",
+    "zh-cn": "chinese_simplified",
+    "zh-hans": "chinese_simplified",
+    "chs": "chinese_simplified",
+    "chinese-traditional": "chinese_traditional",
+    "zh-tw": "chinese_traditional",
+    "zh-hant": "chinese_traditional",
+    "cht": "chinese_traditional",
+    "english": "english",
+    "en": "english",
+    "en-us": "english",
+}
+
+
+def normalize_login_language(raw):
+    """把 cookie 里的语言值归一化成 rbac 认识的三种之一；识别不了返回空串。"""
+    if not raw:
+        return ""
+    key = str(raw).strip().strip('"').strip("'").lower().replace("_", "-")
+    return LANGUAGE_BY_KEY.get(key, "")
+
+
 class OpsAnyRbacUserAuth(object):
     APP_CODE = "rbac"
     APP_SECRET = settings.RBAC_APP_SECRET
@@ -214,7 +241,19 @@ class OpsAnyRbacUserAuth(object):
             return True, end_data
         return False, end_data.get("message")
 
-    def get_auth_config(self, auth_type="", domain=""):
+    def get_auth_config(self, auth_type="", domain="", language=""):
+        """获取登录页配置。
+
+        🔴 语言必须透传到 rbac：这条 ESB 调用的 Cookie 被写死成 bk_token=None，
+         rbac 侧读不到 opsany_language，只能按简中返回 —— 表现为「登录页切了 English，
+         「欢迎登录智能运维平台」「本地登录」「企业微信」仍是中文」。
+
+        🔴 走 Cookie 而不是请求体：ESB 组件
+         components/generic/apis/rbac/get_auth_config.py 的 Form 只白名单了
+         auth_type / domain / username，请求体里多传的 language 会被 Form 丢掉，
+         而组件是 `cookies=self.request.wsgi_request.COOKIES` 原样转发 Cookie 的
+         —— 只有 cookie 这条路一定能到 rbac 的 request.COOKIES。
+        """
         API = "/api/c/compapi/rbac/get_auth_config/"
         req = {
             "bk_app_code": self.APP_CODE,
@@ -222,11 +261,15 @@ class OpsAnyRbacUserAuth(object):
             "bk_access_token": self.ACCESS_TOKEN,
             "bk_username": "admin",
             "auth_type": auth_type,
-            "domain": domain
+            "domain": domain,
+            "language": language
         }
+        cookie = "bk_token=None"
+        if language:
+            cookie += "; opsany_language=%s" % language
         url = self.BK_URL + API
         try:
-            response = requests.post(url, data=json.dumps(req), headers={"Cookie": "bk_token=None"}, timeout=5, verify=False)
+            response = requests.post(url, data=json.dumps(req), headers={"Cookie": cookie}, timeout=5, verify=False)
         except Exception as e:
             return False, str(e)
         try:

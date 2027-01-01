@@ -4,6 +4,7 @@
 
 import requests
 import json
+import sys
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -45,7 +46,7 @@ class OpsAnyApi:
 
     def init_control_prometheus(self, prom_dict):
         try:
-            CONTROL_API = "/o/control//api/control/v0_1/controller-prom-init/"
+            CONTROL_API = "/o/control/api/control/v0_1/controller-prom-init/"
             CONTRO_URL = self.paas_domain + CONTROL_API
             response = self.session.put(url=CONTRO_URL, data=json.dumps(prom_dict), verify=False)
             if response.status_code == 200:
@@ -65,11 +66,17 @@ class OpsAnyApi:
 
 def start(paas_domain, username, password, prom_dict):
     run_obj = OpsAnyApi(paas_domain=paas_domain, username=username, password=password)
+    if not run_obj.status:
+        print("[ERROR] Login OpsAny failed, error info: {}".format(str(run_obj.token)))
+        return False
 
-    # 1. 初始化管控平台Prometheus相关服务
+    # 1. Initialise the Prometheus related services on the control platform
     status, message = run_obj.init_control_prometheus(prom_dict)
-    print("[SUCCESS] Init Control Prometheus Success.") if status else print(
-        "[ERROR] Init Control Prometheus Error, error info: {}".format(str(message)))
+    if status:
+        print("[SUCCESS] Init Control Prometheus Success.")
+    else:
+        print("[ERROR] Init Control Prometheus Error, error info: {}".format(str(message)))
+    return status
 
 
 def add_parameter():
@@ -90,15 +97,15 @@ def add_parameter():
 if __name__ == "__main__":
     parameter = add_parameter()
     options = parameter.parse_args()
-    domain = options.domain  # 域名
-    local_ip = options.local_ip  # 内网地址
-    username = options.username  # 平台用户名
-    password = options.password  # 平台密码
-    prom_username = options.prom_username  # Prometheus服务用户名
-    prom_password = options.prom_password  # Prometheus服务密码
-    consul_token = options.consul_token  # Consul服务token
-    alertmanager_username = options.alertmanager_username  # Alertmanager服务用户名
-    alertmanager_password = options.alertmanager_password  # Alertmanager服务密码
+    domain = options.domain  # domain name
+    local_ip = options.local_ip  # internal IP
+    username = options.username  # platform username
+    password = options.password  # platform password
+    prom_username = options.prom_username  # Prometheus username
+    prom_password = options.prom_password  # Prometheus password
+    consul_token = options.consul_token  # Consul token
+    alertmanager_username = options.alertmanager_username  # Alertmanager username
+    alertmanager_password = options.alertmanager_password  # Alertmanager password
 
     prom_dict = {
         "name": "内置Prometheus",
@@ -118,11 +125,15 @@ if __name__ == "__main__":
         "alertmanager_basic_auth": True,
     }
 
-    start(f"https://{domain}", username, password, prom_dict=prom_dict)
+    # 注册失败必须让调用方（prom-install.sh / saas-ce-install.sh）能看出来：
+    # 退出码非 0 才会被 shell 判成失败，否则日志里只有一行 [ERROR]、安装照常继续，
+    # 用户最后看到的就是「Prometheus 未注册」。
+    ok = start(f"https://{domain}", username, password, prom_dict=prom_dict)
+    sys.exit(0 if ok else 1)
 
 """
-1. 执行init-ee-prometheus.py脚本，需要部署社区版OpsAny并成功部署Prometheus服务，Consul服务，Alertmanager服务
-2. 执行init-ee-prometheus.py脚本，需要检测管控平台服务是否正常，Grafana服务是否正常
+1. Before running this script, deploy OpsAny CE together with Prometheus, Consul and Alertmanager.
+2. Make sure the control platform is healthy and reachable.
 
 python3 init-ee-prometheus.py --domain 192.168.56.11 --local_ip 10.0.0.73 --username admin --password 123456 --prom_username  admin --prom_password OpsAny@2024  --consul_token OpsAny@2024 --alertmanager_username admin --alertmanager_password OpsAny@2024
 """

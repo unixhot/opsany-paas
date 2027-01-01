@@ -13,6 +13,8 @@ class GetHostInfoForDevelop(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("通过应用唯一标识获取主机监控信息") }}
+
     ### 功能描述
 
     获取主机组下的主机（应用平台）
@@ -32,7 +34,13 @@ class GetHostInfoForDevelop(Component):
     | filters | dict | 否    | 筛选 |
     | order_by | dict | 否    | 排序 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_host_info_for_develop/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&page=xxx&pageSize=xxx&token_data=xxx&app_name_list=xxx&filters=xxx&order_by=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -43,6 +51,13 @@ class GetHostInfoForDevelop(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_host_info_for_develop/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&page=xxx&pageSize=xxx&token_data=xxx&app_name_list=xxx&filters=xxx&order_by=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

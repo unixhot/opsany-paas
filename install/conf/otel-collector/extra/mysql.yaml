@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------------------
+# OpsAny 可观测平台 — MySQL 监控接入（附加配置）
+#
+# 用法（在目标主机上，采集器已安装）：
+#   OTEL_AGENT_EXTRA_CONF=/root/extra/mysql.yaml \
+#     bash /usr/local/otel-collector.sh install http://<平台IP>:4318 <版本> - http://<平台IP>:4318
+#
+# 要点：
+#   1. 本文件与主配置叠加（标量后者覆盖、数组整体替换），所以 service.pipelines.metrics
+#      必须把 otlp、hostmetrics 一起列上，否则 APM 与主机指标会断。
+#   2. 同一台机器接多个数据库/中间件时，把各 receiver 都列进同一条 metrics 管道：
+#      receivers: [otlp, hostmetrics, mysql, redis, mongodb, rabbitmq]
+#   3. 采集账号只需只读权限，见文件末尾。
+# ---------------------------------------------------------------------------
+receivers:
+  mysql:
+    endpoint: 127.0.0.1:3306
+    username: otel_monitor
+    password: CHANGE_ME
+    # 数据库监控不需要高频，30s 足够
+    collection_interval: 30s
+    # 锁等待等指标来自 performance_schema，性能敏感的库可关掉
+    allow_native_passwords: true
+
+processors:
+  # 标记实例身份：面板按 instance 维度展示与筛选
+  resource/mysql:
+    attributes:
+      - key: db.system
+        value: mysql
+        action: upsert
+      - key: db.instance
+        value: "127.0.0.1:3306"
+        action: upsert
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, hostmetrics, mysql]
+      processors: [memory_limiter, resource/agent, resource/mysql, batch]
+      exporters: [otlphttp/gateway]
+
+# ---------------------------------------------------------------------------
+# 采集账号（在 MySQL 上执行，密码换成自己的）：
+#
+#   CREATE USER 'otel_monitor'@'%' IDENTIFIED BY 'CHANGE_ME';
+#   GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'otel_monitor'@'%';
+#   FLUSH PRIVILEGES;
+#
+#   PROCESS            读 processlist / 线程状态（连接数、活跃线程）
+#   REPLICATION CLIENT 读主从复制状态（延迟）
+#   SELECT             读 performance_schema（表/索引 IO、锁等待）
+#
+# 接入后可在面板「指标监控 → 监控面板 → MySQL」看到：
+#   连接数、活跃线程、QPS（读+写）、缓冲池使用率、运行时长、实例明细
+# ---------------------------------------------------------------------------

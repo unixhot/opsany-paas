@@ -13,6 +13,8 @@ class GetCmdbDataForWorkOrder(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取资源数据和字段-工单使用") }}
+
     ### 功能描述
 
     根据模型code和字段列表获取资源数据和字段-支持获取连接关联数据(资源授权认证)
@@ -30,7 +32,13 @@ class GetCmdbDataForWorkOrder(Component):
     | is_link | dict | 否   | 是否获取连接数据 |
     | auth_username | dict | 否   | 认证用户名 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_cmdb_data_for_work_order/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&model_field_code_str=xxx&field_list=xxx&is_auth=xxx&is_link=xxx&auth_username=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -41,6 +49,13 @@ class GetCmdbDataForWorkOrder(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_cmdb_data_for_work_order/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&model_field_code_str=xxx&field_list=xxx&is_auth=xxx&is_link=xxx&auth_username=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -14,6 +14,8 @@ class GetAllUser(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取统一权限全部用户") }}
+
     ### 功能描述
 
     获取所有的用户
@@ -22,13 +24,45 @@ class GetAllUser(Component):
 
     #### 接口参数
 
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | extend | string | 否 | - |
+    | username | string | 否 | - |
+    | chname | string | 否 | - |
+    | search_username | string | 否 | - |
+    | search_chname | string | 否 | - |
+    | search_username_or_chname | string | 否 | - |
+    | bk_role | string | 否 | - |
+    | order_by | string | 否 | - |
+    | search | string | 否 | - |
+
     ### 请求参数示例
+
+    ```text
+    /c/compapi/rbac/get_all_user/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&extend=xxx&username=xxx&chname=xxx&search_username=xxx&search_chname=xxx&search_username_or_chname=xxx&bk_role=xxx&order_by=xxx&search=xxx
+    ```
 
     ### 返回结果示例
 
-    ```python
- 	
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
     ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/rbac/get_all_user/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&extend=xxx&username=xxx&chname=xxx&search_username=xxx&search_chname=xxx&search_username_or_chname=xxx&bk_role=xxx&order_by=xxx&search=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

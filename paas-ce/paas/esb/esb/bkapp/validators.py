@@ -27,6 +27,9 @@ class AppAuthValidator(BaseValidator):
         super(AppAuthValidator, self).__init__(*args, **kwargs)
 
     def validate(self, request):
+        # 默认按「应用凭证」身份；只有走到 bk_token 分支才标记为「用户态」
+        request.auth_by_user_token = False
+        request.auth_by_app = False
         if self.verified_type == 'app_secret':
             validator = AppSecretValidator()
             validator.validate(request)
@@ -63,6 +66,7 @@ class AppAuthValidator(BaseValidator):
                 if not check_result['result']:
                     msg = check_result.get("message")
                     raise ValidationError(f'bk_token authentication failed(bk_token_or_app_secret), please check if the bk_token is valid({msg})')
+                request.auth_by_user_token = True
                 self.sync_current_username(request, check_result.get('data', {}).get('username', ''))
                 return
             else:
@@ -84,6 +88,7 @@ class AppSecretValidator(BaseValidator):
         super(AppSecretValidator, self).__init__(*args, **kwargs)
 
     def validate(self, request):
+        request.auth_by_user_token = False
         kwargs = request.kwargs
         app_code = request.app_code
         app_secret = kwargs.get('bk_app_secret') or kwargs.get('app_secret')
@@ -99,7 +104,8 @@ class AppSecretValidator(BaseValidator):
             raise ValidationError('Invalid APP Code [bk_app_code=%s], please confirm if the APP Code has been registered' % app_code)  # noqa
 
         if app_secret not in app_info['secure_key_list']:
-            raise ValidationError('APP Secret verification failed, pelase confirm if the APP Secret and APP Code [bk_app_code=%s] match' % app_code)  # noqa
+            raise ValidationError('APP Secret verification failed, pelase confirm if the APP Secret and APP Code [bk_app_code=%s] match' % app_code)
+        request.auth_by_app = True  # noqa
 
 
 class SignatureValidator(BaseValidator):
@@ -145,6 +151,7 @@ class SignatureValidator(BaseValidator):
         verify_result = self.verify_signature(request.method, path, params, signature, app_info['secure_key_list'])
         if not verify_result:
             raise ValidationError('Signature [bk_signature] verification failed, please provide valid parameters and signature')  # noqa
+        request.auth_by_app = True
 
     def verify_signature(self, method, path, params, signature, valid_app_secret_list):
         """

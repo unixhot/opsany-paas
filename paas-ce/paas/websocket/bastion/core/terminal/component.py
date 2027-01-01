@@ -91,7 +91,7 @@ class SSHBaseComponent:
         """
         control_char = re.compile(r'\x07 | \x1b\[1P | \r ', re.X)
         cmd_str = control_char.sub('', cmd_str.strip())
-        patch_char = re.compile('\x08\x1b\[C')
+        patch_char = re.compile(r'\x08\x1b\[C')
         while patch_char.search(cmd_str):
             cmd_str = patch_char.sub('', cmd_str.rstrip())
         return cmd_str
@@ -522,7 +522,7 @@ class InterActiveShellThread(threading.Thread):
 
     def make_log_dir(self, path):
         try:
-            os.makedirs(path)
+            os.makedirs(path, exist_ok=True)
         except OSError as exc:
             if exc.errno == errno.EEXIST:
                 pass
@@ -587,7 +587,7 @@ class InterActiveShellThread(threading.Thread):
         last_write_time = {'last_activity_time': begin_time}
         # session_obj = SessionLog.objects.get(channel=channel.channel_name)
         session_obj = None
-        database_re = "^ERROR \d+ .*?: \S+"
+        database_re = r"^ERROR \d+ .*?: \S+"
         queue = self.ssh_base_component.get_redis_instance()
         queue_pubsub = queue.pubsub()
         vim_data = ''
@@ -670,8 +670,8 @@ class InterActiveShellThread(threading.Thread):
                                     app_logger.warning("posix_shell send exit error: %s", e)
                                 break
                             else:
-                                re_pro1 = re.compile('\[.*@.*\][\$#]')
-                                re_pro2 = re.compile('\x1b]0;.*@.*\x07')
+                                re_pro1 = re.compile(r'\[.*@.*\][\$#]')
+                                re_pro2 = re.compile(r'\x1b]0;.*@.*\x07')
                                 if sshchan.vim_flag:
                                     # vim_data 持续在Vi中操作数据量会变大
                                     # 优化：使用列表拼接代替字符串 +=，v += 'x' 每次创建新字符串副本，

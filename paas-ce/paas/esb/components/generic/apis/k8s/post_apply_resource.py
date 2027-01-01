@@ -12,6 +12,8 @@ class PostApplyResource(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("申请资源") }}
+
     ### 功能描述
 
     申请资源
@@ -27,7 +29,13 @@ class PostApplyResource(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/k8s/post_apply_resource/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -43,6 +51,13 @@ class PostApplyResource(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/k8s/post_apply_resource/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

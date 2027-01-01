@@ -13,6 +13,8 @@ class GetPromAlertmanagerSilence(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取静默规则(alertmanager)") }}
+
     ### 功能描述
 
     获取静默规则(alertmanager)
@@ -28,7 +30,13 @@ class GetPromAlertmanagerSilence(Component):
     | silence_id | dict | 否  | ID |
     | params | dict | 否  | 参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_prom_alertmanager_silence/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&prom_id=xxx&silence_id=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class GetPromAlertmanagerSilence(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_prom_alertmanager_silence/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&prom_id=xxx&silence_id=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -13,12 +13,19 @@ class GetUserSshKey(Component):
     """
     apiMethod Get
 
+    apiLabel {{ _("获取用户sshkey") }}
+
     ### 功能描述
 
     获取用户Ssh-Key
 
     ### 请求参数
     {{ common_args_desc }}
+
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | ssh_key_id | string | 否 | - |
+    | add_ssh_key_id | string | 否 | - |
 
     ### 请求参数示例
 
@@ -42,6 +49,12 @@ class GetUserSshKey(Component):
         "data":  [
 	    ]
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_user_ssh_key/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&ssh_key_id=xxx&add_ssh_key_id=xxx'
     ```
 
     """

@@ -13,6 +13,8 @@ class GetSendFileV2RequestIdStatus(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取发送文件日志") }}
+
     ### 功能描述
 
     根据Request ID获取任务状态(发送文件v2)
@@ -51,6 +53,13 @@ class GetSendFileV2RequestIdStatus(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_send_file_v2_request_id_status/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&request_id=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

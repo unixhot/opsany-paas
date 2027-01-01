@@ -1,0 +1,16 @@
+auth:
+  sid: 9f04236f-cd09-4e0c-af22-ae1660c77d09
+  token: 359ab6b5-53cb-4a41-aff4-8f7b991836a5
+settings:
+  CONTROLLER_SERVER_URL: 'http://192.168.56.11:8000' # App Engine地址
+  PAAS_SERVER_URL: 'https://192.168.56.11' # PAAS地址
+  BASE_PATH: '/opt/opsany/paas-agent/' # eg. /data/paas
+  BASE_APP_PATH: '/opt/opsany/paas-agent'
+  USE_PYPI: 'true'
+  AGENT_LOG_PATH: '/opt/opsany/paas-agent/agent.log'
+  TEMPLATE_PATH: 'etc/templates'
+  BUILD_PATH: 'etc/build'
+  EXECUTE_TIME_LIMIT: 3000
+  PYTHON_PIP: 'http://mirrors.aliyun.com/pypi/simple/'
+port: 4245
+ip: ''

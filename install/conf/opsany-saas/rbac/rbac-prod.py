@@ -79,9 +79,10 @@ ELASTIC_APM = {
 
 # Elastic frontend APM
 FRONTEND_ELASTIC_APM = {
-    'FRONTEND_SERVICE_NAME': 'opsany-saas-rbac-frontend',
-    'FRONTEND_SERVER_URL': 'https://APM_SERVER_HOST:8200',
     "FRONTEND_ENABLED": 'false',
+    'FRONTEND_SERVICE_NAME': 'opsany-saas-rbac-frontend',
+    # 相对路径 /rum 由 nginx 反代到 APM Server；也可填 http(s)://APM_SERVER_HOST:8200 直连
+    'FRONTEND_SERVER_URL': '/rum',
     'FRONTEND_ENVIRONMENT': 'prod',
 }
 
@@ -94,3 +95,10 @@ SYNC_USER_INFO_LIST = [
     # ("演示平台", "demo", "demo", "sync_user_info"),
 ]
 
+
+# ---- CORS 收紧：生产同源部署，禁止任意源携带凭据（缺陷 D-01）----
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False      # 旧名兼容：django-cors-headers 4.7 仍会读取该别名
+CORS_ALLOWED_ORIGINS = ()
+CORS_ORIGIN_WHITELIST = ()
+CORS_ALLOW_CREDENTIALS = False

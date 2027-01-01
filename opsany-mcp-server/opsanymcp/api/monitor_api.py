@@ -6,9 +6,12 @@ from opsanymcp.api.base_api import BaseObj
 class MonitorApi(BaseObj):
     def opsany_monitor_alert_info(self, **kwargs):
         fun_name = inspect.currentframe().f_code.co_name
-        tool_timeout = kwargs.pop("tool_timeout", 30)
+        # 该接口聚合全部告警，后端较慢（实测 2~30s 波动），默认放大到 120 秒，
+        # 否则会偶发 "HTTP 请求失败: ... Read timed out"
+        tool_timeout = kwargs.pop("tool_timeout", 120)
         page = kwargs.get("page", 1)
-        page_size = kwargs.get("page_size", 50)
+        # 兼容 pageSize / page_size 两种写法（历史文档写的是 pageSize）
+        page_size = kwargs.get("page_size") or kwargs.get("pageSize") or 50
         host_name = kwargs.get("host_name")
         problem = kwargs.get("name")
         level_id = kwargs.get("severity")

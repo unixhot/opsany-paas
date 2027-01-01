@@ -13,6 +13,8 @@ class MonitorToScreenApi(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("基础监控大屏API") }}
+
     ### 功能描述
 
     基础监控大屏API
@@ -54,6 +56,15 @@ class MonitorToScreenApi(Component):
         "message": "信息发送成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/deploy/monitor_to_screen_api/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "api": "xxx", "username": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

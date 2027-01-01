@@ -12,6 +12,8 @@ class GitlabRepositoryUrl(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取自己参与的项目且成员角色大于开发者的项目地址列表") }}
+
     ### 功能描述
 
     获取自己参与的项目且成员角色大于开发者的项目地址列表
@@ -50,6 +52,13 @@ class GitlabRepositoryUrl(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/code/gitlab_repository_url/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

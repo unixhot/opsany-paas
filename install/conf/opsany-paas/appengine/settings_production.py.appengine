@@ -5,7 +5,14 @@ from controller.settings_default import * # noqa
 DEBUG = False
 
 # Log
+# 生产环境只记 ERROR。
+# 注意：LOGGING 在 controller/settings_default.py 里 import 时就按默认级别构建好了，
+# 只改 LOG_LEVEL 这个变量对日志不生效（default 里 root 还是 INFO、django 还是 DEBUG），
+# 必须直接改 LOGGING 里每个 logger 的 level。留 INFO 的话 docker logs 里会刷
+# django / django.request 的调试信息，migrate 时更明显。
 LOG_LEVEL = 'ERROR'
+for _logger_conf in LOGGING['loggers'].values():
+    _logger_conf['level'] = LOG_LEVEL
 
 # Database
 DATABASES = {
@@ -19,5 +26,43 @@ DATABASES = {
     }
 }
 
-# Secret Key
-SECRET_KEY = 'XEz7VLlQNdIq9iFl1t6LtWobQEcG4ayoPa2esHwatkHZxiuDf0'
+# Secret Key（安装脚本替换为随机值；升级由 security-rotate-default-secrets.sh 从持久化文件恢复）
+SECRET_KEY = '__REPLACE_AT_INSTALL_APPENGINE_SECRET_KEY__'
+if not DEBUG and SECRET_KEY in (
+    'XEz7VLlQNdIq9iFl1t6LtWobQEcG4ayoPa2esHwatkHZxiuDf0',
+    '__REPLACE_AT_INSTALL_APPENGINE_SECRET_KEY__',
+):
+    raise RuntimeError('appengine SECRET_KEY is still a default/placeholder value; run security-rotate-default-secrets.sh')
+
+# 与 paas 共享的 /v1/ 部署引擎 API token（安装脚本强制替换）
+ENGINE_API_TOKEN = '__REPLACE_AT_INSTALL_ENGINE_TOKEN__'
+
+# ============================================================
+# 4.1 容器化改造开关
+# 说明：本文件在每次执行 opsany-ce-update.sh 时都会被仓库里的模板覆盖，
+#       所以所有新增配置都带默认值写在这里，不需要客户手工修改。
+# ============================================================
+# 是否开放 SSH 主机类型（4.2 起默认开启：SSH 主机已通过真机验收）
+# 置为 False 可让“添加主机”只剩 PaaSAgent 一项，用于紧急回退
+ENABLE_NEW_HOST_TYPES = True
+# Kubernetes 类型（代码就绪，默认不开放）
+ENABLE_K8S_HOST_TYPE = False
+# 紧急回退开关：True 时所有主机都按老的 PaaSAgent 路径下发
+USE_LEGACY_DEPLOY_PATH = False
+
+# 入口 nginx 托管：appengine 渲染 per-app 路由并 reload openresty
+NGINX_MANAGE_ENABLED = True
+NGINX_CONF_DIR = '/opt/opsany/conf/nginx-conf.d'
+NGINX_CONF_NAME = 'opsany_paas.conf'
+OPENRESTY_CONTAINER = 'opsany-base-openresty'
+
+# 应用镜像仓库前缀（如 registry.opsany.cn），留空表示使用本机 tag
+APP_IMAGE_REGISTRY = ''
+
+# 容器启动后等待健康检查的总时长（秒）
+CONTAINER_HEALTH_TIMEOUT = 120
+# 部署前是否执行数据库迁移
+CONTAINER_MIGRATE_ENABLED = True
+
+# SSH 连接超时
+SSH_CONNECT_TIMEOUT = 15

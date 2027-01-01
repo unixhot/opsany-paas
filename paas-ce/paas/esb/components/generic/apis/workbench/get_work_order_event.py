@@ -13,6 +13,8 @@ class GetWorkOrderEvent(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取告警转工单列表") }}
+
     ### 功能描述
 
     获取告警转工单列表
@@ -32,7 +34,13 @@ class GetWorkOrderEvent(Component):
     | data_type    | string | 否    | 工单类型，all： 全部类型 tags：我的收藏 request：请求管理 change：变更管理 event：事件管理 issues：问题管理 recently：最近提单|
     | name_or_describe   | string | 否    | 名字和描述模糊搜索 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/workbench/get_work_order_event/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&event_type=xxx&username=xxx&folder_id=xxx&data_type=xxx&form_fields=xxx&name_or_describe=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -43,6 +51,13 @@ class GetWorkOrderEvent(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_work_order_event/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&event_type=xxx&username=xxx&folder_id=xxx&data_type=xxx&form_fields=xxx&name_or_describe=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

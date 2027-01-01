@@ -12,7 +12,7 @@ CTIME=$(date "+%Y-%m-%d-%H-%M")
 # Shell Envionment Variables
 CDIR=$(pwd)
 SHELL_NAME="opsany-ce-k8s-update.sh"
-SHELL_LOG="${SHELL_NAME}.log"
+SHELL_LOG="${CDIR}/${SHELL_NAME}.log"
 ADMIN_PASSWORD=""
 
 # Shell Log Record
@@ -47,7 +47,14 @@ else
     if [ -z "$ADMIN_PASSWORD" ];then
         source ${INSTALL_PATH}/conf/.passwd_env
     fi
+    if [ -z "$ADMIN_PASSWORD" ];then
+        export ADMIN_PASSWORD="admin"
+    fi
 fi
+
+# Qdrant / ClickHouse / OTel Collector / blackbox-exporter 独立 chart 公共函数
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+source "${SCRIPT_DIR}/k8s-chart-lib.sh"
 
 # update saas version $1 rbac $2 统一权限 $3 ${RBAC_SECRET_KEY}
 update_saas_version(){
@@ -68,15 +75,43 @@ paas_update(){
     sed -i "s/LOCAL_IP/${LOCAL_IP}/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
     sed -i "s/MYSQL_OPSANY_PASSWORD/${MYSQL_OPSANY_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
+    sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas
+    # 模板覆盖后幂等恢复/轮换默认密钥，须在 cp 到 helm 目录之前
+    bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/security-rotate-default-secrets.sh" --quiet
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/paas/settings_production.py.paas ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-paas/
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/paas/paas.ini ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-paas/
     /bin/cp -r ../kubernetes/helm/opsany-paas/opsany-paas-paas/* ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-paas/
     helm upgrade opsany-paas-paas ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-paas/ -n opsany
 }
 
+# 登录页 logo：页面只引用 uploads 里的这一张，重建镜像不会动它，必须在升级时同步。
+# 种子已换成不带文字的 OpsAny 字标，这里只在「目标缺失」或「仍是历史默认图」时覆盖；
+# 管理员在「统一权限 → 登录设置」上传过的自定义 logo 保持不动。
+# 历史默认图 = 350x50、图里带 Make Ops Perfect 标语，md5 见下。
+sync_login_logo(){
+    local target="$1"
+    local seed="./uploads/login/img/bk_login.png"
+    local md5_legacy="32ab93bbc1bf885f80f9d53de7a149e8"
+    [ -f "${seed}" ] || return 0
+    local md5_seed md5_cur
+    md5_seed=$(md5sum "${seed}" | awk '{print $1}')
+    if [ -f "${target}" ]; then
+        md5_cur=$(md5sum "${target}" | awk '{print $1}')
+        [ "${md5_cur}" = "${md5_seed}" ] && return 0
+        if [ "${md5_cur}" != "${md5_legacy}" ]; then
+            shell_log "Login logo is customized by admin, skip syncing seed"
+            return 0
+        fi
+    fi
+    /bin/mkdir -p "${target%/*}"
+    /bin/cp -f "${seed}" "${target}"
+    shell_log "Login logo updated to the text-free OpsAny wordmark"
+}
+
 login_update(){
  #login
     shell_log "Start login Service"
+    sync_login_logo "/data/k8s-nfs/opsany-uploads/login/img/bk_login.png"
     #Login Config
     UPDATE_VERSION=$1
     RBAC_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.rbac_secret_key)
@@ -88,6 +123,8 @@ login_update(){
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-paas/login/settings_production.py.login
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-paas/login/settings_production.py.login
     sed -i "s/MYSQL_OPSANY_PASSWORD/${MYSQL_OPSANY_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-paas/login/settings_production.py.login
+    # 模板覆盖后幂等恢复/轮换默认密钥，须在 cp 到 helm 目录之前
+    bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/security-rotate-default-secrets.sh" --quiet
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/login/settings_production.py.login ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-login/
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/login/login.ini ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-login/
     /bin/cp -r ../kubernetes/helm/opsany-paas/opsany-paas-login/* ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-login/
@@ -101,20 +138,38 @@ esb_update(){
 # ESB Components Update
     shell_log "======ESB Update======"
     /bin/cp -r ../paas-ce/paas/esb/components/generic/apis/* ${INSTALL_PATH}/esb/apis/
-    # Copy to NFS
-    /bin/cp -r ${INSTALL_PATH}/esb/apis/* /data/k8s-nfs/opsany-esb-code/
+    # 标准 K8s 安装：组件目录 PVC 由该 NFS 目录提供；现场若 PVC 为独立存储，下面会再同步进 Pod 挂载目录
+    if [ -d /data/k8s-nfs/opsany-esb-code ]; then
+        /bin/cp -rf ${INSTALL_PATH}/esb/apis/* /data/k8s-nfs/opsany-esb-code/
+    fi
 
-    # update esb sql
-    MYSQL_SERVER_IP=$(kubectl get svc opsany-base-mysql -n opsany | awk -F ' ' '{print $3}' | tail -1)
-    export MYSQL_PWD=${MYSQL_ROOT_PASSWORD}
-    /bin/cp ./init/esb-init/* ${INSTALL_PATH}/init/esb-init/
-    kubectl cp ${INSTALL_PATH}/init/esb-init opsany-base-mysql-0:/opt/ -n opsany
-    kubectl -n opsany exec opsany-base-mysql-0 -- sh -c "
-        mysql -h \"${MYSQL_SERVER_IP}\" -P ${MYSQL_SERVER_PORT} -u root -p\"${MYSQL_ROOT_PASSWORD}\" opsany_paas < /opt/esb-init/esb_api_doc.sql
-        mysql -h \"${MYSQL_SERVER_IP}\" -P ${MYSQL_SERVER_PORT} -u root -p\"${MYSQL_ROOT_PASSWORD}\" opsany_paas < /opt/esb-init/esb_channel.sql
-        mysql -h \"${MYSQL_SERVER_IP}\" -P ${MYSQL_SERVER_PORT} -u root -p\"${MYSQL_ROOT_PASSWORD}\" opsany_paas < /opt/esb-init/esb_component_system.sql
-        mysql -h \"${MYSQL_SERVER_IP}\" -P ${MYSQL_SERVER_PORT} -u root -p\"${MYSQL_ROOT_PASSWORD}\" opsany_paas < /opt/esb-init/esb_function_controller.sql
-    "
+    # 组件 / 通道 / API 文档落库（仅升级路径）：
+    #   存量环境用管理命令增量同步——按 path 幂等 upsert，不 DROP 表，
+    #   保留运行期新增或调整过的通道（界面新增、手工改 timeout 等）。
+    #   全新安装不走这里：paas-install.sh 仍一次性灌 esb_channel.sql（459 条，秒级），
+    #   换成命令要逐个 import 445 个组件模块再逐条写库，首装会明显变慢。
+    # 回滚：换回 install/init/esb-init/ 下的 4 条 mysql 导入（文件保留一个版本）。
+    ESB_POD=$(kubectl get pod -n opsany 2>/dev/null | grep opsany-paas-esb | grep Running | awk '{print $1}' | head -1)
+    if [ -n "${ESB_POD}" ]; then
+        # 组件目录是 PVC 挂载时（现场常见），宿主机 /data/k8s-nfs/opsany-esb-code 不一定是该 PVC 的后端，
+        # 因此直接同步到 Pod 内挂载目录；tar 管道失败再退回 kubectl cp
+        if tar cf - -C ${INSTALL_PATH}/esb/apis . 2>/dev/null | kubectl -n opsany exec -i ${ESB_POD} -- tar xf - -C /opt/opsany/paas/esb/components/generic/apis/ >/dev/null 2>&1; then
+            shell_log "ESB 组件已同步到 Pod 组件目录（PVC 挂载）"
+        elif kubectl -n opsany cp ${INSTALL_PATH}/esb/apis/. ${ESB_POD}:/opt/opsany/paas/esb/components/generic/apis/ >/dev/null 2>&1; then
+            shell_log "ESB 组件已通过 kubectl cp 同步到 Pod 组件目录"
+        else
+            shell_warning_log "同步 ESB 组件到 Pod 组件目录失败，请检查 Pod 挂载卷权限或容器内 tar"
+        fi
+        if kubectl -n opsany exec ${ESB_POD} -- /bin/sh -c \
+            "cd /opt/opsany/paas/esb && BK_ENV=production python manage.py sync_system_and_channel_data && BK_ENV=production python manage.py sync_api_docs && BK_ENV=production python manage.py prune_esb_systems" >> ${SHELL_LOG} 2>&1; then
+            shell_log "ESB 组件/通道/API 文档同步完成"
+        else
+            shell_warning_log "ESB 组件/通道/API 文档同步失败（不影响升级），可手工在 esb Pod 内重试 sync_system_and_channel_data / sync_api_docs"
+            tail -20 ${SHELL_LOG}
+        fi
+    else
+        shell_warning_log "未找到 esb Pod，跳过组件/通道/文档同步"
+    fi
 
     # ESB Config
     UPDATE_VERSION=$1
@@ -128,13 +183,16 @@ esb_update(){
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-paas/esb/settings_production.py.esb
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-paas/esb/settings_production.py.esb
     sed -i "s/MYSQL_OPSANY_PASSWORD/${MYSQL_OPSANY_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-paas/esb/settings_production.py.esb
+    # 模板覆盖后幂等恢复/轮换默认密钥，须在 cp 到 helm 目录之前
+    bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/security-rotate-default-secrets.sh" --quiet
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/esb/settings_production.py.esb ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-esb/
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/esb/esb.ini ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-esb/
     /bin/cp -r ../kubernetes/helm/opsany-paas/opsany-paas-esb/* ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-esb/
     sed -i "s/^.*appVersion:.*$/appVersion: \"${UPDATE_VERSION}\"/g" ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-esb/Chart.yaml
-    ESB_POD=$(kubectl get pod -n opsany | grep opsany-paas-esb | awk '{print $1}')
     helm upgrade opsany-paas-esb ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-esb/ -n opsany
-    kubectl delete pod ${ESB_POD} -n opsany
+    if [ -n "${ESB_POD}" ]; then
+        kubectl delete pod ${ESB_POD} -n opsany
+    fi
     sleep 10
 }  
 
@@ -147,6 +205,9 @@ appengine_update(){
     /bin/cp conf/opsany-paas/appengine/settings_production.py.appengine ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
     sed -i "s/MYSQL_OPSANY_PASSWORD/${MYSQL_OPSANY_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
+    sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine
+    # 模板覆盖后幂等恢复 ENGINE_API_TOKEN，须在 cp 到 helm 目录之前
+    bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/security-rotate-default-secrets.sh" --quiet
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/appengine/settings_production.py.appengine ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-appengine/
     /bin/cp ${INSTALL_PATH}/conf/opsany-paas/appengine/appengine.ini ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-appengine/
     /bin/cp -r ../kubernetes/helm/opsany-paas/opsany-paas-appengine/* ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-appengine/
@@ -208,7 +269,7 @@ proxy_update(){
 
     # OpsAny Database Init
     docker exec -e OPS_ANY_ENV=production \
-        opsany-paas-proxy /bin/sh -c "/usr/local/bin/python3 /opt/opsany-proxy/manage.py migrate >> ${SHELL_LOG}"
+        opsany-paas-proxy /bin/sh -c "/usr/local/bin/python3 /opt/opsany-proxy/manage.py migrate" >> ${SHELL_LOG} 2>&1
 }
 
 websocket_update(){
@@ -219,7 +280,7 @@ websocket_update(){
     /bin/cp conf/opsany-paas/websocket/settings_production.py.websocket ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket
     /bin/cp conf/opsany-paas/websocket/settings_production.py.websocket.init ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket.init
     sed -i "s/BASTION_SECRET_KEY/${BASTION_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket.init
-    sed -i "s/WEBSOCKET_GUACD_HOST/${WEBSOCKET_GUACD_HOST}/g" ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket
+    sed -i "s/WEBSOCKET_GUACD_HOST/${WEBSOCKET_GUACD_HOST:-opsany-paas-guacd}/g" ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket
     sed -i "s/REDIS_SERVER_IP/${REDIS_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket
     sed -i "s/REDIS_SERVER_USER/${REDIS_SERVER_USER}/g" ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket
     sed -i "s/REDIS_SERVER_PORT/${REDIS_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-paas/websocket/settings_production.py.websocket
@@ -235,12 +296,31 @@ websocket_update(){
     helm upgrade opsany-paas-websocket ${INSTALL_PATH}/kubernetes/helm/opsany-paas/opsany-paas-websocket/ -n opsany
 }
 
+# 平台间告警导出鉴权 token：监控/APM 校验 X-OpsAny-Token，稳定性平台带同一个值来拉。
+# k8s 路径没有 docker -e，只能把值落到配置模板里（模板里是 ALERT_SYNC_TOKEN_PLACEHOLDER）。
+# 首次生成后持久化到 conf/.passwd_env，之后复用（不要每次重装都换，否则对端失效）。
+ensure_alert_sync_token(){
+    if [ -z "${OPSANY_ALERT_SYNC_TOKEN}" ] && [ -f "${INSTALL_PATH}/conf/.passwd_env" ]; then
+        OPSANY_ALERT_SYNC_TOKEN=$(grep '^OPSANY_ALERT_SYNC_TOKEN=' ${INSTALL_PATH}/conf/.passwd_env 2>/dev/null | head -1 | cut -d= -f2-)
+    fi
+    if [ -z "${OPSANY_ALERT_SYNC_TOKEN}" ]; then
+        OPSANY_ALERT_SYNC_TOKEN=$(openssl rand -hex 32)
+        mkdir -p ${INSTALL_PATH}/conf
+        echo "OPSANY_ALERT_SYNC_TOKEN=${OPSANY_ALERT_SYNC_TOKEN}" >> ${INSTALL_PATH}/conf/.passwd_env
+        chmod 600 ${INSTALL_PATH}/conf/.passwd_env 2>/dev/null
+        shell_log "Alert sync token generated (saved in conf/.passwd_env)"
+    fi
+    export OPSANY_ALERT_SYNC_TOKEN
+}
+
 saas_rbac_update(){
     shell_log "======Update RBAC Begin======"
     # Modify configuration
     RBAC_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.rbac_secret_key)
     /bin/cp conf/opsany-saas/rbac/* ${INSTALL_PATH}/conf/opsany-saas/rbac/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/rbac/rbac-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/rbac/rbac-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/rbac/rbac-init.py
     sed -i "s/RBAC_SECRET_KEY/${RBAC_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/rbac/rbac-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/rbac/rbac-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/rbac/rbac-prod.py
@@ -270,6 +350,8 @@ saas_workbench_update(){
     WORKBENCH_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.workbench_secret_key)
     /bin/cp conf/opsany-saas/workbench/* ${INSTALL_PATH}/conf/opsany-saas/workbench/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/workbench/workbench-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/workbench/workbench-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/workbench/workbench-init.py
     sed -i "s/WORKBENCH_SECRET_KEY/${WORKBENCH_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/workbench/workbench-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/workbench/workbench-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/workbench/workbench-prod.py
@@ -301,6 +383,8 @@ saas_cmdb_update(){
     CMDB_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.cmdb_secret_key)
     /bin/cp conf/opsany-saas/cmdb/* ${INSTALL_PATH}/conf/opsany-saas/cmdb/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/cmdb/cmdb-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/cmdb/cmdb-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/cmdb/cmdb-init.py
     sed -i "s/CMDB_SECRET_KEY/${CMDB_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/cmdb/cmdb-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/cmdb/cmdb-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/cmdb/cmdb-prod.py
@@ -332,6 +416,8 @@ saas_control_update(){
     CONTROL_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.control_secret_key)
     /bin/cp conf/opsany-saas/control/* ${INSTALL_PATH}/conf/opsany-saas/control/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/control/control-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/control/control-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/control/control-init.py
     sed -i "s/CONTROL_SECRET_KEY/${CONTROL_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/control/control-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/control/control-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/control/control-prod.py
@@ -359,6 +445,8 @@ saas_job_update(){
     JOB_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.job_secret_key)
     /bin/cp conf/opsany-saas/job/* ${INSTALL_PATH}/conf/opsany-saas/job/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/job/job-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/job/job-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/job/job-init.py
     sed -i "s/JOB_SECRET_KEY/${JOB_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/job/job-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/job/job-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/job/job-prod.py
@@ -390,6 +478,8 @@ saas_monitor_update(){
     MONITOR_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.monitor_secret_key)
     /bin/cp conf/opsany-saas/monitor/* ${INSTALL_PATH}/conf/opsany-saas/monitor/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-init.py
     sed -i "s/MONITOR_SECRET_KEY/${MONITOR_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-prod.py
@@ -401,6 +491,8 @@ saas_monitor_update(){
     sed -i "s/REDIS_SERVER_PORT/${REDIS_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-prod.py
     sed -i "s/REDIS_SERVER_USER/${REDIS_SERVER_USER}/g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-prod.py
     sed -i "s/REDIS_SERVER_PASSWORD/${REDIS_SERVER_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-prod.py
+    ensure_alert_sync_token
+    sed -i "s|ALERT_SYNC_TOKEN_PLACEHOLDER|${OPSANY_ALERT_SYNC_TOKEN}|g" ${INSTALL_PATH}/conf/opsany-saas/monitor/monitor-prod.py
     /bin/cp ${INSTALL_PATH}/conf/opsany-saas/monitor/*  ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-monitor/
     /bin/cp -r ../kubernetes/helm/opsany-saas/opsany-saas-monitor/* ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-monitor/
     helm upgrade opsany-saas-monitor ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-monitor/ -n opsany
@@ -420,6 +512,8 @@ saas_cmp_update(){
     CMP_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.cmp_secret_key)
     /bin/cp conf/opsany-saas/cmp/* ${INSTALL_PATH}/conf/opsany-saas/cmp/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/cmp/cmp-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/cmp/cmp-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/cmp/cmp-init.py
     sed -i "s/CMP_SECRET_KEY/${CMP_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/cmp/cmp-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/cmp/cmp-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/cmp/cmp-prod.py
@@ -450,6 +544,8 @@ saas_bastion_update(){
     BASTION_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.bastion_secret_key)
     /bin/cp conf/opsany-saas/bastion/* ${INSTALL_PATH}/conf/opsany-saas/bastion/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-init.py
     sed -i "s/BASTION_SECRET_KEY/${BASTION_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-prod.py
@@ -458,6 +554,7 @@ saas_bastion_update(){
     sed -i "s/REDIS_SERVER_PORT/${REDIS_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-prod.py
     sed -i "s/REDIS_SERVER_USER/${REDIS_SERVER_USER}/g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-prod.py
     sed -i "s/REDIS_SERVER_PASSWORD/${REDIS_SERVER_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-prod.py
+    sed -i "s|BASTION_GUACD_HOST|${WEBSOCKET_GUACD_HOST:-opsany-paas-guacd}|g" ${INSTALL_PATH}/conf/opsany-saas/bastion/bastion-prod.py
     /bin/cp ${INSTALL_PATH}/conf/opsany-saas/bastion/*  ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-bastion/
     /bin/cp -r ../kubernetes/helm/opsany-saas/opsany-saas-bastion/* ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-bastion/
     helm upgrade opsany-saas-bastion ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-bastion/ -n opsany
@@ -477,6 +574,8 @@ saas_devops_update(){
     DEVOPS_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.devops_secret_key)
     /bin/cp conf/opsany-saas/devops/* ${INSTALL_PATH}/conf/opsany-saas/devops/
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/devops/devops-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/devops/devops-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/devops/devops-init.py
     sed -i "s/DEVOPS_SECRET_KEY/${DEVOPS_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/devops/devops-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/devops/devops-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/devops/devops-prod.py
@@ -506,6 +605,8 @@ saas_pipeline_update(){
     /bin/cp -r ./conf/opsany-saas/pipeline/* ${INSTALL_PATH}/conf/opsany-saas/pipeline/
     PIPELINE_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.pipeline_secret_key)
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/pipeline/pipeline-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/pipeline/pipeline-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/pipeline/pipeline-init.py
     sed -i "s/PIPELINE_SECRET_KEY/${PIPELINE_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/pipeline/pipeline-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/pipeline/pipeline-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/pipeline/pipeline-prod.py
@@ -535,6 +636,8 @@ saas_deploy_update(){
     /bin/cp -r ./conf/opsany-saas/deploy/* ${INSTALL_PATH}/conf/opsany-saas/deploy/
     DEPLOY_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.deploy_secret_key)
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/deploy/deploy-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/deploy/deploy-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/deploy/deploy-init.py
     sed -i "s/DEPLOY_SECRET_KEY/${DEPLOY_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/deploy/deploy-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/deploy/deploy-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/deploy/deploy-prod.py
@@ -565,6 +668,8 @@ saas_repo_update(){
     REPO_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.repo_secret_key)
     # repo Configure
     sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/repo/repo-init.py
+    sed -i "s|http://LOCAL_IP:8002|http://${PAAS_ESB_IP:-opsany-paas-esb}:8002|g" ${INSTALL_PATH}/conf/opsany-saas/repo/repo-init.py
+    sed -i "s|http://LOCAL_IP:8003|http://${PAAS_LOGIN_IP:-opsany-paas-login}:8003|g" ${INSTALL_PATH}/conf/opsany-saas/repo/repo-init.py
     sed -i "s/REPO_SECRET_KEY/${REPO_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/repo/repo-init.py
     sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/repo/repo-prod.py
     sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/repo/repo-prod.py
@@ -593,17 +698,21 @@ saas_code_update(){
     # Dashboard Configure
     UPDATE_VERSION=$1
     CODE_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.code_secret_key)
+    mkdir -p ${INSTALL_PATH}/conf/opsany-saas/code
     /bin/cp conf/opsany-saas/code/* ${INSTALL_PATH}/conf/opsany-saas/code/
-    sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-init.py
-    sed -i "s/CODE_SECRET_KEY/${CODE_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-init.py
-    sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-prod.py
-    sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-prod.py
-    sed -i "s/MYSQL_OPSANY_CODE_PASSWORD/${MYSQL_OPSANY_CODE_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-prod.py
+    # Go 版：sed 生成 code-config.json（模板由 .py 换成 JSON，做法不变）
+    sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-config.json
+    sed -i "s/PAAS_ESB_IP/${PAAS_ESB_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-config.json
+    sed -i "s/PAAS_LOGIN_IP/${PAAS_LOGIN_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-config.json
+    sed -i "s/CODE_SECRET_KEY/${CODE_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-config.json
+    sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-config.json
+    sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-config.json
+    sed -i "s/MYSQL_OPSANY_CODE_PASSWORD/${MYSQL_OPSANY_CODE_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-saas/code/code-config.json
     /bin/cp ${INSTALL_PATH}/conf/opsany-saas/code/*  ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-code/
     /bin/cp -r ../kubernetes/helm/opsany-saas/opsany-saas-code/* ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-code/
     helm upgrade opsany-saas-code ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-code/ -n opsany
 
-    # Django migrate
+    # Go 版无需 migrate（启动时 AutoMigrate），这里只等 Pod 起来
     sleep 10
     helm list -n opsany | grep opsany-saas-code
     kubectl get pod -n opsany | grep opsany-saas-code
@@ -611,30 +720,36 @@ saas_code_update(){
     shell_log "======Repo Update END======"             
 }
 
-saas_llmops_update(){
-    shell_log "======Update llmops======"
-    # llmops Configure
-    UPDATE_VERSION=$1
-    LLMOPS_SECRET_KEY=$(cat ${INSTALL_PATH}/conf/.llmops_secret_key)
-    /bin/cp conf/opsany-saas/llmops/* ${INSTALL_PATH}/conf/opsany-saas/llmops/
-    sed -i "s/DOMAIN_NAME/${DOMAIN_NAME}/g" ${INSTALL_PATH}/conf/opsany-saas/llmops/llmops-init.py
-    sed -i "s/LLMOPS_SECRET_KEY/${LLMOPS_SECRET_KEY}/g" ${INSTALL_PATH}/conf/opsany-saas/llmops/llmops-init.py
-    sed -i "s/MYSQL_SERVER_IP/${MYSQL_SERVER_IP}/g" ${INSTALL_PATH}/conf/opsany-saas/llmops/llmops-prod.py
-    sed -i "s/MYSQL_SERVER_PORT/${MYSQL_SERVER_PORT}/g" ${INSTALL_PATH}/conf/opsany-saas/llmops/llmops-prod.py
-    sed -i "s/MYSQL_OPSANY_LLMOPS_PASSWORD/${MYSQL_OPSANY_LLMOPS_PASSWORD}/g" ${INSTALL_PATH}/conf/opsany-saas/llmops/llmops-prod.py
-    /bin/cp ${INSTALL_PATH}/conf/opsany-saas/llmops/*  ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-llmops/
-    /bin/cp -r ../kubernetes/helm/opsany-saas/opsany-saas-llmops/* ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-llmops/
-    helm upgrade opsany-saas-llmops ${INSTALL_PATH}/kubernetes/helm/opsany-saas/opsany-saas-llmops/ -n opsany
-
-    # Django migrate
-    sleep 10
-    helm list -n opsany | grep opsany-saas-llmops
-    kubectl get pod -n opsany | grep opsany-saas-llmops
-    update_saas_version llmops 代码仓库 ${LLMOPS_SECRET_KEY}
-    shell_log "======Repo Update END======"             
+# Main
+# 数据权限迁移（rbac 数据权限 V2）：在 Pod 内执行，一次性闸门由命令自身保证
+data_auth_migrate(){
+    RBAC_POD=$(kubectl get pod -n opsany 2>/dev/null | grep opsany-saas-rbac | awk '{print $1}' | head -1)
+    if [ -z "${RBAC_POD}" ]; then
+        shell_warning_log "未找到 rbac Pod，跳过数据权限迁移"
+        return 0
+    fi
+    if ! kubectl -n opsany exec ${RBAC_POD} -- /bin/sh -c \
+        "test -f /opt/opsany/rbac/rbac/management/commands/import_data_auth_from_cmdb.pyc -o -f /opt/opsany/rbac/rbac/management/commands/import_data_auth_from_cmdb.py"; then
+        shell_warning_log "rbac 镜像不含数据权限迁移命令，跳过（老版本升级属正常）"
+        return 0
+    fi
+    shell_log "======Data Auth Migration======"
+    kubectl -n opsany exec ${RBAC_POD} -- /bin/sh -c \
+        "cd /opt/opsany/rbac && BK_ENV=production python manage.py import_data_auth_from_cmdb --apply --source-version ${UPDATE_VERSION:-unknown}" 2>&1 | tee -a ${SHELL_LOG}
+    MIGRATE_RC=${PIPESTATUS[0]}
+    if [ "${MIGRATE_RC}" -eq 0 ]; then
+        CMDB_POD=$(kubectl get pod -n opsany 2>/dev/null | grep opsany-saas-cmdb | awk '{print $1}' | head -1)
+        if [ -n "${CMDB_POD}" ] && kubectl -n opsany exec ${CMDB_POD} -- /bin/sh -c \
+            "cd /opt/opsany/cmdb && BK_ENV=production python manage.py sync_data_auth_status" >> ${SHELL_LOG} 2>&1; then
+            shell_log "数据权限迁移完成，判定来源已切换为 rbac"
+        else
+            shell_warning_log "同步判定来源失败，可手工在 cmdb Pod 内执行 manage.py sync_data_auth_status"
+        fi
+    else
+        shell_warning_log "数据权限迁移失败（不影响升级），可手工重试：./opsany-ce-k8s-update.sh data-auth"
+    fi
 }
 
-# Main
 main(){
     UPDATE_VERSION=$2
     case "$1" in
@@ -646,7 +761,6 @@ main(){
 	    saas_job_update $2
 	    saas_cmp_update $2
 	    saas_bastion_update $2
-        saas_llmops_update $2
 		;;
     ops)
 	    saas_rbac_update $2
@@ -656,7 +770,7 @@ main(){
 	    saas_job_update $2
 	    saas_cmp_update $2
 	    saas_bastion_update $2
-        saas_llmops_update $2
+        data_auth_migrate
 		;;
     paas)
         paas_update $2
@@ -678,13 +792,18 @@ main(){
         ;;
     rbac)
         saas_rbac_update $2
+        data_auth_migrate
 	    ;;
     workbench)
         saas_workbench_update $2
 	    ;;
     cmdb)
         saas_cmdb_update $2
+        data_auth_migrate
 	    ;;
+    data-auth)
+        data_auth_migrate
+        ;;
     control)
         saas_control_update $2
 	    ;;
@@ -718,9 +837,6 @@ main(){
     websocket)
         websocket_update $2
         ;;
-    llmops)
-        llmops_update $2
-        ;;
     dev)
         saas_devops_update $2
         saas_pipeline_update $2
@@ -742,10 +858,15 @@ main(){
         saas_deploy_update $2
         saas_repo_update $2
         saas_code_update $2
-        saas_llmops_update $2
+        shell_log "======Update: Agent Plugins======"
+        opsany_k8s_agent_packages_init ce 2>&1 | tee -a ${SHELL_LOG}
+        ;;
+    agent)
+        shell_log "======Update: Agent Plugins======"
+        opsany_k8s_agent_packages_init ce 2>&1 | tee -a ${SHELL_LOG}
         ;;
 	help|*)
-	    echo $"Usage: $0 {(ops|dev|all|help) version}"
+	    echo $"Usage: $0 {(ops|dev|all|agent|help) version}"
 	    ;;
     esac
 }

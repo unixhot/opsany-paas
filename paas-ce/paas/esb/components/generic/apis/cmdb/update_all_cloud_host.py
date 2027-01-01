@@ -13,6 +13,8 @@ class UpdateAllCloudHost(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新所有云主机") }}
+
     ### 功能描述
 
     更新所有的云主机信息
@@ -21,7 +23,24 @@ class UpdateAllCloudHost(Component):
     {{ common_args_desc }}
 
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | is_delete | string | 否 | - |
+    | delete_data | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "is_delete": "xxx",
+        "delete_data": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -32,6 +51,15 @@ class UpdateAllCloudHost(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/update_all_cloud_host/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "is_delete": "xxx", "delete_data": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

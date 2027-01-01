@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!--
+    OpsAny 可观测平台 ClickHouse 覆盖配置（config.d 合并进官方默认配置）
+    由 otel-install.sh 安装时替换占位符后挂载到 /etc/clickhouse-server/config.d/opsany.xml
+-->
+<clickhouse>
+    <!-- 监听所有网卡，供宿主机 Django(8123) 与网关 Collector(9000) 访问 -->
+    <listen_host>0.0.0.0</listen_host>
+
+    <timezone>Asia/Shanghai</timezone>
+
+    <!-- 连接与并发上限：单机起步规格，后续可按机器调整 -->
+    <max_connections>4096</max_connections>
+    <max_concurrent_queries>100</max_concurrent_queries>
+
+    <!-- 内存上限：全量 EE 安装（40+ 容器）的 16G 机器上，CH 不设上限会和平台抢内存，
+         一启动就把整机拖进无 swap 的 thrash，平台 HTTPS 直接超时（2026-12-17 实测 load 100+）。
+         这里限制 CH 自身可用内存（600MiB），容器层再套 docker 内存限额兜底。 -->
+    <max_server_memory_usage>629145600</max_server_memory_usage>
+
+    <!-- 自身指标端点（Prometheus 文本格式），供网关 Collector 抓取后写入 observe.metrics。
+         数据来源为三张系统表：system.metrics（当前值）、system.events（累计计数）、
+         system.asynchronous_metrics（异步采样，如内存/磁盘/负载）。
+         端口在容器内固定 9363，宿主机映射由 otel-install.sh 的 CLICKHOUSE_METRICS_PORT 决定。
+         抓取账号见 users.xml 的 observe_reader（已按列授予 system 表只读权限）。 -->
+    <prometheus>
+        <endpoint>/metrics</endpoint>
+        <port>9363</port>
+        <metrics>true</metrics>
+        <events>true</events>
+        <asynchronous_metrics>true</asynchronous_metrics>
+    </prometheus>
+
+    <!-- 日志滚动，避免容器日志无限增长 -->
+    <logger>
+        <level>information</level>
+        <log>/var/log/clickhouse-server/clickhouse-server.log</log>
+        <errorlog>/var/log/clickhouse-server/clickhouse-server.err.log</errorlog>
+        <size>1024M</size>
+        <count>5</count>
+    </logger>
+</clickhouse>

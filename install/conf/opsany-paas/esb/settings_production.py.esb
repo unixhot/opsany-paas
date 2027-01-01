@@ -23,8 +23,8 @@ HOST_CC = ''
 # Log settings
 LOG_LEVEL = 'ERROR'
 
-# ESB token
-ESB_TOKEN = '41f076b7-afce-46eb-9e85-dab245eb0931'
+# ESB token（安装脚本强制替换为随机值；保留占位符时生产启动会拒绝）
+ESB_TOKEN = '__REPLACE_AT_INSTALL_ESB_TOKEN__'
 
 # PaaS
 PAAS_HOST = 'http://PAAS_PAAS_IP:8001'
@@ -32,5 +32,5 @@ PAAS_HOST = 'http://PAAS_PAAS_IP:8001'
 # Login
 HOST_BK_LOGIN = 'http://PAAS_LOGIN_IP:8003'
 
-# Secret Key
-SECRET_KEY = 'iXNyPrK6vEyiz97S0ydm8mnYSr6mmAiGFfCdI4yJpNsvYkNNnF'
+# Secret Key（安装脚本强制替换为随机值；保留占位符时生产启动会拒绝）
+SECRET_KEY = '__REPLACE_AT_INSTALL_ESB_SECRET_KEY__'

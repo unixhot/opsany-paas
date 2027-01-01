@@ -1,8 +1,11 @@
 import ast
+import asyncio
 import time
 import json
 import logging
 import uuid
+import base64
+import io
 import pymysql
 import sshtunnel
 from sqlparse import parsestream
@@ -11,6 +14,12 @@ import settings
 import threading
 import socket
 from six import string_types as basestring
+
+try:
+    import openpyxl
+    from openpyxl.utils import get_column_letter
+except ImportError:
+    openpyxl = None
 
 from bastion.component.redis_client_conn import get_redis_dict_data
 
@@ -41,6 +50,7 @@ class DatabaseMysqlWeb(WebsocketConsumer):
         "sql": "sql语句查询",
         "sql_run": "心跳：sql正在执行",
         "result": "sql语句查询后获取剩余结果",
+        "result_excel": "将sql查询结果导出为Excel",
         "open_database": "切换数据库",
         "default_data": "默认数据",
         "close": "手动关闭数据库",
@@ -560,6 +570,174 @@ class MySQLThread(threading.Thread):
                       "data_list": [{"rowcount": len(self.result_dict.get(result_id)), "result_data": res}]}
         self.websocket.send(json.dumps(sql_return))
 
+
+    def _sql_result_export(self, data):
+        result_id = data.get("result_id")
+        all_res_list = self.result_dict.get(result_id)
+
+        # 结果集不存在
+        if not all_res_list:
+            sql_return = {"data_type": "result_excel", "error": "结果集不存在或已失效，请重新执行查询"}
+            self.websocket.send(json.dumps(sql_return, ensure_ascii=False))
+            return
+
+        # ---------- 分页处理 ----------
+        try:
+            limit = int(data.get("limit"))
+        except Exception:
+            limit = 0
+        try:
+            offset = int(data.get("offset"))
+        except Exception:
+            offset = 0
+        export_all = data.get("export_all")
+        if isinstance(export_all, basestring):  # 前端可能传字符串 "true"/"false"
+            export_all = export_all.lower() in ("true", "1", "yes")
+        total_rowcount = len(all_res_list)
+
+        if export_all or limit <= 0:
+            # 导出全量
+            res_list = all_res_list
+            offset = 0
+            limit = total_rowcount
+        else:
+            # 导出指定页（与 _sql_result 分页逻辑保持一致）
+            if offset < 0:
+                offset = 0
+            res_list = all_res_list[offset: offset + limit]
+
+        if not res_list:
+            sql_return = {"data_type": "result_excel", "error": "当前页无数据（offset={0}, limit={1}, 总行数={2}）".format(
+                offset, limit, total_rowcount)}
+            self.websocket.send(json.dumps(sql_return, ensure_ascii=False))
+            return
+
+        # 公共返回字段：total_rowcount 为结果集总行数，export_rowcount 为本次实际导出行数
+        base_info = {
+            "rowcount": total_rowcount,
+            "export_rowcount": len(res_list),
+            "offset": offset,
+            "limit": limit,
+        }
+
+        # openpyxl 未安装，降级返回 CSV 格式的 base64 数据
+        if openpyxl is None:
+            try:
+                csv_buffer = io.StringIO()
+                first_row = res_list[0]
+                if isinstance(first_row, dict):
+                    headers = list(first_row.keys())
+                    csv_buffer.write(",".join(
+                        ['"%s"' % str(h).replace('"', '""') for h in headers]
+                    ) + "\n")
+                    for row in res_list:
+                        csv_buffer.write(",".join(
+                            ['"%s"' % str(row.get(h, "")).replace('"', '""') for h in headers]
+                        ) + "\n")
+                else:
+                    for row in res_list:
+                        csv_buffer.write(str(row) + "\n")
+                csv_data = csv_buffer.getvalue().encode("utf-8-sig")
+                file_b64 = base64.b64encode(csv_data).decode("ascii")
+                timestamp = time.strftime("%Y%m%d_%H%M%S")
+                # 指定页导出时文件名带上页码区间，便于区分
+                if limit < total_rowcount:
+                    filename = "query_result_{}_{}-{}.csv".format(
+                        timestamp, offset + 1, offset + len(res_list))
+                else:
+                    filename = "query_result_{}.csv".format(timestamp)
+                sql_return = {
+                    "data_type": "result_excel",
+                    "filename": filename,
+                    "file_data": file_b64,
+                    "mime_type": "text/csv",
+                }
+                sql_return.update(**base_info)
+            except Exception as e:
+                app_logging.error("[ERROR] _sql_result_excel csv fallback error: {}".format(str(e)))
+                sql_return = {"data_type": "result_excel", "error": "导出失败: {}".format(str(e))}
+            self.websocket.send(json.dumps(sql_return, ensure_ascii=False))
+            return
+
+        # 使用 openpyxl 生成 xlsx
+        try:
+            wb = openpyxl.Workbook()
+            ws = wb.active
+            ws.title = "查询结果"
+
+            first_row = res_list[0]
+            if isinstance(first_row, dict):
+                # 从第一行数据中提取列名（保持字典顺序）
+                headers = list(first_row.keys())
+                # 写入表头
+                for col_idx, header in enumerate(headers, start=1):
+                    cell = ws.cell(row=1, column=col_idx, value=str(header))
+                    cell.font = openpyxl.styles.Font(bold=True)
+                # 写入数据行
+                for row_idx, row_data in enumerate(res_list, start=2):
+                    for col_idx, header in enumerate(headers, start=1):
+                        value = row_data.get(header, "")
+                        # _handler_sql_result 已将非数值类型转为字符串
+                        # 但保险起见再处理一次 None 和特殊类型
+                        if value is None:
+                            value = ""
+                        elif not isinstance(value, (int, float, bool, str)):
+                            value = str(value)
+                        ws.cell(row=row_idx, column=col_idx, value=value)
+
+                # 自动调整列宽（限制最大宽度，避免过宽）
+                for col_idx, header in enumerate(headers, start=1):
+                    col_letter = get_column_letter(col_idx)
+                    max_len = len(str(header))
+                    # 采样前 100 行计算最大宽度
+                    for row_data in res_list[:100]:
+                        cell_val = str(row_data.get(header, ""))
+                        if len(cell_val) > max_len:
+                            max_len = len(cell_val)
+                    # 限制列宽在 10~50 之间
+                    adjusted_width = min(max(max_len + 2, 10), 50)
+                    ws.column_dimensions[col_letter].width = adjusted_width
+            else:
+                # 非 dict 结构，逐行写入
+                for row_idx, row_data in enumerate(res_list, start=1):
+                    if isinstance(row_data, (list, tuple)):
+                        for col_idx, val in enumerate(row_data, start=1):
+                            ws.cell(row=row_idx, column=col_idx, value=str(val))
+                    else:
+                        ws.cell(row=row_idx, column=1, value=str(row_data))
+
+            # 冻结首行（表头）
+            ws.freeze_panes = "A2"
+
+            # 写入内存 buffer
+            xlsx_buffer = io.BytesIO()
+            wb.save(xlsx_buffer)
+            xlsx_data = xlsx_buffer.getvalue()
+
+            # base64 编码
+            file_b64 = base64.b64encode(xlsx_data).decode("ascii")
+            timestamp = time.strftime("%Y%m%d_%H%M%S")
+            # 指定页导出时文件名带上行号区间，便于区分
+            if len(res_list) < total_rowcount:
+                filename = "query_result_{}_{}-{}.xlsx".format(
+                    timestamp, offset + 1, offset + len(res_list))
+            else:
+                filename = "query_result_{}.xlsx".format(timestamp)
+
+            sql_return = {
+                "data_type": "result_excel",
+                "filename": filename,
+                "file_data": file_b64,
+                "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            }
+            sql_return.update(**base_info)
+            self.websocket.send(json.dumps(sql_return, ensure_ascii=False))
+
+        except Exception as e:
+            app_logging.error("[ERROR] _sql_result_excel error: {}".format(str(e)))
+            sql_return = {"data_type": "result_excel", "error": "导出Excel失败: {}".format(str(e))}
+            self.websocket.send(json.dumps(sql_return, ensure_ascii=False))
+
     def _cut_database(self, data):
         self.result_dict = {}
         database = data.get("database")
@@ -570,6 +748,8 @@ class MySQLThread(threading.Thread):
         self.websocket.send(json.dumps(self.websocket._get_default_data()))
 
     def run(self):
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
         try:
             while not self._stop_event.is_set():
                 if self.run_sql is False:
@@ -626,6 +806,8 @@ class MySQLThread(threading.Thread):
                                 self._run_sql(data)
                             elif data_type == "result":  # 获取上一次查询集
                                 self._sql_result(data)
+                            elif data_type == "result_export":  # 获取上一次查询集并导出
+                                self._sql_result_export(data)
                             elif data_type == "open_database":  # 切换数据库
                                 self._cut_database(data)
                             elif data_type == "default_data":  # 初始数据
@@ -658,4 +840,5 @@ class MySQLThread(threading.Thread):
                 self.queue.close()
             except Exception:
                 pass
+            loop.close()
             time.sleep(2)

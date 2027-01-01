@@ -1,0 +1,20 @@
+groups:
+- name: SSL证书告警规则
+  rules:
+  - alert: SSL证书即将过期告警
+    annotations:
+      description: "证书（地址：{{ $labels.service_check_url }}）将在 {{ $value | humanizeDuration }} 后过期，请安排更新。"
+      summary: "证书（地址：{{ $labels.service_check_url }}）将在 {{ $value | humanizeDuration }} 后过期，请安排更新。"
+    expr: probe_ssl_earliest_cert_expiry - time() > 0
+      and probe_ssl_earliest_cert_expiry - time() < 30* 24 * 3600
+    for: 1h
+    labels:
+      severity: Warning
+  - alert: SSL证书过期告警
+    annotations:
+      description: "证书（地址：{{ $labels.service_check_url }}）已于 {{ humanizeTimestamp $value }} 过期，当前已超出有效期，业务访问可能已中断！"
+      summary: "证书（地址：{{ $labels.service_check_url }}）已于 {{ humanizeTimestamp $value }} 过期，当前已超出有效期，业务访问可能已中断！"
+    expr: probe_ssl_earliest_cert_expiry < time()
+    for: 2m
+    labels:
+      severity: High

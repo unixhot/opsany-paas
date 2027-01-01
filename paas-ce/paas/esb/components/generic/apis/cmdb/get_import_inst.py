@@ -26,7 +26,13 @@ class GetImportInst(Component):
     | ----- | ------ | ---- | -------- |
     | service | string | 否   | 服务商代号(1为阿里云，2为腾讯云) |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/<system>/<component>/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&service=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {

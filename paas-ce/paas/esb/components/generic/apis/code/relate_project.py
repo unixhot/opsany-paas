@@ -12,6 +12,8 @@ class RelateProject(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("关联项目") }}
+
     ### 功能描述
 
     关联项目
@@ -28,7 +30,14 @@ class RelateProject(Component):
 
     ### 请求参数示例
 
-    ```python
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "app_name": "xxx",
+        "relate_project_list": "xxx"
+    }
     ```
 
     ### 返回结果示例
@@ -36,6 +45,15 @@ class RelateProject(Component):
     ```python
     {}
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/code/relate_project/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "app_name": "xxx", "relate_project_list": "xxx"}'
+    ```
+
     """
 
 

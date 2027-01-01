@@ -1,5 +1,9 @@
 # OpsAny部署架构
 
+> **适用版本**：OpsAny 2.x（PaaS 4.0.5 基线）
+> **最后更新**：2026-10　|　对应工具集：opsany-mcp-server 2.3.x
+> 本文为背景资料，**与 [SKILL.md](../SKILL.md) 冲突时以 SKILL.md 为准**（本文只讲原理，工具参数见 mcp-tools.md）。
+
 ## OpsAny部署架构
 
 OpsAny整体上是有三部分组成：

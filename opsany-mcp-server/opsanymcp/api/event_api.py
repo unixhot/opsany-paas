@@ -9,10 +9,14 @@ class EventApi(BaseObj):
         tool_timeout = kwargs.pop("tool_timeout", 30)
         params = {
             "code": kwargs.get("code"),
+            "start": kwargs.get("start"),
+            "end": kwargs.get("end"),
             "current": kwargs.get("current"),
             "pageSize": kwargs.get("pageSize"),
             "alert_type": kwargs.pop("alert_type", "my_alert"),  # my_alert all_alert
             "status": kwargs.get("status", "1"),  # 1：待处理 2：处理中 3：已关闭
+            "search_type": kwargs.get("search_type"),
+            "search_data": kwargs.get("search_data"),
             "alert_source": kwargs.get("alert_source"),  # Prometheus Zabbix alert_service
             "alert_subject": kwargs.get("alert_subject"),
             "alert_message": kwargs.get("alert_message"),
@@ -49,7 +53,7 @@ class EventApi(BaseObj):
             "data.acknowledged": "告警认领(Zabbix 问题知晓状态0-不知道 1-知道)",
             "data.trigger_severity": "告警级别 0: 未分类 1: 信息 2: 警告 3: 一般严重 4: 严重 5: 灾难。",
             "data.status": "告警状态",
-            "data.updated_at": "告警接入事件中心时间",
+            "data.updated_at": "告警接入稳定性平台时间",
             "data.created_at": "告警更新时间",
             "data.handler_user": "操作人",
             "data.close_description": "关闭原因",

@@ -34,3 +34,33 @@ DEFAULT_USER_ICON = "uploads/workbench/user_icon/edfb99ee-08d6-41b8-ac5f-117fb86
 # 默认主题和语言
 DEFAULT_LANGUAGE = "chinese_simplified"
 DEFAULT_THEME = "theme-default"
+
+# ---------------------------------------------------------------------------
+# celery beat 时区补丁（USE_TZ=False 专用，celery 3 → 5 升级后必须）
+# 🔴 django-celery-beat 的 ModelEntry._default_now() 默认返回 aware datetime，
+#    而本项目 USE_TZ=False，MySQL 后端拒绝写入。
+# 🔴 写**本地 naive（datetime.now()）**，不能写 utcnow()：容器内实测 utcnow 会让
+#    is_due 恒为 True、每分钟任务被反复派发。
+#    ⚠️ 本地 venv 测不出差异（本机 maybe_make_aware 把 naive 当 UTC）→ 必须进容器验。
+# ⚠️ 不要打开 USE_TZ；也不要设 DJANGO_CELERY_BEAT_TZ_AWARE=False。
+# ---------------------------------------------------------------------------
+
+try:
+    from datetime import datetime as _datetime  # noqa: E402
+
+    from celery.signals import beat_init as _beat_init  # noqa: E402
+except ImportError:  # pragma: no cover - 无 celery 的平台
+    _beat_init = None
+
+if _beat_init is not None:
+
+    @_beat_init.connect
+    def _patch_beat_naive_datetime(**_kwargs):
+        """把 ModelEntry 的默认当前时间改成 naive，避免 USE_TZ=False 下写库报错。"""
+        try:
+            from django_celery_beat.schedulers import ModelEntry
+        except Exception:  # pragma: no cover - 未装 dcb 或 dcb 未注册进 INSTALLED_APPS
+            return
+
+        # 🔴 必须是本地时间：写 utcnow 会早 8 小时 -> is_due 永远 True -> beat 忙循环。
+        ModelEntry._default_now = lambda self: _datetime.now()

@@ -13,6 +13,8 @@ class SearchHostGroup(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("搜索管控平台主机组") }}
+
     ### 功能描述
 
     监控平台筛选主机组
@@ -51,6 +53,15 @@ class SearchHostGroup(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/search_host_group/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "search": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

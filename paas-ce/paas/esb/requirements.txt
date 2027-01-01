@@ -5,22 +5,26 @@ requests==2.32.3
 jinja2==3.1.4
 sqlalchemy==2.0.38
 pymysql==1.1.1
+# MySQL 8.4 的默认认证插件是 caching_sha2_password（mysql_native_password 已被移除），
+# pymysql 走纯 Python 实现，必须靠 cryptography 做 RSA 公钥交换，否则连库直接报
+# RuntimeError: 'cryptography' package is required for sha256_password or caching_sha2_password
+cryptography==43.0.3
 redis==7.1.0
 thrift==0.10.0
 gevent==24.2.1
 pytz==2024.2
 MarkupSafe==2.0.1
 
-# encrypt
-pycrypto==2.6.1
-
 markdown==3.7
 gunicorn==23.0.0
-uWSGI==2.0.26
-PyYAML==5.1
+PyYAML==6.0.1
 
 # for fta
 arrow==0.10.0
 
 # for apidoc
 Pygments==2.15.0
+
+# 已移除，不要再加回来：
+#   uWSGI    由 gunicorn 启动，代码里没有 import uwsgi
+#   pycrypto 全仓无 import Crypto（加解密在 login 侧，用的是 pycryptodome）

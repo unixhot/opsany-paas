@@ -2,5 +2,13 @@ django==4.2.16
 pymysql==1.1.1
 requests==2.32.3
 gunicorn==23.0.0
-uWSGI==2.0.26
 gevent==24.2.1
+
+# 4.1 容器化改造：SSH 执行器与主机凭据加密
+paramiko==3.5.0
+cryptography==43.0.3
+
+# 4.1 容器化改造：Kubernetes 执行器（默认不开放；缺这个包时该类型会明确报错，不影响其它类型）
+kubernetes==31.0.0
+
+# 已移除：uWSGI（由 gunicorn 启动，代码里没有 import uwsgi）

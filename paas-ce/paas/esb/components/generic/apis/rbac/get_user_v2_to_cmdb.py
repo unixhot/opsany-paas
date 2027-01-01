@@ -14,6 +14,8 @@ class GetUserV2ToCmdb(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取部门全部普通用户信息") }}
+
     ### 功能描述
 
     获取当前部门下的全部普通用户信息
@@ -22,7 +24,21 @@ class GetUserV2ToCmdb(Component):
 
     #### 接口参数
 
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | current | string | 否 | - |
+    | pageSize | string | 否 | - |
+    | id | string | 否 | - |
+    | data_type | string | 是 | - |
+    | dep_type | string | 否 | - |
+    | search_type | string | 否 | - |
+    | search_data | string | 否 | - |
+
     ### 请求参数示例
+
+    ```text
+    /c/compapi/rbac/get_user_v2_to_cmdb/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&current=xxx&pageSize=xxx&id=xxx&data_type=xxx&dep_type=xxx&search_type=xxx&search_data=xxx
+    ```
 
     ### 返回结果示例
 
@@ -38,6 +54,13 @@ class GetUserV2ToCmdb(Component):
     } 
 
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/rbac/get_user_v2_to_cmdb/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&current=xxx&pageSize=xxx&id=xxx&data_type=xxx&dep_type=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

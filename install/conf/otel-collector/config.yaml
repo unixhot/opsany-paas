@@ -1,0 +1,141 @@
+# OpsAny 可观测平台 网关 OTel Collector 配置
+# 占位符由 otel-install.sh 安装时 sed 替换：
+#   CLICKHOUSE_SERVER_IP  ClickHouse 所在主机 IP
+#   CLICKHOUSE_METRICS_PORT  ClickHouse 自身指标端点端口（宿主机映射）
+#   OBSERVE_READER_PASSWORD  抓取 /metrics 用的只读账号密码
+#   OBSERVE_INGEST_NODE   本网关节点标识（默认 default）
+# 挂载路径: /etc/otelcol-contrib/config.yaml
+# 数据面: 遥测数据由 Collector 直写 ClickHouse，不经过 Django
+# 二期启用 metrics/logs 时，放开 service.pipelines 中注释段即可
+
+extensions:
+  # sending_queue 落盘目录，挂载宿主机 ${INSTALL_PATH}/otel-collector-volume
+  file_storage:
+    directory: /var/lib/otelcol/storage
+    # 目录不存在时自动创建（容器首启必需）
+    create_directory: true
+  # 健康检查: curl http://127.0.0.1:13133
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        # RUM 浏览器上报必需：允许跨域与自定义头（x-observe-rum-token）
+        cors:
+          allowed_origins:
+            - "*"
+          allowed_headers:
+            - "*"
+  # ClickHouse 自身指标：ClickHouse 已内置 /metrics 端点（见 conf/clickhouse/config.xml），
+  # 这里只负责抓取。60s 一次，一张表一天约 200 万点，嫌多就调大 scrape_interval 或
+  # 在 config.xml 把 <asynchronous_metrics> 关掉（async 那部分点最多）。
+  prometheus/clickhouse:
+    config:
+      scrape_configs:
+        - job_name: clickhouse
+          scrape_interval: 60s
+          scrape_timeout: 15s
+          metrics_path: /metrics
+          static_configs:
+            - targets:
+                - CLICKHOUSE_SERVER_IP:CLICKHOUSE_METRICS_PORT
+          basic_auth:
+            username: observe_reader
+            password: OBSERVE_READER_PASSWORD
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 75
+    spike_limit_percentage: 20
+  resource/observe:
+    attributes:
+      - key: observe.ingest.node
+        value: OBSERVE_INGEST_NODE
+        action: upsert
+  # 给 ClickHouse 自身指标打上来源标识，查询时与业务指标区分
+  resource/clickhouse:
+    attributes:
+      - key: service.name
+        value: clickhouse
+        action: upsert
+      - key: db.system
+        value: clickhouse
+        action: upsert
+  batch:
+    timeout: 5s
+    send_batch_size: 8192
+
+exporters:
+  clickhouse:
+    endpoint: tcp://CLICKHOUSE_SERVER_IP:9000
+    database: observe
+    username: observe_writer
+    password: OBSERVE_WRITER_PASSWORD
+    traces_table_name: spans
+    logs_table_name: logs
+    create_schema: false
+    timeout: 10s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+    sending_queue:
+      enabled: true
+      num_consumers: 10
+      queue_size: 5000
+      storage: file_storage
+
+service:
+  telemetry:
+    logs:
+      level: info
+  extensions:
+    - file_storage
+    - health_check
+  pipelines:
+    traces:
+      receivers:
+        - otlp
+      processors:
+        - memory_limiter
+        - resource/observe
+        - batch
+      exporters:
+        - clickhouse
+    # 日志管道：OTLP /v1/logs → observe.logs（表结构见 install/conf/clickhouse/init/01-observe-schema.sql）
+    logs:
+      receivers:
+        - otlp
+      processors:
+        - memory_limiter
+        - resource/observe
+        - batch
+      exporters:
+        - clickhouse
+    # 指标管道（三期）：OTLP /v1/metrics → observe.metrics（= otel_metrics_gauge ∪ otel_metrics_sum）。
+    # 主机/数据库/中间件指标都走这条管道，表结构见 install/conf/clickhouse/init/01-observe-schema.sql 第 5 节。
+    metrics:
+      receivers:
+        - otlp
+      processors:
+        - memory_limiter
+        - resource/observe
+        - batch
+      exporters:
+        - clickhouse
+    # ClickHouse 自身指标：抓来的 Prometheus 指标同样落到 otel_metrics_gauge / _sum
+    metrics/clickhouse:
+      receivers:
+        - prometheus/clickhouse
+      processors:
+        - memory_limiter
+        - resource/clickhouse
+        - batch
+      exporters:
+        - clickhouse

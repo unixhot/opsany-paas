@@ -12,6 +12,8 @@ class ServiceCheckImportTemplate(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取导入服务拨测模板") }}
+
     ### 功能描述
 
     获取导入服务拨测模板
@@ -25,7 +27,13 @@ class ServiceCheckImportTemplate(Component):
     | request_type | str | 是    |  模板类型 |
     | params | str | 是    | 参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/prom/service_check_import_template/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&request_type=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -36,6 +44,13 @@ class ServiceCheckImportTemplate(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/prom/service_check_import_template/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&request_type=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

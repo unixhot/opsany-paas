@@ -1,0 +1,72 @@
+groups:
+- name: Nginx告警规则
+  rules:
+  - alert: Nginx服务监控
+    annotations:
+      description: '"{{$labels.instance}}:Nginx 服务停止运行"'
+      summary: ' {{ $labels.alias }} Nginx服务已停止，当前状态{{ $value }}'
+    expr: nginx_up == 0
+    for: '0'
+    labels:
+      severity: High
+  - alert: Nginx 连接数告警
+    annotations:
+      description: Nginx 的当前活跃连接数超过 1000，请及时关注
+      summary: Nginx 连接数过高
+    expr: nginx_http_current_connections > 1000
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Nginx的平均请求响应时间超过阈值
+    annotations:
+      description: 'Nginx 的平均请求响应时间超过 0.5 秒，请检查服务器性能"
+
+        -name: Nginx请求量告警'
+      summary: Nginx 请求响应时间过长
+    expr: rate(nginx_http_request_duration_seconds_sum[5m]) / rate(nginx_http_request_duration_seconds_count[5m])
+      > 0.5
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Nginx资源使用告警
+    annotations:
+      description: Nginx工作进程的数量超过4个
+      summary: Nginx资源使用率过高
+    expr: nginx_worker_processes > 4
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Nginx连接等待数告警
+    annotations:
+      description: Nginx当前的等待连接数超过阈值（1000个连接）
+      summary: Nginx等待连接数过高
+    expr: nginx_connections_waiting > 1000
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Nginx 的连接写入数
+    annotations:
+      description: Nginx当前的写入连接数超过阈值（1000个连接
+      summary: Nginx写入连接数过高
+    expr: nginx_connections_writing > 1000
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Nginx 请求错误率超过阈值
+    annotations:
+      description: Nginx 请求错误率超过阈值，请检查并处理\n  VALUE = {{ $value }}\n  LABELS = {{ $labels
+        }}"
+      summary: Nginx请求错误率过高
+    expr: rate(nginx_http_requests_total{status=~"5.."}[5m]) > 0.5
+    for: '0'
+    labels:
+      severity: Warning
+  - alert: Nginx请求超时
+    annotations:
+      description: Nginx 请求持续时间超过 5 秒，请检查并处理\n  VALUE = {{ $value }}\n  LABELS = {{
+        $labels }}
+      summary: Nginx请求超时
+    expr: nginx_http_request_duration_seconds > 5
+    for: '0'
+    labels:
+      severity: Warning

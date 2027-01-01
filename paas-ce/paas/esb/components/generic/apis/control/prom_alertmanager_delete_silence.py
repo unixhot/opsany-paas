@@ -13,6 +13,8 @@ class PromAlertmanagerDeleteSilence(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("删除静默规则(alertmanager)") }}
+
     ### 功能描述
 
     删除静默规则(alertmanager)
@@ -51,6 +53,15 @@ class PromAlertmanagerDeleteSilence(Component):
         "data":  ""
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_alertmanager_delete_silence/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "silence_id": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

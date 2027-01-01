@@ -14,6 +14,8 @@ class GetNexusSearchComponent(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("组件搜索") }}
+
     ### 功能描述
 
     组件搜索
@@ -30,7 +32,13 @@ class GetNexusSearchComponent(Component):
     | name | str | 否 | 关联类型名称 |
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/repo/get_nexus_search_component/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&repository=xxx&code=1&name=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +48,13 @@ class GetNexusSearchComponent(Component):
         successcode: 20002
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/repo/get_nexus_search_component/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&repository=xxx&code=1&name=xxx'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

@@ -16,7 +16,7 @@ RUN_VER = 'open'
 # SaaS应用ID
 APP_CODE = 'bastion'
 # SaaS安全密钥，注意请勿泄露该密钥
-SECRET_KEY = os.getenv("APP_TOKEN", 'a4abe3a6-e171-49e1-9431-fe50ea2406bc')
+SECRET_KEY = os.getenv("APP_TOKEN", '')
 # PAAS平台URL
 BK_URL = os.getenv("BK_PAAS_HOST", "https://dev.opsany.cn")
 # UploadPath

@@ -16,6 +16,8 @@ class GetAllHostV2(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取所有主机v2(资源授权认证)") }}
+
     ### 功能描述
 
     获取所有主机v2(资源授权认证)
@@ -33,7 +35,13 @@ class GetAllHostV2(Component):
     | search_data | str | 否   | 筛选数据 |
     | run_status | str | 否   | 运行状态 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_all_host_v2/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&model_code_list=xxx&search_type=xxx&search_data=xxx&run_status=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -46,6 +54,13 @@ class GetAllHostV2(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_all_host_v2/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&model_code_list=xxx&search_type=xxx&search_data=xxx&run_status=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -21,6 +21,11 @@
     <div class="king-exception-box king-login-page">
         <img src="/static/img/error/403.png">
         <h1>您没有开发权限，请到联系管理员添加开发权限！</h1>
+        <!-- 普通用户从工作台或书签误入开发中心时会看到这页，给一个出口，
+             否则只能改地址栏 -->
+        <p style="margin-top: 18px;">
+            <a href="/o/workbench/" style="color: #0ba360; font-size: 14px;">&laquo; 返回工作台</a>
+        </p>
     </div>
 </body>
 </html>

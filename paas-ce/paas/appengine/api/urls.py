@@ -20,8 +20,20 @@ PVAR_NAME_REGEX = '[a-z-_A-Z0-9]+'
 urlpatterns = [
 
     path("agents/", views.AgentViewSet.as_view()),
+    # 4.1 新增：保存主机（凭据加密统一在 appengine 做）
+    path("agents/save/", views.AgentSaveViewSet.as_view()),
+    # 4.1 新增：未保存主机的连接测试（弹窗里“测试连接”用，不落库）
+    path("agents/test/", views.AgentInlineTestView.as_view()),
     re_path(r"^agents/(?P<agent_ip>%s)/$" % PVAR_IP_REGEX, views.AgentViewSet.as_view()),
     path("agents/<int:server_id>/", views.AgentActiveViewSet.as_view()),
+    # 4.1 新增：连接测试（只探测，不改启用状态），供 paas 的“测试连接”按钮调用
+    path("agents/<int:server_id>/test/", views.AgentTestViewSet.as_view()),
+
+    # 4.1 新增：能力开关（主机类型、构建方式、nginx 是否托管），供 paas 页面渲染用
+    path("meta/", views.MetaView.as_view()),
+
+    # 仓库分支列表（按环境选主机、在该主机上 ls-remote）
+    path("repos/branches/", views.RepoBranchesView.as_view()),
 
     path("apps/", views.AppViewSet.as_view()),
     re_path(r"^apps/(?P<app_code>%s)/$" % PVAR_APP_REGEX, views.AppViewSet.as_view()),

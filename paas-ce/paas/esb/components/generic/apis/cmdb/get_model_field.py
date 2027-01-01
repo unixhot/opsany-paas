@@ -16,6 +16,8 @@ class GetModelField(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取模型字段") }}
+
     ### 功能描述
 
     获取模型字段
@@ -31,7 +33,13 @@ class GetModelField(Component):
     | field_type | str | 否   | 字段类型 默认全部 0 普通字段 1 从属关系字段 2 连接关系字段 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_model_field/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&field_type=xxx&field_list=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -59,6 +67,13 @@ class GetModelField(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_model_field/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&field_type=xxx&field_list=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

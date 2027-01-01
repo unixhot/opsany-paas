@@ -13,6 +13,8 @@ class GetControllerForPanel(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("根据主机信息获取Master信息") }}
+
     ### 功能描述
 
     通过控制器的name获取控制器信息
@@ -29,7 +31,18 @@ class GetControllerForPanel(Component):
     | ip_type | string | 是  | IP类型 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "data": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +53,15 @@ class GetControllerForPanel(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/get_controller_for_panel/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -61,6 +61,15 @@ class SaaSApp(models.Model):
         super(SaaSApp, self).save(*args, **kwargs)
 
     @property
+    def is_builtin(self):
+        """是否内置应用（社区版由安装脚本注册的官方 SaaS）。
+
+        这类应用的运行时归 saas-ce-install.sh / opsany-ce-update.sh 管，
+        界面上不提供部署/下架，避免用户点进去只看到报错。
+        """
+        return bool(self.app_id and getattr(self.app, "is_saas", False))
+
+    @property
     def logo_url(self):
         if self.logo:
             return '{}?v={}'.format(self.logo.url, time.time())

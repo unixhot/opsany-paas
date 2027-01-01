@@ -16,6 +16,8 @@ from django.apps import apps
 from django.db import models
 from django.db.models.deletion import SET_NULL
 
+from django.utils.translation import gettext_lazy
+
 from app.constants import (DB_TYPE_CHOICES, LANGUAGE_CHOICES, STATE_CHOICES,
                            STATE_CHOICES_DISPALY_DICT, VCS_TYPE_CHOICES,
                            AppStateEnum, LanguageEnum, VCSTypeEnum, DBTypeEnum)
@@ -126,7 +128,7 @@ class App(models.Model):
     @property
     def saas_state_display(self):
         if self.state == AppStateEnum.DEVELOPMENT.value:
-            return "未部署"
+            return gettext_lazy("未部署")
         return STATE_CHOICES_DISPALY_DICT.get(self.state)
 
     @property
@@ -206,11 +208,27 @@ class App(models.Model):
         return True, "OK"
 
     def can_be_deleted(self, username):
+        """能否删除应用。
+
+        规则：本人的应用、不在部署/下架过程中、两个环境都不在运行。
+        下架之后（state=OFFLINE）与从未部署（state=DEVELOPMENT）都可以删 ——
+        「下架」本来就是删除前的正常状态，旧逻辑只允许 state=1，
+        导致用户下架完反而删不掉。
+        """
         if self.creater != username:
             return False, "非应用创建者，不能删除！"
 
-        if self.state not in [AppStateEnum.DEVELOPMENT.value]:
-            return False, "应用已经部署过，不能删除！"
+        if self.state in (AppStateEnum.IN_TEST.value,
+                          AppStateEnum.IN_ONLINE.value,
+                          AppStateEnum.IN_OFFLINE.value):
+            return False, "应用正在部署或下架中，请等待操作结束后再删除！"
+
+        if self.is_already_test or self.is_already_online:
+            return False, "应用还有环境在运行（测试或正式未下架），请先下架后再删除！"
+
+        if self.state not in (AppStateEnum.OFFLINE.value, AppStateEnum.DEVELOPMENT.value,
+                              AppStateEnum.TEST.value, AppStateEnum.ONLINE.value):
+            return False, "应用当前状态为：{}，不能删除！".format(self.get_state_display())
         return True, "OK"
 
     def trigger_celery(self, is_use_celery, is_use_celery_beat):
@@ -242,6 +260,11 @@ class SecureInfo(models.Model):
     vcs_url = models.CharField("版本库URL", max_length=1024, blank=True, null=True)
     vcs_username = models.CharField("版本库用户名", max_length=50, blank=True, null=True)
     vcs_password = models.CharField("版本库密码", max_length=50, blank=True, null=True)
+    # SSH 协议的仓库（git@host:repo / ssh://git@host/repo）没有账号密码，
+    # 只能给私钥；password 模式就忽略这两个字段。
+    vcs_auth_type = models.CharField("版本库认证方式", max_length=16, default="password",
+                                     choices=[("password", "账号密码"), ("key", "SSH 私钥")])
+    vcs_private_key = models.TextField("版本库私钥", blank=True, null=True)
 
     # App数据库信息
     db_type = models.CharField("数据库类型", choices=DB_TYPE_CHOICES, default=DBTypeEnum.MYSQL.value,

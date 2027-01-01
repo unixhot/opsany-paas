@@ -12,6 +12,8 @@ class GetCmpResource(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("同步云管数据至资源平台") }}
+
     ### 功能描述
 
     获取云管相关数据
@@ -24,7 +26,13 @@ class GetCmpResource(Component):
     | ----- | ------ | ---- | -------- |
     | resource_type | string | 是  | 资源类型 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmp/get_cmp_resource/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&resource_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -35,6 +43,13 @@ class GetCmpResource(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmp/get_cmp_resource/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&resource_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

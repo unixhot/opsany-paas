@@ -1,5 +1,9 @@
 # OpsAny访问架构
 
+> **适用版本**：OpsAny 2.0.0+（访问架构自 2.0.0 起定型）
+> **最后更新**：2026-10　|　对应工具集：opsany-mcp-server 2.3.x
+> 本文为背景资料，**与 [SKILL.md](../SKILL.md) 冲突时以 SKILL.md 为准**。
+
 OpsAny的访问架构自2.0.0版本之后变的清晰易懂，文字描述如下：
 
 - 最外层由Openresty承担代理的功能，承载所有入站请求，根据用户请求的URL（例如/o/cmp/为云管平台）将请求转发到对应平台的Nginx。
@@ -198,6 +202,12 @@ server {
     location ~ ^/phone/ {
          root /opt/opsany/uploads/;
          index index.html;
+
+         # HTML 入口不缓存：发版后浏览器立即拿到新 index.html
+         location ~ ^/phone/.*\.html$ {
+             root /opt/opsany/uploads/;
+             add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+         }
     }
 
 

@@ -20,6 +20,10 @@ urlpatterns = [
     path('', views.CreateAppView.as_view()),
     path('error/', views.CreateAppView.as_view()),
 
+    # 负责人下拉的用户列表（创建应用表单异步拉取）
+    # 必须放在下面 app_code 的 re_path 之前，否则会被它当成 app_code=users 吃掉
+    path('users/', views.AppUsersView.as_view(), name='app_users'),
+
     # 应用列表
     path('list/', include([
         path('', views.AppListPageView.as_view(), name="app_list"),

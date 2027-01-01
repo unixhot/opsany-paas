@@ -78,3 +78,24 @@ class ExternalServerFormTestCase(TestCase):
     def test_form_valid(self):
         form = self._gen_form()
         self.assertTrue(form.is_valid())
+
+    def test_redis_username_optional_defaults(self):
+        """无 ACL 的 Redis 可以没有用户名，留空归一为 default"""
+        cate = ExternalServerCategoryEnum.REDIS.value
+        form = self._gen_form(server_cate=cate, username="")
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["username"], "default")
+
+        form = self._gen_form(server_cate=cate, username="   ")
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["username"], "default")
+
+        form = self._gen_form(server_cate=cate, username=" myacl ")
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["username"], "myacl")
+
+    def test_mq_username_still_required(self):
+        """RabbitMQ 仍需要真实用户名，不能被静默归一"""
+        form = self._gen_form(username="")
+        self.assertFalse(form.is_valid())
+        self.assertIn("username", form.errors)

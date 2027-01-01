@@ -20,9 +20,72 @@ from common.constants import ModeEnum
 from common.log import logger
 from common.mymako import render_mako_tostring_context
 from components.engine import get_event_log
+from engine.models import BkServer
 from release.constants import EventResultEnum, EventStatusEnum, OperateIDEnum, APP_ONGOING_OPERATE_ID_LIST
 from release.models import Record, UserOperateRecord
 from saas.models import SaaSApp
+
+
+def is_builtin_app(app):
+    """判断是否为内置应用（社区版通过脚本注册的官方 SaaS）。
+
+    这类应用的运行时由 saas-ce-install.sh / opsany-ce-update.sh 以容器方式管理，
+    不经过开发者中心的部署链路（appengine -> paasagent/SSH），
+    因此界面上不允许提测/上线/下架。
+
+    :param app: app.models.App 实例
+    :return: bool
+    """
+    if not getattr(settings, 'BUILTIN_APP_LOCK', True):
+        return False
+    return bool(getattr(app, 'is_saas', False))
+
+
+# 构建方式的中文标签，与 appengine 的 BUILD_MODE_CHOICES 保持一致
+BUILD_MODE_LABELS = {
+    'build': '平台构建镜像（在目标主机上拉代码并 docker build）',
+    'import': '导入手工构建的镜像（上传镜像 tar 包）',
+    'image': '直接使用已有镜像（填写镜像地址）',
+}
+
+
+def get_host_type(mode="test"):
+    """当前环境实际使用的执行主机类型（agent / ssh / k8s）。"""
+    from components.engine import get_engine_meta
+    try:
+        meta = get_engine_meta(mode) or {}
+        return meta.get("host_type") or "agent"
+    except Exception:
+        logger.exception("get engine host type failed")
+        return "agent"
+
+
+def get_deploy_meta(mode):
+    """部署表单需要的能力信息。
+
+    只有主机类型是 SSH / Kubernetes 时，才需要用户选构建方式；
+    PaaSAgent 返回空字典，模板因此不渲染这一块，页面与升级前完全一致。
+    """
+    from components.engine import get_engine_meta
+
+    try:
+        meta = get_engine_meta(mode) or {}
+    except Exception:
+        logger.exception("get engine meta failed")
+        return {}
+
+    host_type = meta.get("host_type") or "agent"
+    build_modes = meta.get("build_modes") or []
+    if host_type == "agent" or not build_modes:
+        return {}
+
+    return {
+        "host_type": host_type,
+        "build_modes": [{"value": m, "label": BUILD_MODE_LABELS.get(m, m)} for m in build_modes],
+        "default_build_mode": meta.get("default_build_mode") or build_modes[0],
+        "image_registry": meta.get("image_registry") or "",
+        "nginx_managed": meta.get("nginx_managed", False),
+    }
 
 
 def record_user_operate(app_code, username, operate_type, before_data='', arfter_data='', extra_data=''):
@@ -235,7 +298,11 @@ def sync_app_state(app_code):
     如果应用的状态是：正在提测、上线、下架 则调用appengine 接口刷新应用的状态
     """
     # 查询最近一条, 处于这几种状态的记录, 则是app的最新记录
-    record = Record.objects.get_app_newest_record(app_code)
+    # 新应用还没有任何发布记录时会抛 DoesNotExist —— 这不是错误，直接返回
+    try:
+        record = Record.objects.get_app_newest_record(app_code)
+    except Exception:
+        return None
     # 没有发布记录则直接返回None，不刷新应用状态
     if not record:
         return None
@@ -254,12 +321,26 @@ def get_release_home_page_data(app_code, username, page=''):
 
     # 获取最后一条操作记录
     lastest_record = Record.objects.get_latest_did_record(app_code)
+
+    # 部署环境选择需要知道「哪个环境有可用主机」：
+    # 没有生产主机时，「仅生产」这一项直接置灰并给出原因，
+    # 而不是让用户点了之后才在提交流程里看到一句报错。
+    try:
+        has_test_host = BkServer.objects.check_test_app_deployable()
+        has_prod_host = BkServer.objects.check_prod_app_deployable()
+    except Exception:
+        logger.exception("check deployable server failed")
+        has_test_host, has_prod_host = True, True
+
     data = {"app_code": app_code,
             "app": app,
             "is_app_creater": is_app_creater,
+            "is_builtin": is_builtin_app(app),
             "lastest_record": lastest_record,
             "app_test_url": app.app_test_url,
             "app_prod_url": app.app_prod_url,
+            "has_test_host": has_test_host,
+            "has_prod_host": has_prod_host,
             }
 
     if page:

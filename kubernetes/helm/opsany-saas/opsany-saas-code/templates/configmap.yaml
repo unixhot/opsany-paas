@@ -1,44 +1,40 @@
 ---
-# code-init.py
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: opsany-saas-ce-code-init
-data:
-{{ (.Files.Glob "code-init.py").AsConfig | indent 2 }}
-
----
-# code-prod.py
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: opsany-saas-ce-code-prod
-data:
-{{ (.Files.Glob "code-prod.py").AsConfig | indent 2 }}
-
----
-# code-nginx.conf
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: opsany-saas-ce-code-nginx
-data:
-{{ (.Files.Glob "code-nginx.conf").AsConfig | indent 2 }}
-
----
-# code-supervisor.ini
+# code-go-supervisor.ini
+# （Go 版主进程守护；**替代** Django 版的 code-supervisor.ini + code-uwsgi.ini —— 不再有 uwsgi）
+# 这四个文件由 saas-ce-k8s-install.sh 的 saas_code_deploy() 从
+# ${INSTALL_PATH}/conf/opsany-saas/code/ 拷进本 chart 目录后，再被 Files.Glob 打进 ConfigMap。
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: opsany-saas-ce-code-supervisor
 data:
-{{ (.Files.Glob "code-supervisor.ini").AsConfig | indent 2 }}
+{{ (.Files.Glob "code-go-supervisor.ini").AsConfig | indent 2 }}
 
 ---
-# code-uwsgi.ini
+# code-go-nginx.conf（站点配置：静态 alias + proxy_pass 到 code-go；替代 code-nginx.conf）
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: opsany-saas-ce-code-uwsgi
+  name: opsany-saas-ce-code-nginx
 data:
-{{ (.Files.Glob "code-uwsgi.ini").AsConfig | indent 2 }}
+{{ (.Files.Glob "code-go-nginx.conf").AsConfig | indent 2 }}
+
+---
+# code-nginx-main.conf（nginx **主**配置 —— 挂载出来是为了后期能直接改，不用重建镜像）
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opsany-saas-ce-code-nginx-main
+data:
+{{ (.Files.Glob "code-nginx-main.conf").AsConfig | indent 2 }}
+
+---
+# code-config.json（运行期配置：库地址 / 密钥 / 平台地址 / site_url）
+# ⚠️ 安装脚本已用 sed 把占位符替换成真实值；Go 侧以
+#    `code-go -config /opt/opsany/code/config.json` 读取（见 code-go-supervisor.ini）。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opsany-saas-ce-code-config
+data:
+{{ (.Files.Glob "code-config.json").AsConfig | indent 2 }}

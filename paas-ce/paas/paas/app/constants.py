@@ -11,6 +11,8 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 from enum import Enum
 
+from django.utils.translation import gettext_lazy
+
 
 class AppStateEnum(Enum):
     OFFLINE = 0
@@ -23,14 +25,16 @@ class AppStateEnum(Enum):
 
 
 # 应用状态信息
+# 用 gettext_lazy 而不是 gettext：这些是模块级常量，import 时语言还没激活，
+# gettext 会立刻求值成默认语言，导致英文界面永远显示中文。
 STATE_CHOICES = [
-    (AppStateEnum.OFFLINE.value, "已下架"),
-    (AppStateEnum.DEVELOPMENT.value, "开发中"),
-    (AppStateEnum.TEST.value, "测试中"),
-    (AppStateEnum.ONLINE.value, "已上线"),
-    (AppStateEnum.IN_TEST.value, "正在提测"),
-    (AppStateEnum.IN_ONLINE.value, "正在上线"),
-    (AppStateEnum.IN_OFFLINE.value, "正在下架"),
+    (AppStateEnum.OFFLINE.value, gettext_lazy("已下架")),
+    (AppStateEnum.DEVELOPMENT.value, gettext_lazy("开发中")),
+    (AppStateEnum.TEST.value, gettext_lazy("测试中")),
+    (AppStateEnum.ONLINE.value, gettext_lazy("已上线")),
+    (AppStateEnum.IN_TEST.value, gettext_lazy("正在提测")),
+    (AppStateEnum.IN_ONLINE.value, gettext_lazy("正在上线")),
+    (AppStateEnum.IN_OFFLINE.value, gettext_lazy("正在下架")),
 ]
 STATE_CHOICES_DISPALY_DICT = dict(STATE_CHOICES)
 

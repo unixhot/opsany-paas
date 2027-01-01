@@ -3,13 +3,13 @@
 <!-- 左侧导航 start -->
 <%block name='left_content'>
     <%
-        user_center = app_create = app_center = developer_tool = newbie_guide = services = server = external_server = faq = esb = saas_center = ''
+        app_center = developer_tool = newbie_guide = server = external_server = faq = saas_center = ''
+        esb_active = ''
         relative_path = APP_PATH
-        if relative_path.startswith(SITE_URL + "accounts/profile/"):
-            user_center = 'selected'
-        elif relative_path == (SITE_URL + "app/"):
-            app_create = 'selected'
-        elif relative_path.startswith(SITE_URL + "app/list/"):
+        # 概览挂在 /overview/（根路径 / 会重定向过去）
+        overview = 'selected' if (relative_path.startswith(SITE_URL + 'overview')
+                                  or relative_path.rstrip('/') == SITE_URL.rstrip('/')) else ''
+        if relative_path.startswith(SITE_URL + "app/"):
             app_center = 'selected'
         elif relative_path.startswith(SITE_URL + "guide/tools/"):
             developer_tool = 'selected'
@@ -17,69 +17,54 @@
             server = 'selected'
         elif relative_path.startswith(SITE_URL + "engine/external_server/"):
             external_server = 'selected'
-        elif relative_path.startswith(SITE_URL + "esb/channel/list"):
-            esb = 'selected'
-        elif relative_path.startswith(SITE_URL + "guide/services/"):
-            services = 'selected'
         elif relative_path.startswith(SITE_URL + "guide/newbie/"):
            newbie_guide = 'selected'
         elif relative_path.startswith(SITE_URL + "saas/"):
            saas_center = 'selected'
+        elif relative_path.startswith(SITE_URL + "esb/embed/"):
+            # API网关是 iframe 外壳页，按 URL 里的 key 高亮对应的二级菜单
+            esb_active = relative_path[len(SITE_URL + "esb/embed/"):].strip('/')
     %>
   <div class="menu_box" id="menuBar">
-    <dl class="menu no_extra" style="border-top:none;">
-      <dt class="menu_title clickable ${user_center}">
-      <a href="${SITE_URL}accounts/profile/"><i class="icon_menu icon_menu manage"></i>个人信息</a>
-      </dt>
-    </dl>
-
     <dl class="menu">
-      <dt class="menu_title">
-      <i class="icon_menu appcenter"></i>应用中心<i class="arrow"></i>
+      <dt class="menu_title menu_group">
+      ${_("应用中心")}
       </dt>
-      <dd class="menu_item none ${app_create}"><a href="${SITE_URL}app/">应用创建</a></dd>
-      <dd class="menu_item none ${app_center}"><a href="${SITE_URL}app/list/">我的应用</a></dd>
+      <dd class="menu_item none ${overview}"><a href="${SITE_URL}overview/" data-title="${_("概览")}"><i class="bk-icon icon-dashboard menu_item_icon"></i>${_("概览")}</a></dd>
+      <dd class="menu_item none ${app_center}"><a href="${SITE_URL}app/list/" data-title="${_("我的应用")}"><i class="bk-icon icon-apps menu_item_icon"></i>${_("我的应用")}</a></dd>
       <!-- 超级管理员才有权限查看，我们版本暂时不显示  -->
       % if request.user.is_staff and request.user.is_superuser:
-        <dd class="menu_item none ${saas_center}"><a href="${SITE_URL}saas/list/">内置应用</a></dd>
+        <dd class="menu_item none ${saas_center}"><a href="${SITE_URL}saas/list/" data-title="${_("内置应用")}"><i class="bk-icon icon-folder menu_item_icon"></i>${_("内置应用")}</a></dd>
       % endif
     </dl>
-   
-    <!-- 超级管理员才有权限查看 -->
-    % if request.user.is_staff and request.user.is_superuser:
-      <dl class="menu">
-        <dt class="menu_title clickable ${server}">
-        <a href="${SITE_URL}engine/server/"><i class="icon_menu task"></i>服务器信息</a>
-        </dt>
-      </dl>
-      <dl class="menu">
-        <dt class="menu_title clickable ${external_server}">
-        <a href="${SITE_URL}engine/external_server/"><i class="icon_menu db"></i>第三方服务</a>
-        </dt>
-      </dl>
-    % endif
 
     <dl class="menu">
-      <dt class="menu_title clickable ${newbie_guide}">
-      <a href="${SITE_URL}guide/newbie/"><i class="icon_menu guide"></i>新手指南</a>
+      <dt class="menu_title menu_group">
+      ${_("平台设置")}
       </dt>
+      <!-- 主机管理、第三方服务仅超级管理员可见 -->
+      % if request.user.is_staff and request.user.is_superuser:
+      <dd class="menu_item ${server}"><a href="${SITE_URL}engine/server/" data-title="${_("主机管理")}"><i class="bk-icon icon-pc menu_item_icon"></i>${_("主机管理")}</a></dd>
+      <dd class="menu_item ${external_server}"><a href="${SITE_URL}engine/external_server/" data-title="${_("第三方服务")}"><i class="bk-icon icon-data menu_item_icon"></i>${_("第三方服务")}</a></dd>
+      % endif
+      <dd class="menu_item ${newbie_guide}"><a href="${SITE_URL}guide/newbie/" data-title="${_("新手指南")}"><i class="bk-icon icon-question-circle menu_item_icon"></i>${_("新手指南")}</a></dd>
     </dl>
 
+    <!-- 超级管理员才有权限查看, NOTE: 合并一行, 为了自动化生成开源版本方便 -->
+    <!-- esb manage: 一级标题不可点击，二级菜单指向内嵌外壳页（右侧内容区 iframe 展示） -->
     <dl class="menu">
-      <dt class="menu_title clickable ${services}">
-      <a href="${SITE_URL}guide/services/"><i class="icon_menu service"></i>服务介绍</a>
+      <dt class="menu_title menu_group">
+      ${_("API网关")}
       </dt>
+      <dd class="menu_item ${'selected' if esb_active == 'intro' else ''}"><a href="${SITE_URL}esb/embed/intro/" data-title="${_("简介")}"><i class="bk-icon icon-info-circle menu_item_icon"></i>${_("简介")}</a></dd>
+      % if request.user.is_staff and request.user.is_superuser:
+      <dd class="menu_item ${'selected' if esb_active == 'system' else ''}"><a href="${SITE_URL}esb/embed/system/" data-title="${_("系统管理")}"><i class="bk-icon icon-sitemap menu_item_icon"></i>${_("系统管理")}</a></dd>
+      <dd class="menu_item ${'selected' if esb_active == 'channel' else ''}"><a href="${SITE_URL}esb/embed/channel/" data-title="${_("通道管理")}"><i class="bk-icon icon-chain menu_item_icon"></i>${_("通道管理")}</a></dd>
+      <dd class="menu_item ${'selected' if esb_active == 'buffet' else ''}"><a href="${SITE_URL}esb/embed/buffet/" data-title="${_("自助接入")}"><i class="bk-icon icon-plus-circle menu_item_icon"></i>${_("自助接入")}</a></dd>
+      <dd class="menu_item ${'selected' if esb_active == 'guide' else ''}"><a href="${SITE_URL}esb/embed/guide/" data-title="${_("使用指南")}"><i class="bk-icon icon-file menu_item_icon"></i>${_("使用指南")}</a></dd>
+      % endif
+      <dd class="menu_item ${'selected' if esb_active == 'api_docs' else ''}"><a href="${SITE_URL}esb/embed/api_docs/" data-title="${_("API文档")}"><i class="bk-icon icon-code menu_item_icon"></i>${_("API文档")}</a></dd>
     </dl>
-    
-    <!-- 超级管理员才有权限查看, NOTE: 合并一行, 为了自动化生成开源版本方便 -->
-    % if request.user.is_staff and request.user.is_superuser:
-    <!-- esb manage -->
-    <!-- 超级管理员才有权限查看, NOTE: 合并一行, 为了自动化生成开源版本方便 -->
-    <dl class="menu"> <dt class="menu_title clickable ${esb}"> <a href="${SITE_URL}esb/manager/index/" target="_blank"><i class="icon_menu esb"></i>API网关</a> </dt> </dl>
-    % else:
-    <!-- 超级管理员才有权限查看, NOTE: 合并一行, 为了自动化生成开源版本方便 -->
-    <dl class="menu"> <dt class="menu_title clickable ${esb}"> <a href="${SITE_URL}esb/api_docs/system/" target="_blank"><i class="icon_menu esb"></i>API文档</a> </dt> </dl>
-    % endif
 
   </div>
 </%block>
@@ -87,7 +72,42 @@
 
 <!-- 右侧内容 start -->
 <%block name="right_content_base">
+    <%
+        # 内置应用详情页（saas/<code>/info|release|offline|record/）：列表页 saas/list/ 不算。
+        # 兼容 SITE_URL 为空（本地直出，APP_PATH 形如 /saas/...）与生产带前缀（/o/paas/saas/...）两种形态。
+        rel_no_site = APP_PATH
+        if SITE_URL and rel_no_site.startswith(SITE_URL):
+            rel_no_site = rel_no_site[len(SITE_URL):]
+        rel_no_site = rel_no_site.lstrip('/')
+        is_saas_detail = (rel_no_site.startswith('saas/')
+                          and not rel_no_site.startswith('saas/list'))
+    %>
+    <!-- 页面头部：标题（黑色加粗）+ 上级导航 › 当前页 + 一句话简介，右上角是页面按钮。
+         布局参照 OpsAny SaaS 的 ContentHeader：头部独立一块白底，内容区在下面 -->
+    <div class="page_head">
+      <div class="page_head_main">
+        <span class="page_head_title">${page_head['title']}</span>
+        % if page_head['group'] and page_head['title']:
+        <span class="page_head_crumb">
+          <span class="page_head_crumb_item">${page_head['group']}</span>
+          <span class="page_head_sep">›</span>
+          <span class="page_head_crumb_item is_current">${page_head['title']}</span>
+        </span>
+        % endif
+        % if page_head['desc']:
+        <span class="page_head_desc">${page_head['desc']}</span>
+        % endif
+      </div>
+      <div class="page_head_actions">
+        % if is_saas_detail:
+        <a class="btn btn-green btn-min-w" href="${SITE_URL}saas/list/" title="${_('返回内置应用')}"><i class="bk-icon icon-arrows-left"></i>${_("返回")}</a>
+        % endif
+        <%block name="page_head_actions"></%block>
+      </div>
+    </div>
+    <div class="paas_app_card">
     <%block name="right_content">
     </%block>
+    </div>
 </%block>
 <!-- 右侧内容 end -->

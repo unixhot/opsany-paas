@@ -13,6 +13,8 @@ class CheckModelDataOperation(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取指定模型的指定数据是否有指定操作权限") }}
+
     ### 功能描述
 
     获取指定模型的指定数据是否有指定操作权限
@@ -28,7 +30,21 @@ class CheckModelDataOperation(Component):
 	| model_code | str | 是    | 模型名code |
 	| operation_type | str | 是    | 操作类型 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "data_list": "xxx",
+        "model_code": "xxx",
+        "username": "xxx",
+        "operation_type": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +55,15 @@ class CheckModelDataOperation(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/check_model_data_operation/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data_list": "xxx", "model_code": "xxx", "username": "xxx", "operation_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

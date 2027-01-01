@@ -14,6 +14,8 @@ class PostMenuTree(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取用户在特定平台的目录树") }}
+
     ### 功能描述
 
     获取该用户在特定平台的目录树
@@ -69,6 +71,15 @@ class PostMenuTree(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/rbac/post_menu_tree/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "platform_cname": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

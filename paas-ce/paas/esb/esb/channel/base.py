@@ -233,6 +233,13 @@ class ApiChannel(BaseChannel):
 
     channel_type = 'api'
 
+    def validate_request(self, request):
+        super(ApiChannel, self).validate_request(request)
+        # 用户态（bk_token）调用管理类全量清单接口 → 拒绝；应用凭证调用照常放行
+        from esb.auth_policy import enforce_user_token_policy
+        comp_code = getattr(self, 'component_codename', '') or self.comp_class.get_name()
+        enforce_user_token_policy(request, comp_code)
+
     def before_handle_request(self):
         self.request.kwargs = FancyDict(get_request_params(self.request))
         # request.kwargs 之后会被修改，为了保留最原始的请求参数，创建一个copy

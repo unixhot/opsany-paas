@@ -1,0 +1,38 @@
+# OpsAny 可观测平台 —— 拨测模块基线（blackbox-exporter）
+#
+# 用途：服务可用性监控。平台「可用性监控」页保存任务后，会由
+#       ${INSTALL_PATH}/install/opsany-ee/otel-probe-sync.sh 用**自动生成**的版本覆盖本文件
+#       （每个拨测任务一个模块，带各自的超时/状态码/请求头），因此这里只是
+#       首次安装、还没同步过任务时的可用基线。
+#
+# 两条不能改的约束：
+#   1) 镜像启动参数是 --config.file=/etc/blackbox_exporter/config.yml，
+#      挂载必须挂这个路径。挂 /config/blackbox.yml 会被镜像内置默认配置顶掉，
+#      表现为「模块明明写了却报 Unknown module」。
+#   2) ICMP 探测需要 --cap-add NET_RAW，否则 icmp 模块 probe_success 恒为 0。
+modules:
+  http_2xx:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+
+  # 裸 TLS 握手：探测任意端口的证书与握手耗时，不要求对端说 HTTP
+  tls_connect:
+    prober: tcp
+    timeout: 10s
+    tcp:
+      tls: true
+      preferred_ip_protocol: ip4
+
+  tcp_connect:
+    prober: tcp
+    timeout: 10s
+    tcp:
+      preferred_ip_protocol: ip4
+
+  icmp:
+    prober: icmp
+    timeout: 5s
+    icmp:
+      preferred_ip_protocol: ip4

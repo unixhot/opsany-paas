@@ -13,7 +13,7 @@ global:
   ## imagePullSecrets:
   ##   - myRegistryKeySecretName
   ##
-  imagePullSecrets: []
+  imagePullSecrets: __IMAGE_PULL_SECRETS__
   storageClass: "nfs-sc-opsany"
 
 ## @section Common parameters
@@ -71,8 +71,8 @@ diagnosticMode:
 ## @param image.debug Specify if debug logs should be enabled
 ##
 image:
-  registry: registry.cn-beijing.aliyuncs.com
-  repository: opsany/mysql
+  registry: PAAS_DOCKER_REG
+  repository: mysql
   tag: 8.0.31-debian-11-r10
 
   digest: ""

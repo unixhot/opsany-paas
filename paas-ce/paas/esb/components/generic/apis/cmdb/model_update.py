@@ -13,6 +13,8 @@ class ModelUpdate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("资源仓库修改数据") }}
+
     ### 功能描述
 
     资源模型修改模型
@@ -28,6 +30,43 @@ class ModelUpdate(Component):
     | built_in    | string | 否    | 是否内置|
     | name   | string | 否    | 模型名称 |
     | model_group   | string | 否    | 模型分组 |
+
+    ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "code": "xxx",
+        "built_in": "xxx",
+        "name": "xxx",
+        "model_group": "xxx"
+    }
+    ```
+
+    ### 返回结果示例
+
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/model_update/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "code": "xxx", "built_in": "xxx", "name": "xxx", "model_group": "xxx"}'
+    ```
 
     """
     # 组件所属系统的系统名

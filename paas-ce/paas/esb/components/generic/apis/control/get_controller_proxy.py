@@ -13,6 +13,8 @@ class GetControllerProxy(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取Proxy控制器信息") }}
+
     ### 功能描述
 
     获取Proxy控制器信息
@@ -28,7 +30,13 @@ class GetControllerProxy(Component):
     | search_data | str | 否   | 筛选数据 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_controller_proxy/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class GetControllerProxy(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_controller_proxy/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

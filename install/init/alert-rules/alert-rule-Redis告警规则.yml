@@ -1,0 +1,19 @@
+groups:
+- name: Redis告警规则
+  rules:
+  - alert: Redis连接数超过最大值90%
+    annotations:
+      description: '{{$labels.instance}}:Redis连接数超过最大连接数的90%.当前连接数{{ $value }}'
+      summary: '{{ $labels.alias }}'
+    expr: redis_connected_clients / redis_config_maxclients * 100 > 90
+    for: 1m
+    labels:
+      severity: Average
+  - alert: Redis服务停止
+    annotations:
+      description: '{{$labels.instance}}:Redis 服务停止运行'
+      summary: '{{ $labels.alias }} Redis服务已停止，当前状态{{ $value }}'
+    expr: redis_up{model_code="REDIS"} == 0
+    for: 5s
+    labels:
+      severity: Warning

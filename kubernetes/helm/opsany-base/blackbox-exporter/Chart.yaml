@@ -1,0 +1,6 @@
+apiVersion: v2
+name: blackbox-exporter
+description: OpsAny Observe blackbox-exporter (HTTP / TCP / TLS / ICMP probe)
+type: application
+version: 2.4.0
+appVersion: "v0.25.0"

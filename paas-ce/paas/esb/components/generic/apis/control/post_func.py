@@ -13,6 +13,8 @@ class PostFunc(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("模块执行") }}
+
     ### 功能描述
 
     执行模块
@@ -52,6 +54,15 @@ class PostFunc(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_func/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_list": "xxx", "func": "xxx", "param": "xxx", "timeout": 1}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -13,6 +13,8 @@ class PromAlertmanagerCreateOrUpdateSilence(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("创建静默规则(alertmanager)") }}
+
     ### 功能描述
 
     创建静默规则(alertmanager)
@@ -52,6 +54,15 @@ class PromAlertmanagerCreateOrUpdateSilence(Component):
         "data":  "xxx-xxx-xxx-xxx-xxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_alertmanager_create_or_update_silence/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "silence_dict": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

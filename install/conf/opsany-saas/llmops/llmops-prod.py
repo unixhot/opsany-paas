@@ -94,3 +94,10 @@ FRONTEND_ELASTIC_APM = {
     "FRONTEND_ENABLED": 'false',
     'FRONTEND_ENVIRONMENT': 'prod',
 }
+
+# ---- CORS 收紧：生产同源部署，禁止任意源携带凭据（缺陷 D-01）----
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False      # 旧名兼容：django-cors-headers 4.7 仍会读取该别名
+CORS_ALLOWED_ORIGINS = ()
+CORS_ORIGIN_WHITELIST = ()
+CORS_ALLOW_CREDENTIALS = False

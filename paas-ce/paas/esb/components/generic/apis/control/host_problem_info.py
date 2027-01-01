@@ -12,6 +12,8 @@ class HostProblemInfo(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取主机告警详情") }}
+
     ### 功能描述
 
     获取主机告警详情
@@ -25,7 +27,13 @@ class HostProblemInfo(Component):
     | ----- | ------ | ---- | -------- |
     | data_type | string | 否  | 请求类型 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/host_problem_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -36,6 +44,13 @@ class HostProblemInfo(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/host_problem_info/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

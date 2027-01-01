@@ -1,0 +1,255 @@
+# ============================================================================
+# OpsAny OS Lab —— 单机模拟 19 种 Linux 发行版，供 OpsAny 纳管 / Agent 兼容性测试
+#
+# 端口规划（seq = 11..30，与容器 IP 末段一致，便于推导；29 号空缺，原 HCE 已移除）：
+#   容器内 22    -> 宿主机 2200+seq   (2211~2230)   sshd
+#   容器内 8888  -> 宿主机 8800+seq   (8811~8830)   OpsMini
+#   容器内 9100  -> 宿主机 9100+seq   (9111~9130)   Node Exporter
+#   容器内 10050 -> 宿主机 10000+seq  (10011~10030) Zabbix agent
+#   直连容器 IP 模式（LAB_DIRECT_IP=1）下四个端口都是原生端口，无需映射。
+#   8888/9100/10050 由 opsany-lab-ports.service 占位监听；装真实 Agent 前先
+#   systemctl disable --now opsany-lab-ports 释放端口。
+#
+# 设计要点：
+#  1) 每个容器 = 一台"主机"：独立 hostname、独立 /etc/machine-id、独立 SSH host key
+#  2) 自定义 bridge 静态 IP（172.28.50.11~30，29 空缺），避免 OpsAny 以 IP 为主键时资产被合并
+#  3) privileged + /sbin/init —— systemd 作为 PID 1，
+#     systemctl enable/start/restart、服务自启、journalctl 与真机一致。
+#     cgroup v2 宿主机【不要】bind 挂 /sys/fs/cgroup：Docker 会自动为容器挂一个
+#     可写的私有 cgroup2 层级（rw,nsdelegate）；手工 bind 宿主机层级反而会覆盖它，
+#     导致 systemd 报 "Failed to create /init.scope" 并退出（实测于 Ubuntu 26.04 / 内核 7.0）。
+#     cgroup v1 老宿主机由 docker-compose.cgroupv1.yml 自动补挂 ro + systemd rw。
+#  4) 两个探针服务：opsany-probe（验证 systemd 能启动服务）、
+#     opsany-lab-ports（让 8888/9100/10050 真实监听并返回可采集数据）
+#  5) 首次启动先跑 init/entrypoint.sh 补装 openssh-server/systemd/python3，
+#     再 exec /sbin/init；不需要自建 Dockerfile，全部基于官方镜像
+#  6) 初始化留哨兵，docker restart 不会重置 machine-id（否则会被当成新主机）
+#
+# 用法（Linux 测试机上）：
+#   ./lab.sh pull && ./lab.sh up
+#   ./lab.sh verify          # 发行版 / machine-id / 4 个端口
+#   ./lab.sh systemd         # 逐台验证 systemd 能启动服务
+#   ./lab.sh service-test    # 逐台 restart 探针服务，验证 start/restart 真可用
+#   ./lab.sh ports           # 输出完整端口对照表
+#   ./lab.sh hosts           # 输出可直接贴进 OpsAny 的纳管清单
+#
+# 资源参考：19 个 systemd 容器常驻约 2~4 GB 内存；等价 VM 至少 19~38 GB。
+# ============================================================================
+
+x-lab-common: &lab-common
+  privileged: true
+  tty: true
+  stop_grace_period: 20s
+  # systemd 正常关机信号，避免 docker stop 时容器僵死
+  stop_signal: SIGRTMIN+3
+  restart: unless-stopped
+  # AppArmor / seccomp 会阻止 systemd 挂载 cgroup，显式放开
+  security_opt:
+    - apparmor=unconfined
+    - seccomp:unconfined
+  environment:
+    LAB_ROOT_PASS: ${LAB_ROOT_PASS:-Opsany@2026}
+    TZ: ${TZ:-Asia/Shanghai}
+    LAB_PORT_PROBE: ${LAB_PORT_PROBE:-1}
+    # 让 systemd 进入容器模式，跳过 udev / getty 等无关 unit
+    container: docker
+  volumes:
+    - ./init/entrypoint.sh:/usr/local/bin/lab-init.sh:ro
+    - ./init/opsany-probe.service:/etc/systemd/system/opsany-probe.service:ro
+    - ./init/opsany-lab-ports.service:/etc/systemd/system/opsany-lab-ports.service:ro
+    - ./init/ports-probe.py:/usr/local/bin/lab-ports-probe.py:ro
+  # cgroup v2：不挂载，交给 Docker 的私有 cgroup2 层级；v1 见 docker-compose.cgroupv1.yml
+  tmpfs:
+    - /run
+    - /run/lock
+    - /tmp
+  networks:
+    opsany-lab: {}
+
+networks:
+  opsany-lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${LAB_SUBNET:-172.28.50.0/24}
+          gateway: 172.28.50.1
+
+services:
+  # ---------------- RHEL / CentOS / EL 系 ----------------
+  centos7:
+    <<: *lab-common
+    image: centos:7
+    container_name: lab-centos7
+    hostname: lab-centos7
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2211:22", "8811:8888", "9111:9100", "10011:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.11 } }
+
+  centos-stream9:
+    <<: *lab-common
+    image: quay.io/centos/centos:stream9
+    container_name: lab-centos-stream9
+    hostname: lab-centos-stream9
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2212:22", "8812:8888", "9112:9100", "10012:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.12 } }
+
+  rocky8:
+    <<: *lab-common
+    image: rockylinux:8
+    container_name: lab-rocky8
+    hostname: lab-rocky8
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2213:22", "8813:8888", "9113:9100", "10013:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.13 } }
+
+  rocky9:
+    <<: *lab-common
+    image: rockylinux:9
+    container_name: lab-rocky9
+    hostname: lab-rocky9
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2214:22", "8814:8888", "9114:9100", "10014:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.14 } }
+
+  alma8:
+    <<: *lab-common
+    image: almalinux:8
+    container_name: lab-alma8
+    hostname: lab-alma8
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2226:22", "8826:8888", "9126:9100", "10026:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.26 } }
+
+  alma9:
+    <<: *lab-common
+    image: almalinux:9
+    container_name: lab-alma9
+    hostname: lab-alma9
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2215:22", "8815:8888", "9115:9100", "10015:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.15 } }
+
+  oracle9:
+    <<: *lab-common
+    image: container-registry.oracle.com/os/oraclelinux:9-slim
+    container_name: lab-oracle9
+    hostname: lab-oracle9
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2216:22", "8816:8888", "9131:9100", "10016:10050"]  # 9100 映射避开宿主机 9116（OpsAny snmp-exporter 占用）
+    networks: { opsany-lab: { ipv4_address: 172.28.50.16 } }
+
+  amzn2023:
+    <<: *lab-common
+    image: amazonlinux:2023
+    container_name: lab-amzn2023
+    hostname: lab-amzn2023
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2217:22", "8817:8888", "9117:9100", "10017:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.17 } }
+
+  fedora41:
+    <<: *lab-common
+    image: fedora:41
+    container_name: lab-fedora41
+    hostname: lab-fedora41
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2218:22", "8818:8888", "9118:9100", "10018:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.18 } }
+
+  # ---------------- Debian / Ubuntu 系 ----------------
+  ubuntu2004:
+    <<: *lab-common
+    image: ubuntu:20.04
+    container_name: lab-ubuntu2004
+    hostname: lab-ubuntu2004
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2219:22", "8819:8888", "9119:9100", "10019:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.19 } }
+
+  ubuntu2204:
+    <<: *lab-common
+    image: ubuntu:22.04
+    container_name: lab-ubuntu2204
+    hostname: lab-ubuntu2204
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2220:22", "8820:8888", "9120:9100", "10020:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.20 } }
+
+  ubuntu2404:
+    <<: *lab-common
+    image: ubuntu:24.04
+    container_name: lab-ubuntu2404
+    hostname: lab-ubuntu2404
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2221:22", "8821:8888", "9121:9100", "10021:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.21 } }
+
+  debian11:
+    <<: *lab-common
+    image: debian:11
+    container_name: lab-debian11
+    hostname: lab-debian11
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2230:22", "8830:8888", "9130:9100", "10030:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.30 } }
+
+  debian12:
+    <<: *lab-common
+    image: debian:12
+    container_name: lab-debian12
+    hostname: lab-debian12
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2222:22", "8822:8888", "9122:9100", "10022:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.22 } }
+
+  # ---------------- SUSE 系 ----------------
+  opensuse15:
+    <<: *lab-common
+    image: opensuse/leap:15.6
+    container_name: lab-opensuse15
+    hostname: lab-opensuse15
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2223:22", "8823:8888", "9123:9100", "10023:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.23 } }
+
+  # ---------------- 国产 / 欧拉 / 龙蜥系 ----------------
+  openeuler22:
+    <<: *lab-common
+    image: openeuler/openeuler:22.03-lts-sp4
+    container_name: lab-openeuler22
+    hostname: lab-openeuler22
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2224:22", "8824:8888", "9124:9100", "10024:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.24 } }
+
+  openeuler24:
+    <<: *lab-common
+    image: openeuler/openeuler:24.03-lts-sp4
+    container_name: lab-openeuler24
+    hostname: lab-openeuler24
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2228:22", "8828:8888", "9128:9100", "10028:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.28 } }
+
+  anolis8:
+    <<: *lab-common
+    image: openanolis/anolisos:8
+    container_name: lab-anolis8
+    hostname: lab-anolis8
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2225:22", "8825:8888", "9125:9100", "10025:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.25 } }
+
+  anolis23:
+    <<: *lab-common
+    image: openanolis/anolisos:23
+    container_name: lab-anolis23
+    hostname: lab-anolis23
+    command: ["/bin/bash", "-lc", "/usr/local/bin/lab-init.sh && exec /sbin/init"]
+    ports: ["2227:22", "8827:8888", "9127:9100", "10027:10050"]
+    networks: { opsany-lab: { ipv4_address: 172.28.50.27 } }
+
+  # 注：原 Huawei Cloud EulerOS 2.0 已移除。HCE 2.0 基于 openEuler 22.03 构建，
+  #     保留上面的 openeuler22 即可覆盖该测试场景；29 号 IP/端口组预留不用，
+  #     这样其余 18 台的端口编号无需重排。

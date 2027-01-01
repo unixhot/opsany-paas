@@ -13,6 +13,8 @@ class SendRobot(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("发送企微钉钉群告警通知") }}
+
     ### 功能描述
 
     发送企微钉钉群告警通知
@@ -55,6 +57,15 @@ class SendRobot(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/workbench/send_robot/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "robot_type": "xxx", "temp_id": 1, "parameter": "xxx", "robot_list": "xxx", "alert_info": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

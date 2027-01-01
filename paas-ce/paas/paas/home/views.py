@@ -9,42 +9,80 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 
 
+from datetime import timedelta
+
+from django.db.models import Q
+from django.utils import timezone
 from django.views.generic import View
 from django.http import HttpResponseRedirect
 from common.responses import OKJsonResponse
 from common.views.mako import MakoTemplateView
-from home.constants import INDEX_FIRST_SHOW_APPS_COUNT
-from home.models import UsefulLinks, UserSettings
-from home.utils import get_user_apps
-from user_center.weixin.utils import get_user_wx_info
+from home.models import UserSettings
 
 
 class IndexView(MakoTemplateView):
-    """站点首页
+    """开发中心首页：概览
+
+    打开开发中心默认进这一页。数据都取自 paas 侧的模型（App / BkServer /
+    BkAppEvent），不跨项目去查 appengine 的实例表。
+
+    权限口径：超管看全量 + 主机与部署动态；普通用户只看自己参与的应用，
+    主机相关卡片和部署动态不展示（他们本来也没有主机管理菜单）。
     """
-    template_name = 'home/index.html'
+    template_name = 'home/overview.html'
 
     def get_context_data(self, **kwargs):
         context = super(IndexView, self).get_context_data(**kwargs)
         request = self.request
+        user = request.user
+        is_admin = bool(user.is_staff and user.is_superuser)
 
-        username = request.user.username
+        from django.db.models import Count
 
-        user_app_list = get_user_apps(username)
-        user_app_count = len(user_app_list)
+        from app.models import App
+        from engine.models import BkAppEvent, BkServer
+        from engine.constants import HOST_TYPE_AGENT, HOST_TYPE_SSH
 
-        # 获取常用链接
-        links = UsefulLinks.objects.get_common_links()
-        # 首次显示应用的个数
-        # 微信相关
-        wx_type, wx_userid = get_user_wx_info(request)
+        apps = App.objects.all()
+        if not is_admin:
+            apps = apps.filter(
+                Q(creater=user.username) | Q(developer__username=user.username)
+            ).distinct()
+
+        # 四个数字用一次聚合算完（原来 count() 四次 = 四次 COUNT 查询）。
+        # 库在远端时每次 COUNT 约 50~250ms，一页 4 张卡片就白花了 1s。
+        app_stats = apps.aggregate(
+            total=Count('id'),
+            builtin=Count('id', filter=Q(is_saas=True)),
+            custom=Count('id', filter=Q(is_saas=False)),
+            online=Count('id', filter=Q(is_already_online=True)),
+        )
+
+        host_stats = None
+        deploy_week = 0
+        recent_events = []
+        if is_admin:
+            since = timezone.now() - timedelta(days=7)
+            # 主机三个数字同样一次聚合；近 7 天部署次数也并进同一次查询
+            host_stats = BkServer.objects.aggregate(
+                total=Count('id'),
+                agent=Count('id', filter=Q(host_type=HOST_TYPE_AGENT)),
+                ssh=Count('id', filter=Q(host_type=HOST_TYPE_SSH)),
+            )
+            recent_events = list(
+                BkAppEvent.objects.filter(created_at__gte=since)
+                .select_related('bk_app').order_by('-created_at')[:5]
+            )
+            deploy_week = BkAppEvent.objects.filter(created_at__gte=since).count()
+
         context.update({
-            'wx_type': wx_type,
-            'wx_userid': wx_userid,
-            'links': links,
-            'user_app_count': user_app_count,
-            'first_show_count': INDEX_FIRST_SHOW_APPS_COUNT,
-            'user_app_list': user_app_list
+            'username': user.username,
+            'is_admin': is_admin,
+            'app_stats': app_stats,
+            'host_stats': host_stats,
+            'deploy_week': deploy_week,
+            'recent_apps': apps.order_by('-created_date')[:5],
+            'recent_events': recent_events,
         })
         return context
 

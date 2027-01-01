@@ -13,6 +13,8 @@ class ImportNetworkFromControl(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("同步管控网络设备数据到资源平台") }}
+
     ### 功能描述
 
     同步管控新建网络设备
@@ -60,6 +62,14 @@ class ImportNetworkFromControl(Component):
             ...
         }
     }
+    ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/import_network_from_control/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data": "xxx"}'
     ```
 
     """

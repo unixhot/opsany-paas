@@ -12,6 +12,8 @@ class PostCloudVendorResourceParameters(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取要申请资源所需的参数") }}
+
     ### 功能描述
 
     获取要申请资源所需的参数
@@ -24,7 +26,13 @@ class PostCloudVendorResourceParameters(Component):
     | data | string | 是  | 要申请资源相关参数 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmp/post_cloud_vendor_resource_parameters/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&cloud_type=xxx&access_type=xxx&access_id=xxx&resource_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -35,6 +43,13 @@ class PostCloudVendorResourceParameters(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmp/post_cloud_vendor_resource_parameters/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&cloud_type=xxx&access_type=xxx&access_id=xxx&resource_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

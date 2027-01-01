@@ -13,6 +13,8 @@ class GetLinkModelCount(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取实例关联模型汇总") }}
+
     ### 功能描述
 
     获取实例关联指定模型总数
@@ -28,7 +30,20 @@ class GetLinkModelCount(Component):
     | model_code_name_list | list | 是  | 当前模型实例列表 |
     | field_code_list | dict | 是  | 关联模型字段code列表 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "inst_model_code": "xxx",
+        "model_code_name_list": "xxx",
+        "field_code_list": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +54,15 @@ class GetLinkModelCount(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/get_link_model_count/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "inst_model_code": "xxx", "model_code_name_list": "xxx", "field_code_list": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

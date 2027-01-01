@@ -12,6 +12,8 @@ class get_service_check_metric(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取应用监控服务拨测波测数据") }}
+
     ### 功能描述
 
     获取应用监控服务拨测波测数据
@@ -31,7 +33,13 @@ class get_service_check_metric(Component):
     | current | str | 否    | 第几页 |
     | pageSize | str | 否    | 每页数量 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/prom/get_service_check_metric/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&data_type=xxx&time=xxx&start_time=xxx&end_time=xxx&current=xxx&pageSize=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -42,6 +50,13 @@ class get_service_check_metric(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/prom/get_service_check_metric/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&data_type=xxx&time=xxx&start_time=xxx&end_time=xxx&current=xxx&pageSize=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

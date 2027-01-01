@@ -13,6 +13,8 @@ class ApplicationUserRole(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取应用权限") }}
+
     ### 功能描述
 
     获取应用权限
@@ -20,6 +22,8 @@ class ApplicationUserRole(Component):
     ### 请求参数
     {{ common_args_desc }}
 
+
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
 
     ### 返回结果示例
 
@@ -44,6 +48,13 @@ class ApplicationUserRole(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/devops/application_user_role/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

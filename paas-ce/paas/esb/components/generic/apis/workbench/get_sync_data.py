@@ -15,6 +15,8 @@ class GetSyncData(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("同步用户信息和组织架构信息") }}
+
     ### 功能描述
 
     同步用户信息和组织信息
@@ -23,13 +25,31 @@ class GetSyncData(Component):
 
     #### 接口参数
 
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
+
     ### 请求参数示例
 
     ### 返回结果示例
 
-    ```python
- 	
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
     ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_sync_data/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

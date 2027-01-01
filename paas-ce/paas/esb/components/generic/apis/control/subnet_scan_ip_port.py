@@ -13,6 +13,8 @@ class SubnetScanIpPort(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("扫描IP端口服务") }}
+
     ### 功能描述
 
     扫描IP端口服务
@@ -57,6 +59,15 @@ class SubnetScanIpPort(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/subnet_scan_ip_port/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "scan_type": "xxx", "proxy_id": "xxx", "ip_start": "xxx", "ip_end": "xxx", "port_list": "xxx", "timeout": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

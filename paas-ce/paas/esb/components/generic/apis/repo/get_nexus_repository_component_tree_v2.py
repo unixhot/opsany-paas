@@ -13,6 +13,8 @@ class GetNexusRepositoryComponentTreeV2(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取版本资源（树结构不带资源）") }}
+
     ### 功能描述
 
     获取版本资源（树结构不带资源）
@@ -28,11 +30,33 @@ class GetNexusRepositoryComponentTreeV2(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
 
-    ```python
-
+    ```text
+    /c/compapi/repo/get_neuxs_repository_component_tree_v2/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&repository_id=xxx
     ```
+
+### 返回结果示例
+
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
+    ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/repo/get_neuxs_repository_component_tree_v2/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&repository_id=xxx'
+    ```
+
     """  #
 
     # 组件所属系统的系统名

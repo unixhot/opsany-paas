@@ -13,6 +13,8 @@ class UpdateHostSignVariableTemplate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("修改主机模板标记变量") }}
+
     ### 功能描述
 
     修改主机-标记，变量，监控模板
@@ -54,6 +56,15 @@ class UpdateHostSignVariableTemplate(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/update_host_sign_variable_template/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "id": "xxx", "template_list": "xxx", "sign_list": "xxx", "variable_list": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

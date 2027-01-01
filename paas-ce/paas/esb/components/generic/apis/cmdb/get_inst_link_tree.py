@@ -16,6 +16,8 @@ class GetInstLinkTree(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取实例关联关系树") }}
+
     ### 功能描述
 
     获取实例关联关系树
@@ -32,7 +34,13 @@ class GetInstLinkTree(Component):
     | depth | int | 否   | 连接关系树深度 |
     | hide_null_relation | bool | 否   | 隐藏空连接 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_inst_link_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&unique=xxx&depth=xxx&hide_null_relation=true
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +53,13 @@ class GetInstLinkTree(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_inst_link_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_code=xxx&unique=xxx&depth=xxx&hide_null_relation=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

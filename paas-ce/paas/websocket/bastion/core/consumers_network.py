@@ -24,7 +24,7 @@ from bastion.component.core import CheckUserHostComponent
 from bastion.component.common import GetUserInfo
 from bastion.models import HostModel, CredentialModel, SessionLogModel, HostCredentialRelationshipModel
 from bastion.utils.encryption import PasswordEncryption
-from bastion.core.guacamole.component import GuacamoleThread, GuacamoleThreadWrite
+from bastion.core.guacamole.component import GuacamoleThread, GuacamoleThreadWrite, setup_session_timer
 from bastion.core.guacamole.client import GuacamoleClient
 
 app_logging = logging.getLogger("app")
@@ -80,11 +80,11 @@ class GuacamoleNetWorkWebsocket(WebsocketConsumer):
                 guacamole_port = network_proxy.windows_port
         self.GUACD_CLIENT = GuacamoleClient(guacamole_host, guacamole_port, timeout=timeout)
         if not os.path.exists(self.recording_path):
-            os.makedirs(self.recording_path)
+            os.makedirs(self.recording_path, exist_ok=True)
         # 创建驱动目录（guacd 通过 RDP 映射给 Windows 的共享目录）
         # 注意：guacd 容器内进程可能以非 root 用户运行，因此给 777 权限
         if not os.path.exists(ori_drive_path):
-            os.makedirs(ori_drive_path, mode=0o777)
+            os.makedirs(ori_drive_path, mode=0o777, exist_ok=True)
         else:
             os.chmod(ori_drive_path, 0o777)
         args = {
@@ -149,6 +149,8 @@ class GuacamoleNetWorkWebsocket(WebsocketConsumer):
         guacamolethreadwrite.daemon = True
         guacamolethreadwrite.start()
         self._guacamole_write_thread = guacamolethreadwrite
+        # 会话时长硬超时（图形通道不会因为 token 过期而自动断开，必须在这里兜住）
+        self._session_timer = setup_session_timer(self, data)
         save_dict = {
             "user": self.user.username,
             "channel": self.channel_name,
@@ -185,6 +187,13 @@ class GuacamoleNetWorkWebsocket(WebsocketConsumer):
         SessionLogModel.objects.create(**save_dict)
 
     def disconnect(self, code):
+        # 0. 取消会话时长定时器
+        if self._session_timer:
+            try:
+                self._session_timer.cancel()
+            except Exception:
+                pass
+            self._session_timer = None
         # 1. 发送停止信号
         self.closed.set()
         self.closeguacamole()
@@ -226,6 +235,7 @@ class GuacamoleNetWorkWebsocket(WebsocketConsumer):
         self.GUACD_CLIENT = None
         self._guacamole_thread = None
         self._guacamole_write_thread = None
+        self._session_timer = None
 
     _queue_instance_class = None
 

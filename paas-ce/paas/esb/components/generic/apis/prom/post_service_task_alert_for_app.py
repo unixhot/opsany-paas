@@ -12,6 +12,8 @@ class PostServiceTaskAlertForApp(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("通过app唯一标识获取服务拨测概览") }}
+
     ### 功能描述
 
     通过app唯一标识获取服务拨测概览
@@ -25,7 +27,18 @@ class PostServiceTaskAlertForApp(Component):
     | ----- | ------ | ---- | -------- |
     | app_name_list | list or str | 是    |  应用唯一标识 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "app_name_list": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -36,6 +49,15 @@ class PostServiceTaskAlertForApp(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/post_service_task_alert_for_app/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "app_name_list": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

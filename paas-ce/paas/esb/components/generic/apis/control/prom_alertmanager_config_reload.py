@@ -13,6 +13,8 @@ class PromAlertmanagerConfigReload(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("加载Alertmanager配置文件") }}
+
     ### 功能描述
 
     加载Alertmanager配置文件
@@ -27,7 +29,19 @@ class PromAlertmanagerConfigReload(Component):
     | prom_id | str | 是    |  prom ID |
     | params | list | 是    | 其他参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +52,15 @@ class PromAlertmanagerConfigReload(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_alertmanager_config_reload/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

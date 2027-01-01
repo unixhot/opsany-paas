@@ -12,6 +12,8 @@ class GetServiceTaskDetailForApp(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取服务拨测的详情") }}
+
     ### 功能描述
 
     获取服务拨测详情
@@ -29,7 +31,13 @@ class GetServiceTaskDetailForApp(Component):
     | end | string | 否 | 监控图表结束时间 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/prom/get_service_task_detail_for_app/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&data_type=xxx&start=xxx&end=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +48,13 @@ class GetServiceTaskDetailForApp(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/prom/get_service_task_detail_for_app/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&id=xxx&data_type=xxx&start=xxx&end=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

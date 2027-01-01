@@ -13,6 +13,8 @@ class PostMetricRegisterPromToProm(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("注册指标采集实例到Prometheus") }}
+
     ### 功能描述
 
     注册主机安装的插件到Prometheus
@@ -29,7 +31,21 @@ class PostMetricRegisterPromToProm(Component):
     | consul_type | str | 是    | 注册还是注销 register or deregister |
     | host_list | dict | 是  | 主机列表或分组列表 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "prom_id": "xxx",
+        "metric_plugin_code": "xxx",
+        "host_list": "xxx",
+        "consul_type": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -40,6 +56,15 @@ class PostMetricRegisterPromToProm(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_metric_register_prom_to_prom/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "metric_plugin_code": "xxx", "host_list": "xxx", "consul_type": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

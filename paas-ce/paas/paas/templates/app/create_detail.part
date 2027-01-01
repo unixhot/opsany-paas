@@ -4,62 +4,58 @@
             <div class="form-inline form-columns app-form">
               <!-- 应用 ID -->
               <div class="form-group">
-                <label class="control-label" for="">应用 ID</label>
+                <label class="control-label" for="">${_("应用 ID")}</label>
                 <div class="controls">
                 <input type="text" class="form-control" id="code" name="code" />
                 <span class="required">*</span>
                 <span id="tip_code" class="tips error"></span>
                   <!--             使用独立域名，appcode中不用下划线改用连接符             -->
                   <span class="help-block">
-                  由小写英文字母、连接符(-)或数字组成，长度为3~16个字符, 并且以字母开头。
-                  </span>
+                  ${_("由小写英文字母、连接符(-)或数字组成，长度为3~16个字符, 并且以字母开头。")}
+                </span>
                 </div>
               </div>
 
               <!--应用名称     -->
               <div class="form-group">
-                <label class="control-label" for="">应用名称</label>
+                <label class="control-label" for="">${_("应用名称")}</label>
                 <div class="controls">
                   <input type="text" class="form-control" id="name" name="name" value="" >
                   <span class="required">*</span>
                   <span id="tip_name" class="tips error"></span>
-                  <span class="help-block">应用名称，长度小于20个字符。</span>
+                  <span class="help-block">${_("应用名称，长度小于20个字符。")}</span>
                 </div>
               </div>
               <!-- 应用简介 -->
               <div class="form-group">
-                <label class="control-label" for="">应用简介</label>
+                <label class="control-label" for="">${_("应用简介")}</label>
                 <div class="controls">
                   <input type="text" class="form-control" id="introduction" name="introduction" value="" >
                   <span class="required">*</span>
                   <span id="tip_introduction" class="tips error"></span>
-                  <span class="help-block">应用简要介绍，长度小于30个字符。</span>
+                  <span class="help-block">${_("应用简要介绍，长度小于30个字符。")}</span>
                 </div>
               </div>
               <!-- 开发负责人 -->
               <hr style="margin-left: 50px;margin-top: 10px;">
               <div class="form-group">
-                <label class="control-label" for="">负责人</label>
+                <label class="control-label" for="">${_("负责人")}</label>
                 <div class="controls">
                     <input type="hidden" name="developer" id="developer" value="${request.user.username}">
-                    <select multiple="multiple" id="developer_select"  style="width: 545px;">
-                        % for _user in users:
-                            % if _user['username'] == request.user.username:
-                                <option value="${_user['username']}" selected >${_user['username']}</option>
-                            % else:
-                                <option value="${_user['username']}" >${_user['username']}</option>
-                            % endif
-                        % endfor
+                    <!-- 只预置当前用户；其余用户由 JS 在页面/弹窗打开后异步补齐
+                         （拉全量用户要跨服务调 login，放在渲染期会让页面白等 1~3s） -->
+                    <select multiple="multiple" id="developer_select" style="width: 545px;">
+                        <option value="${request.user.username}" selected>${request.user.username}</option>
                     </select>
                   <span class="required">*</span>
                   <span id="tip_developer" class="tips error"></span>
-                  <span class="help-block">负责人可以管理、部署该应用</span>
+                  <span class="help-block">${_("负责人可以管理、部署该应用")}</span>
                 </div>
               </div>
               <hr style="margin-left: 50px;margin-top: 10px;">
               <!--版本控制 start-->
               <div class="form-group php" isthird=0>
-                <label class="control-label" for="">代码仓库</label>
+                <label class="control-label" for="">${_("代码仓库")}</label>
                 <div class="controls mt5">
                   %for value, key in vcs_type_choices:
                     <label class="radio-inline">
@@ -70,19 +66,31 @@
                       > ${key}
                     </label>
                   %endfor
-                  <span class="help-block" id="vcs_type_help">通过Git方式获取应用代码</span>
+                  <span class="help-block" id="vcs_type_help">${_("通过Git方式获取应用代码")}</span>
                 </div>
               </div>
               <div class="form-group">
-                <label class="control-label">仓库地址</label>
+                <label class="control-label">${_("仓库地址")}</label>
                 <div class="controls">
                   <input type="text" class="form-control" name="vcs_url" id="vcs_url" value="" style="width:270px" title="">
                   <span id="tip_vcs_url" class="tips mt10 mb5 ml150 error"></span>
-                  <span class="help-block" id="vcs_url_help">支持以下协议：http(s)://, git://</span>
+                  <span class="help-block" id="vcs_url_help">${_("两种地址：HTTP(S)（https://git.example.com/group/repo.git）用账号密码或访问令牌；SSH（git@git.example.com:group/repo.git 或 ssh://git@host:端口/group/repo.git）用私钥。填写后会自动选择下面的认证方式。")}</span>
                 </div>
               </div>
               <div class="form-group">
-                <label class="control-label"><span id="vcs_text">Git</span>账号</label>
+                <label class="control-label">${_("认证方式")}</label>
+                <div class="controls">
+                  <label class="radio-inline">
+                    <input type="radio" name="vcs_auth_type" value="password" checked> ${_("账号密码")}
+                  </label>
+                  <label class="radio-inline">
+                    <input type="radio" name="vcs_auth_type" value="key"> ${_("SSH 私钥")}
+                  </label>
+                  <span class="help-block" id="vcs_auth_help">${_("按仓库地址自动识别，也可以手工切换：HTTP(S) 走账号密码 / 访问令牌，SSH 走私钥。")}</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label"><span id="vcs_text">Git</span> ${_("账号")}</label>
                 <div class="controls">
                   <input type="text" class="form-control" name="vcs_username" id="vcs_username" value="" onblur="APP_CREATE.check_vcs_username()" style="width:270px" title="">
                   <span id="tip_vcs_username" class="tips mt10 mb5 ml150 error"></span>
@@ -90,13 +98,27 @@
                 </div>
               </div>
               <div class="form-group">
-                <label class="control-label">密码</label>
+                <label class="control-label">${_("密码")}</label>
                 <div class="controls">
                   <!-- 防止Firefox下密码自动填充 -->
                   <input type="text" style="display:none">
                   <input type="password" style="display:none">
-                  <input type="text" onfocus="this.type='password'" class="form-control" name="vcs_password" id="vcs_password" value="" onblur="APP_CREATE.check_vcs_password()" style="width:270px" title="">
+                  <div class="input-group" style="width:270px;">
+                    <input type="password" class="form-control" name="vcs_password" id="vcs_password" value="" onblur="APP_CREATE.check_vcs_password()" title="">
+                    <span class="input-group-addon vcs_pwd_eye" style="cursor:pointer;" title="${_('显示 / 隐藏密码')}">
+                      <span class="glyphicon glyphicon-eye-close"></span>
+                    </span>
+                  </div>
                   <span id="tip_vcs_password" class="tips mt10 mb5 ml150 error"></span>
+                </div>
+              </div>
+              <div class="form-group" id="vcs_key_group" style="display:none;">
+                <label class="control-label">${_("SSH 私钥")}</label>
+                <div class="controls">
+                  <textarea class="form-control" name="vcs_private_key" id="vcs_private_key" rows="6"
+                            style="width:420px;font-family:monospace;"
+                            placeholder="${_('粘贴私钥内容：-----BEGIN OPENSSH PRIVATE KEY-----')}"></textarea>
+                  <span class="help-block">${_("只用于在目标主机上临时拉代码：构建时写入临时文件、clone 完立即删除，不会常驻目标机。")}</span>
                 </div>
               </div>
               <!--版本控制 end-->
@@ -107,6 +129,58 @@
 </div>
 <hr/>
 <!--     操作按钮  -->
-<div class="t_c mt35">
-    <button type="submit" class="btn btn-green btn-l btn-wm" id="submit_form_create" style="width:130px;height: 60px">创建应用</button>
+<div class="t_c mt15 mb10">
+    <button type="submit" class="btn btn-green" id="submit_form_create" style="min-width:130px;">${_("创建应用")}</button>
 </div>
+<script type="text/javascript">
+  // 仓库地址只有两种协议形态：
+  //   HTTP(S) —— https://host/group/repo.git   （账号密码 / 访问令牌）
+  //   SSH     —— git@host:group/repo.git 或 ssh://git@host:端口/group/repo.git（私钥）
+  // git:// 是 Git 自己的匿名协议，既不是 HTTP 也不是 SSH，这里只做兼容提示。
+  function opsanyVcsProtocol(url){
+    url = $.trim(url || '');
+    if (!url){ return ''; }
+    if (/^ssh:\/\//i.test(url) || /^[\w.+-]+@[\w.-]+:/.test(url)){ return 'ssh'; }
+    if (/^https?:\/\//i.test(url)){ return 'http'; }
+    if (/^git:\/\//i.test(url)){ return 'git'; }
+    return '';
+  }
+
+  // 按认证方式显隐：key 只显示私钥，password 只显示账号密码
+  function opsanyApplyVcsAuth(){
+    var isKey = $('input[name=vcs_auth_type]:checked').val() === 'key';
+    $('#vcs_key_group').toggle(isKey);
+    $('#vcs_username').closest('.form-group').toggle(!isKey);
+    $('#vcs_password').closest('.form-group').toggle(!isKey);
+  }
+
+  // 地址决定认证方式，不是一个需要用户二次思考的选项
+  function opsanySyncVcsAuth(){
+    var proto = opsanyVcsProtocol($('#vcs_url').val());
+    var $help = $('#vcs_auth_help');
+    $help.removeClass('text-warning');
+
+    if (proto === 'ssh' || proto === 'http'){
+      var want = (proto === 'ssh') ? 'key' : 'password';
+      $('input[name=vcs_auth_type][value=' + want + ']').prop('checked', true);
+      $help.text(want === 'key'
+        ? '已识别为 SSH 地址，使用私钥认证。'
+        : '已识别为 HTTP(S) 地址，使用账号密码或访问令牌认证。');
+    } else if (proto === 'git'){
+      $('input[name=vcs_auth_type][value=password]').prop('checked', true);
+      $help.addClass('text-warning').text(
+        'git:// 是 Git 原生匿名协议（不加密、无需认证），仅供内网临时使用，建议改用 https 或 ssh。');
+    } else {
+      $help.text('按仓库地址自动识别，也可以手工切换：HTTP(S) 走账号密码 / 访问令牌，SSH 走私钥。');
+    }
+    opsanyApplyVcsAuth();
+  }
+
+  $(document).on('change', 'input[name=vcs_auth_type]', opsanyApplyVcsAuth);
+  $(document).on('input change', '#vcs_url', opsanySyncVcsAuth);
+  $(document).on('paste', '#vcs_url', function(){
+    var self = this;
+    setTimeout(function(){ opsanySyncVcsAuth(); }, 0);
+  });
+  $(function(){ opsanySyncVcsAuth(); });
+</script>

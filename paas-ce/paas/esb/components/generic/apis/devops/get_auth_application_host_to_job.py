@@ -13,6 +13,8 @@ class GetAuthApplicationHostToJob(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取应用绑定的已被纳管和授权的主机") }}
+
     ### 功能描述
 
     作业平台通过应用维度获取主机（从cmdb获取绑定的主机并过滤管控纳管以及授权），
@@ -21,7 +23,20 @@ class GetAuthApplicationHostToJob(Component):
     {{ common_args_desc }}
 
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | token_data | string | 是 | - |
+    | app_name | string | 否 | - |
+    | search_type | string | 否 | - |
+    | search_data | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/devops/get_auth_application_host_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&app_name=xxx&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -32,6 +47,13 @@ class GetAuthApplicationHostToJob(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/devops/get_auth_application_host_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&app_name=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

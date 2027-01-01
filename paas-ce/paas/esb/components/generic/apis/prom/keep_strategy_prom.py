@@ -13,6 +13,8 @@ class KeepStrategyProm(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("配置应用监控各类日志保留天数") }}
+
     ### 功能描述
 
     配置应用监控各类日志保留天数
@@ -30,6 +32,17 @@ class KeepStrategyProm(Component):
 
     ### 请求参数示例
 
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "data_type": "xxx",
+        "prom_notify_policy_log": "xxx",
+        "params": "xxx"
+    }
+    ```
+
     ### 返回结果示例
 
     ```python
@@ -39,6 +52,15 @@ class KeepStrategyProm(Component):
         "bk_token": "xxx-xxx-xxx-xxx-xxx",
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/keep_strategy_prom/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data_type": "xxx", "prom_notify_policy_log": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -13,6 +13,8 @@ class PostInfoToUser(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("发送信息") }}
+
     ### 功能描述
 
     发送信息
@@ -54,6 +56,15 @@ class PostInfoToUser(Component):
         "message": "信息发送成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/workbench/post_info_to_user/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "temp_id": 1, "parameter": "xxx", "result": "xxx", "operator": "xxx", "subscribe_type": "xxx", "alert_info": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

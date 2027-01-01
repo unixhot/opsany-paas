@@ -13,6 +13,8 @@ class PostStatusPlaybookDelete(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("删除模板文件") }}
+
     ### 功能描述
 
     删除模板文件
@@ -52,6 +54,15 @@ class PostStatusPlaybookDelete(Component):
         "data": "xxxxxxx"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/post_status_playbook_delete/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "folder_type": "xxx", "temp_id": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

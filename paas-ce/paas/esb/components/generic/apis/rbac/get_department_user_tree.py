@@ -14,6 +14,8 @@ class GetDepartmentUserTree(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取部门及员工树") }}
+
     ### 功能描述
 
     获取部门人员树
@@ -21,6 +23,8 @@ class GetDepartmentUserTree(Component):
     ### 请求参数
 
     #### 接口参数
+
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
 
     ### 请求参数示例
 
@@ -63,6 +67,13 @@ class GetDepartmentUserTree(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/rbac/get_department_user_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

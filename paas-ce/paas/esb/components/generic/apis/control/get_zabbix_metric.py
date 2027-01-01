@@ -13,6 +13,8 @@ class GetZabbixMetric(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取Zabbix资源监控项") }}
+
     ### 功能描述
 
     获取Zabbix资源监控项
@@ -26,7 +28,13 @@ class GetZabbixMetric(Component):
     | unique | string | 是 | 资源唯一标识 |
     | search_data_type | string | 是 | 资源类型 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_zabbix_metric/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&unique=xxx&search_data_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +45,13 @@ class GetZabbixMetric(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_zabbix_metric/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&unique=xxx&search_data_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

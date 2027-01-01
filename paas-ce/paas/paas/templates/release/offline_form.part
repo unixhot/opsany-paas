@@ -2,21 +2,21 @@
     <form class="form form-horizontal">
         <div class="form-group error alert alert-danger" id="offline_form_error" style="display: none"></div>
         <div class="form-group">
-            <label for="inputEmail3" class="col-xs-2 control-label">下架环境</label>
+            <label for="inputEmail3" class="col-xs-2 control-label">${_("下架环境")}</label>
             <div class="col-xs-10">
                <label>
-                 % if app.is_already_test:
-                 <input type="checkbox" id="t_check" value='0' checked> 测试环境
+                 % if app.is_already_test and not is_builtin:
+                 <input type="checkbox" id="t_check" value='0' checked> ${_("测试环境")}
                  % else:
-                 <input type="checkbox" id="t_check" value='0' disabled='disabled'> 测试环境
+                 <input type="checkbox" id="t_check" value='0' disabled='disabled'> ${_("测试环境")}
                  % endif
                 </label>
 
                 <label class="ml40">
-                  % if app.is_already_online:
-                  <input type="checkbox" id="o_check" value='1' checked> 正式环境
+                  % if app.is_already_online and not is_builtin:
+                  <input type="checkbox" id="o_check" value='1' checked> ${_("正式环境")}
                   % else:
-                  <input type="checkbox" id="o_check" value='1' disabled='disabled'> 正式环境
+                  <input type="checkbox" id="o_check" value='1' disabled='disabled'> ${_("正式环境")}
                   % endif
                 </label>
             </div>
@@ -27,10 +27,22 @@
             <div class="col-xs-10">
 
                 <button type="button" id="app_offline" n_btn='deploy' class="
-                % if app.state in [8, 9, 10] or (not (app.is_already_test or app.is_already_online)):
+                % if is_builtin or app.state in [8, 9, 10] or (not (app.is_already_test or app.is_already_online)):
                 disabled
                 % endif
-                btn btn-success btn-lg deploy_btn">下架</button>
+                btn btn-success btn-lg deploy_btn"
+                % if is_builtin:
+                disabled="disabled"
+                % endif
+                >${_("下架")}</button>
+
+                % if is_builtin:
+                <p class="text-danger mt10" style="font-size:13px;">
+                  <span class="glyphicon glyphicon-info-sign"></span>
+                  ${_("该应用为内置应用，不支持在界面上部署或下架。")}
+                  ${_("如需停止运行，请使用 docker stop / docker rm 处理对应容器。")}
+                </p>
+                % endif
 
               </div>
           </div>
@@ -41,5 +53,5 @@
         </div>
     </form>
 % else:
-    <div>获取下架信息失败！</div>
+    <div>${_("获取下架信息失败！")}</div>
 % endif

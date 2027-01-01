@@ -5,86 +5,40 @@
 * http://opensource.org/licenses/MIT
 * Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 */
-/**
- * 页面滚动条
- */
-  var minHeight = 100;
-  var scrollOffset = $(document).height()-$(window).height() - 100;
-  var returnTopDom = $('#return_top');
-  var returnBottomDom = $('#return_bottom');
-
-  //确定按钮位置
-  function setBtnPosition(){
-    var returnTopLeft = $('#body').offset().left + $('#body').width() + 10;
-    if ($(window).width() >= returnTopLeft) {
-      $('.return_btn').css({'left': returnTopLeft+'px'});
-    } else {
-      $('.return_btn').css({'left': 'auto', 'right': '10px', 'position': 'fixed'});
-    }
-  }
-  //监听滚动条
-  $(window).on('scroll',function(){
-    var sTop = $(this).scrollTop();
-    if (sTop > minHeight){
-      returnTopDom.fadeIn(300);
-    }else{
-      returnTopDom.fadeOut(300);
-    }
-
-    if (sTop >= scrollOffset){
-      returnBottomDom.fadeOut(300);
-    }else{
-      returnBottomDom.fadeIn(300);
-    }
-  });
-
-  //监听窗口resize
-  $(window).on('resize',function(){
-    setBtnPosition();
-  });
-
-  //返回顶部
-  returnTopDom.on('click',function(){
-    $('html,body').animate({scrollTop:0},700);
-    return false;
-  });
-  returnBottomDom.on('click',function(){
-    $('html,body').animate({scrollTop:scrollOffset+100},700);
-    return false;
-  });
-  setBtnPosition();
-  $(window).trigger('scroll');
-
   // base_app页面内容
   BASE_APP = (function(){
     return{
-      pro_test_on:function(app_test_url, app_prod_url){
+      // 文案统一从 window.I18N 取（base.html 注入），取不到时回落中文
+      _t:function(key){
+        return (window.I18N && window.I18N[key]) || '';
+      },
+      // 快捷入口：测试/正式环境的四种组合
+      // 结构与 base_app.html 里的 #pro-test 保持一致（标签一行、入口一行），
+      // 一行放不下四个字会被侧栏裁掉，所以不要改回 inline + margin-left
+      _render_pro_test:function(opt){
+        var t = BASE_APP._t;
+        var test_part = opt.test_on
+            ? '<a href="'+opt.test_url+'" target="_blank" class="pro_test_item">'+t('test_env')+'</a>'
+            : '<span class="pro_test_item is-off" data-toggle="tooltip" data-placement="top" title="'+t('test_offline_tip')+'">'+t('test_env')+'</span>';
+        var prod_part = opt.prod_on
+            ? '<a href="'+opt.prod_url+'" target="_blank" class="pro_test_item">'+t('prod_env')+'</a>'
+            : '<span class="pro_test_item is-off" data-toggle="tooltip" data-placement="left" title="'+t('prod_offline_tip')+'">'+t('prod_env')+'</span>';
         $("#pro-test").html(
-            '<span class="f_l">快捷入口：</span>'+
-            '<a href="'+app_test_url+'" target="_blank" class="f_l" style="width:50px;margin-left:12px;">测试环境</a>'+
-            '<a href="'+app_prod_url+'" target="_blank" class="" style="width:50px;margin-left:135.5px;">正式环境</a>'
+            '<span class="pro_test_label">'+t('quick_entry')+'</span>' +
+            '<span class="pro_test_items">' + test_part + prod_part + '</span>'
         );
+      },
+      pro_test_on:function(app_test_url, app_prod_url){
+        BASE_APP._render_pro_test({test_on: true, prod_on: true, test_url: app_test_url, prod_url: app_prod_url});
       },
       pro_test_off:function(app_test_url, app_prod_url){
-        $("#pro-test").html(
-            '<span class="f_l">快捷入口：</span>'+
-            '<span data-toggle="tooltip" data-placement="top" title="应用未提测或已下架" style="color:#999;width:50px;margin-left:12px;">测试环境</span>'+
-            '<span data-toggle="tooltip" data-placement="left" title="应用未上线或已下架" style="color:#999;width:50px;margin-left:15.5px;">正式环境</span>'
-        );
+        BASE_APP._render_pro_test({test_on: false, prod_on: false, test_url: app_test_url, prod_url: app_prod_url});
       },
       pro_on_test_off:function(app_test_url, app_prod_url){
-        $("#pro-test").html(
-            '<span class="f_l">快捷入口：</span>'+
-            '<span class="f_l" data-toggle="tooltip" data-placement="top" title="应用未提测或已下架" style="color:#999;width:50px;margin-left:12px;">测试环境</span>'+
-            '<a href="'+app_prod_url+'" target="_blank" class="" style="width:50px;margin-left:135.5px;">正式环境</a>'
-        );
+        BASE_APP._render_pro_test({test_on: false, prod_on: true, test_url: app_test_url, prod_url: app_prod_url});
       },
       pro_off_test_on:function(app_test_url, app_prod_url){
-        $("#pro-test").html(
-            '<span class="f_l">快捷入口：</span>'+
-            '<a href="'+app_test_url+'" target="_blank" class="f_l" style="width:50px;margin-left:12px;">测试环境</a>'+
-            '<span data-toggle="tooltip" data-placement="left" title="应用未上线或已下架" style="color:#999;width:50px;margin-left:13.5px;">正式环境</span>'
-        );
+        BASE_APP._render_pro_test({test_on: true, prod_on: false, test_url: app_test_url, prod_url: app_prod_url});
       },
       refresh_app_status:function(app_code){
           var url = BLUEKING.config.paas_host() + "app/"+app_code+"/status/";

@@ -12,6 +12,8 @@ class GetUserAuthApi(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取授权平台接口") }}
+
     ### 功能描述
 
     获取当前用户授权的api
@@ -28,7 +30,13 @@ class GetUserAuthApi(Component):
     | username | string |  是  | 用户名   |
     | access_token | string |  是  | access_token   |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/rbac/get_user_auth_api/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&platform_code=xxx&username=xxx&access_token=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -41,6 +49,13 @@ class GetUserAuthApi(Component):
         },
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/rbac/get_user_auth_api/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&platform_code=xxx&username=xxx&access_token=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

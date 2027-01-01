@@ -13,6 +13,8 @@ class GetUserInfoFromWorkbench(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("从工作台获取用户信息") }}
+
     ### 功能描述
 
     从工作台获取用户的信息
@@ -21,6 +23,8 @@ class GetUserInfoFromWorkbench(Component):
     {{ common_args_desc }}
 
     ```
+
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
 
     ### 返回结果示例
 
@@ -38,6 +42,13 @@ class GetUserInfoFromWorkbench(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_user_info_from_workbench/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -35,7 +35,7 @@ class BlueTemplateCommand(TemplateCommand):
         if target is None:
             top_dir = path.join(os.getcwd(), name)
             try:
-                os.makedirs(top_dir)
+                os.makedirs(top_dir, exist_ok=True)
             except OSError as e:
                 if e.errno == errno.EEXIST:
                     message = "'%s' already exists" % top_dir

@@ -13,6 +13,8 @@ class DeployTemplate(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取部署模板") }}
+
     ### 功能描述
 
     获取部署模板
@@ -27,7 +29,13 @@ class DeployTemplate(Component):
     | code | int | 否  | 获取单个部署模板 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/deploy/deploy_template/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -38,6 +46,13 @@ class DeployTemplate(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/deploy/deploy_template/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

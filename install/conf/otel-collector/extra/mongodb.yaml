@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------------------
+# OpsAny 可观测平台 — MongoDB 监控接入（附加配置）
+#
+# 用法：见 mysql.yaml 文件头。多个中间件时把 receiver 合并进同一条 metrics 管道。
+# ---------------------------------------------------------------------------
+receivers:
+  mongodb:
+    hosts:
+      - endpoint: 127.0.0.1:27017
+    username: otel_monitor
+    password: CHANGE_ME
+    collection_interval: 30s
+    # 🔴 单机/非副本集必须显式打开直连，否则 collector 会去发现副本集拓扑然后超时
+    #    （报 server selection error: context deadline exceeded）
+    direct_connection: true
+    # 🔴 必须显式声明 insecure，否则 collector 会给连接套 TLS：
+    #    mongod 未开 SSL 时服务端会把连接直接断掉，collector 侧只看到 `Last error: EOF`，
+    #    很容易误判成网络不通 / 账号密码错。现象与排查方式：
+    #      docker logs opsany-base-mongodb | grep SSLHandshakeFailed
+    #      → "SSL handshake received but server is started without SSL support"
+    tls:
+      insecure: true
+    metrics:
+      # 这两项在 metadata 里默认关闭，但面板要用（运行时长 / 存活状态）
+      mongodb.uptime:
+        enabled: true
+      mongodb.health:
+        enabled: true
+
+processors:
+  resource/mongodb:
+    attributes:
+      - key: db.system
+        value: mongodb
+        action: upsert
+      - key: db.instance
+        value: "127.0.0.1:27017"
+        action: upsert
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, hostmetrics, mongodb]
+      processors: [memory_limiter, resource/agent, resource/mongodb, batch]
+      exporters: [otlphttp/gateway]
+
+# ---------------------------------------------------------------------------
+# 采集账号（在 mongo shell 里执行，密码换成自己的）：
+#
+#   use admin
+#   db.createUser({
+#     user: "otel_monitor",
+#     pwd: "CHANGE_ME",
+#     roles: [
+#       { role: "clusterMonitor", db: "admin" },
+#       { role: "readAnyDatabase", db: "admin" },   # dbStats（每库数据量/集合数）需要
+#       { role: "read", db: "local" }               # 读 oplog 统计
+#     ]
+#   })
+#
+#   clusterMonitor    serverStatus / replSetGetStatus（连接数、操作数、内存）
+#   readAnyDatabase   各业务库的 dbStats（数据量、索引、集合/文档数）
+#   read on local     读 oplog 统计
+#
+# ⚠️ cd 到目标库再 db.createUser 会建到业务库里，导致 collector 认证失败；
+#    必须先 `use admin`。
+#
+# 接入后可在面板看到：
+#   连接数、操作数 QPS、常驻内存、数据/索引体积、集合数与文档数
+#
+# 指标口径提示（面板已按此实现）：
+#   mongodb.connection.count / memory.usage / data.size 带 db.namespace 属性，
+#   12 个库就会有 12 行且全局量重复 —— 连接数/内存取任一行，data.size 必须求和。
+# ---------------------------------------------------------------------------

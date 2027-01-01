@@ -12,6 +12,8 @@ class GetDelayOfService(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("应用平台延迟卡片") }}
+
     ### 功能描述
 
     应用平台延迟卡片
@@ -29,7 +31,13 @@ class GetDelayOfService(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/apm/get_delay_of_service/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&start=xxx&end=xxx&app_id=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -51,6 +59,13 @@ class GetDelayOfService(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/apm/get_delay_of_service/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&start=xxx&end=xxx&app_id=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

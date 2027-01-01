@@ -12,6 +12,8 @@ class GetK8sCluster(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取容器平台集群") }}
+
     ### 功能描述
 
     获取容器平台的集群、命名空间、节点
@@ -27,7 +29,13 @@ class GetK8sCluster(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/k8s/get_k8s_cluster/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&cluster_unique=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -43,6 +51,13 @@ class GetK8sCluster(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/k8s/get_k8s_cluster/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&cluster_unique=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

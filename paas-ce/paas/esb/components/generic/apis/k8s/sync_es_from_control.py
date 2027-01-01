@@ -12,6 +12,8 @@ class SyncEsFromControl(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("同步Es数据") }}
+
     ### 功能描述
 
     同步ES数据
@@ -26,7 +28,13 @@ class SyncEsFromControl(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/k8s/sync_es_from_control/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_list=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -42,6 +50,13 @@ class SyncEsFromControl(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/k8s/sync_es_from_control/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_list=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

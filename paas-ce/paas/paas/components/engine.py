@@ -28,6 +28,12 @@ def _gen_header(app_code, auth_token):
 def _call_appengine_api(http_func, url, data, headers=None, timeout=None,
                         caller='', max_retry_count=1):
 
+    # 所有对 appengine /v1/ 的调用统一注入共享 token。
+    # 即使调用方只传了 Content-Type（如 activate_agent），也必须有引擎凭据。
+    headers = dict(headers or {})
+    engine_token = getattr(settings, "ENGINE_API_TOKEN", "")
+    if engine_token:
+        headers["X-ENGINE-TOKEN"] = engine_token
     kwargs = dict(url=url, data=data, headers=headers, timeout=timeout)
 
     ok, data = http_func(**kwargs)
@@ -159,6 +165,52 @@ def release_app(app_code, mode, auth_token, data):
     return True, event_info
 
 
+def delete_app(app_code, auth_token):
+    """删除应用（引擎侧）：清容器 → 删实例/环境变量/事件 → 摘入口路由。
+
+    返回 (ok, message)：失败时 message 是引擎给出的真实原因
+    （比如「XX 环境（主机 10.0.0.3）：连接超时」），调用方要原样透出。
+    """
+    url = "{host}/v1/apps/{app_code}/".format(host=settings.ENGINE_HOST, app_code=app_code)
+    headers = _gen_header(app_code, auth_token)
+
+    ok, message, data = _call_appengine_api(http_delete, url, data={}, headers=headers,
+                                            timeout=None, caller='delete_app',
+                                            max_retry_count=1)
+    if not ok:
+        logger.error("应用[%s]删除失败 [url=%s, resp_data=%s, message=%s]",
+                     app_code, url, data, message)
+        return False, ("无法清理运行实例，请确认应用引擎服务正常后重试（%s）"
+                       % (message or "无响应"))
+    return True, "success"
+
+
+def list_repo_branches(app_code, auth_token, mode, vcs_info):
+    """读取仓库分支列表（由 appengine 在目标主机上执行 git ls-remote）。
+
+    返回 (ok, message, data)，data 形如 {"default_branch": "main", "branches": [...]}
+    """
+    url = "{host}/v1/repos/branches/".format(host=settings.ENGINE_HOST)
+    headers = _gen_header(app_code, auth_token)
+    payload = {
+        "app_code": app_code,
+        "mode": mode,
+        "vcs_url": vcs_info.get("VCS_PATH", ""),
+        "vcs_username": vcs_info.get("VCS_USERNAME", ""),
+        "vcs_password": vcs_info.get("VCS_PASSWORD", ""),
+        "vcs_type": vcs_info.get("VCS_TYPE", "git"),
+        "vcs_auth_type": vcs_info.get("VCS_AUTH_TYPE", "password"),
+        "vcs_private_key": vcs_info.get("VCS_PRIVATE_KEY", ""),
+    }
+    ok, message, data = _call_appengine_api(http_post, url, data=payload, headers=headers,
+                                            timeout=90, caller='list_repo_branches',
+                                            max_retry_count=1)
+    if not ok:
+        logger.error("应用[%s]读取仓库分支失败: %s", app_code, message)
+        return False, message or "读取分支失败", {}
+    return True, "success", data or {}
+
+
 def _do_unrelease(app_code, auth_token, mode):
     """
     下线
@@ -172,10 +224,12 @@ def _do_unrelease(app_code, auth_token, mode):
     ok, message, _data = _call_appengine_api(http_delete, url, data=data, headers=headers, timeout=None,
                                              caller='_do_unrelease', max_retry_count=5)
     if not ok:
-        logger.error("应用[%s]下架失败 [url=%s, resp_data=%s, message=%s]. 可能原因:App Engine 未正常启动",
+        # 不要把 message 藏起来：它通常就是真正的原因（比如「没有可以下架的主机」），
+        # 只写「App Engine 未正常启动」会把排查方向带偏。
+        logger.error("应用[%s]下架失败 [url=%s, resp_data=%s, message=%s]",
                      app_code, url, _data, message)
 
-    return ok, _data
+    return ok, message, _data
 
 
 def unrelease_app(app_code, auth_token, mode):
@@ -188,24 +242,28 @@ def unrelease_app(app_code, auth_token, mode):
     """
     # 单个环境
     if mode != "all":
-        ok, data = _do_unrelease(app_code, auth_token, mode)
+        ok, message, data = _do_unrelease(app_code, auth_token, mode)
         if not ok:
-            return False, None
+            return False, message, None
 
         event_id = data.get("event_id")
-        return True, [event_id]
+        return True, "", [event_id]
 
     # 多个环境
-    ok_1, data_1 = _do_unrelease(app_code, auth_token, "test")
-    ok_2, data_2 = _do_unrelease(app_code, auth_token, "prod")
+    ok_1, msg_1, data_1 = _do_unrelease(app_code, auth_token, "test")
+    ok_2, msg_2, data_2 = _do_unrelease(app_code, auth_token, "prod")
 
-    all_ok = ok_1 and ok_2
-    if not all_ok:
-        return False, None
+    if not (ok_1 and ok_2):
+        details = []
+        if not ok_1:
+            details.append("test 环境：%s" % (msg_1 or "提交失败"))
+        if not ok_2:
+            details.append("prod 环境：%s" % (msg_2 or "提交失败"))
+        return False, "；".join(details), None
 
     event_id1 = data_1.get("event_id")
     event_id2 = data_2.get("event_id")
-    return True, [event_id1, event_id2]
+    return True, "", [event_id1, event_id2]
 
 
 def activate_agent(server_id):
@@ -239,3 +297,60 @@ def activate_service(category, server_id):
     print("1111111111111111", url)
     print("1111111111111111", ok, message, _)
     return ok, message
+
+
+# ============================================================
+# 4.1 主机管理（SSH / Kubernetes 类型）
+# ============================================================
+
+def save_host(payload):
+    """保存主机信息。
+
+    凭据（SSH 密码/私钥、kubeconfig）必须由 appengine 加密：
+    paas 与 appengine 的 SECRET_KEY 不同，两边各自加密会导致对方解不开，
+    所以凭据的加解密集中在一个地方做。
+    """
+    url = "{host}/v1/agents/save/".format(host=settings.ENGINE_HOST)
+    headers = {"Content-Type": "application/json"}
+    ok, message, data = _call_appengine_api(http_post, url, data=payload, headers=headers,
+                                             timeout=30, caller='save_host', max_retry_count=1)
+    return ok, message, data
+
+
+def test_host(server_id):
+    """连接测试：SSH 登录 + docker version + 磁盘 + 端口段"""
+    url = "{host}/v1/agents/{server_id}/test/".format(host=settings.ENGINE_HOST,
+                                                      server_id=server_id)
+    headers = {"Content-Type": "application/json"}
+    ok, message, data = _call_appengine_api(http_post, url, data={}, headers=headers,
+                                            timeout=60, caller='test_host', max_retry_count=0)
+    return ok, message, data
+
+
+def test_host_inline(payload):
+    """未保存主机的连接测试：把表单参数交给 appengine 临时建连探测，不落库。
+
+    用于弹窗里“先测通再保存”的场景，避免用户保存了一条连不上的主机才发现问题。
+    """
+    url = "{host}/v1/agents/test/".format(host=settings.ENGINE_HOST)
+    headers = {"Content-Type": "application/json"}
+    ok, message, data = _call_appengine_api(http_post, url, data=payload, headers=headers,
+                                            timeout=60, caller='test_host_inline',
+                                            max_retry_count=0)
+    return ok, message, data
+
+
+def get_engine_meta(mode=''):
+    """读取 appengine 的能力开关，用于页面判断哪些类型/构建方式可选"""
+    url = "{host}/v1/meta/".format(host=settings.ENGINE_HOST)
+    if mode:
+        url = "{0}?mode={1}".format(url, mode)
+    ok, message, data = _call_appengine_api(http_get, url, data={}, headers={"Content-Type": "application/json"},
+                                            timeout=10, caller='get_engine_meta', max_retry_count=0)
+    if not ok:
+        # appengine 不可用时页面仍要能打开：退化成“只有 PaaSAgent 可选”
+        return {"host_types": ["agent"], "build_modes": ["build"],
+                "default_build_mode": "build", "k8s_enabled": False,
+                "new_host_types_enabled": False, "nginx_managed": False,
+                "error": message}
+    return data or {}

@@ -79,5 +79,11 @@ def salt(length=8):
 
 
 if __name__ == '__main__':
-        a = "m0qOJC3WuJrngjSXdEtjwBeLRVH_dKkQM0CBrAjIyAA"
-        print("decrypt", decrypt(a, key="jO149njrTj4kEx6ZbUH8Zc53bfQJctINWaEzTWIsOoxSDNwK2I"))
+        # 不保留硬编码 SECRET_KEY 调试样例。
+        # 如需本地验证，请从 conf.settings_production / 环境变量显式传入密钥。
+        import os
+        sample_key = os.environ.get("SECRET_KEY_FOR_TEST", "")
+        if not sample_key:
+            raise SystemExit("SECRET_KEY_FOR_TEST is required for local decrypt test")
+        a = os.environ.get("BK_TOKEN_FOR_TEST", "")
+        print("decrypt", decrypt(a, key=sample_key))

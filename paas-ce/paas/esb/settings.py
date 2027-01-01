@@ -188,9 +188,10 @@ def get_loggings(log_level):
             },
         },
         'loggers': {
+            # 跟随 LOG_LEVEL（生产是 ERROR）。原来硬编码 INFO，改级别时会被漏掉
             'django': {
                 'handlers': ['null'],
-                'level': 'INFO',
+                'level': log_level,
                 'propagate': True,
             },
             'thrift': {
@@ -209,12 +210,16 @@ def get_loggings(log_level):
                 'level': log_level,
                 'propagate': False,
             },
-            # Logging config for ESB projects
+            # 接口调用审计日志（esb_api.log，每行一条 JSON，日志平台会采集）。
+            # 这个故意不跟 LOG_LEVEL 走：生产把级别压到 ERROR 时，如果把这里也降下去，
+            # 接口调用日志就整份没了。真要关，把下面的 INFO 改成 log_level 即可。
             'api': {
                 'handlers': ['api'],
-                'level': log_level,
+                'level': 'INFO',
                 'propagate': False,
             },
+            # manage.py 子命令的终端输出（安装/升级脚本要看到同步结果），
+            # 不是服务运行日志，保持 INFO
             'esb.management': {
                 'handlers': ['console'],
                 'level': 'INFO',
@@ -259,3 +264,22 @@ DJ_POOL_OPTIONS = {
     'max_overflow': 100,
     'recycle': 600
 }
+
+
+# 生产环境禁止使用默认/占位 ESB_TOKEN / SECRET_KEY
+# 安装脚本会把模板里的占位符替换为随机值；下列值出现时以安全失败拒绝启动。
+if not DEBUG:
+    _INSECURE_ESB_TOKENS = {
+        '41f076b7-afce-46eb-9e85-dab245eb0931',
+        'DEV_ONLY_ESB_TOKEN_NOT_FOR_PRODUCTION',
+        '__REPLACE_AT_INSTALL_ESB_TOKEN__',
+    }
+    _INSECURE_ESB_SECRETS = {
+        'iXNyPrK6vEyiz97S0ydm8mnYSr6mmAiGFfCdI4yJpNsvYkNNnF',
+        '__REPLACE_AT_INSTALL_ESB_SECRET_KEY__',
+    }
+    if ESB_TOKEN in _INSECURE_ESB_TOKENS or SECRET_KEY in _INSECURE_ESB_SECRETS:
+        raise RuntimeError(
+            'ESB_TOKEN / SECRET_KEY is still a default/placeholder value. '
+            'Run the official installer or the security rotate tool before production startup.'
+        )

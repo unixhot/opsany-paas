@@ -16,6 +16,8 @@ class GetZcModel(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取资产全部分组以及模型") }}
+
     ### 功能描述
 
     获取资产全部分组以及模型
@@ -43,6 +45,13 @@ class GetZcModel(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_zc_model/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

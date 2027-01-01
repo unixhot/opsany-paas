@@ -7,7 +7,15 @@ import os
 
 # This will make sure the app is always imported when
 # Django starts so that shared_task will use this app.
-from blueapps.core.celery import celery_app
+# 🔴 kbase 不使用 celery（镜像里不再安装 celery，也没有 worker/beat），blueapps.core.celery 是
+#    `from celery import Celery, platforms` → 硬导入会让整个进程在 import 期就崩，报
+#    "No module named 'celery'"，再被 settings.py 的 except ImportError 包装成
+#    "Could not import config 'config.prod' (Is it on sys.path?)"，完全看不出真因。
+#    这里做可选导入：装了 celery 的环境行为不变，没装则 celery_app = None（业务零引用）。
+try:
+    from blueapps.core.celery import celery_app  # noqa
+except Exception:  # pragma: no cover
+    celery_app = None
 
 # app 基本信息
 
@@ -34,3 +42,48 @@ DEFAULT_USER_ICON = "uploads/workbench/user_icon/edfb99ee-08d6-41b8-ac5f-117fb86
 # 默认语言和主题
 DEFAULT_LANGUAGE = "chinese_simplified"
 DEFAULT_THEME = "theme-default"
+
+
+# ---------------------------------------------------------------------------
+# celery beat 时区补丁（USE_TZ=False 专用，celery 3 -> 5 升级后必须）
+#
+# 🔴 django-celery-beat 的 ModelEntry._default_now() 默认返回
+#    `datetime.now(self.app.timezone)`（**aware**），而本项目 USE_TZ=False，
+#    MySQL 后端拒收 aware datetime：
+#      "MySQL backend does not support timezone-aware datetimes when USE_TZ is False"
+#    后果：beat 每派发一次任务、写 last_run_at 就抛异常 -> 进程退出 ->
+#    supervisor 拉起 -> 再崩，形成崩溃循环；last_run_at 永远 NULL、
+#    total_run_count 永远 0，周期任务实际从未执行过。
+#
+# 🔴 必须写**本地 naive**（datetime.now()），不能写 utcnow()：
+#    CELERY_ENABLE_UTC=False 时 celery 的 maybe_make_aware() 对 naive 按本地解释，
+#    写 utcnow 会早 8 小时 -> is_due 永远 True -> beat 忙循环、CPU 爆表（cmdb 实测）。
+#
+#    ⚠️ 不要打开 USE_TZ（库里时间字段全是 naive，改了所有时间会偏 8 小时）；
+#    ⚠️ 也不要设 DJANGO_CELERY_BEAT_TZ_AWARE=False（crontab 会丢时区语义）。
+#    放在 beat_init 信号里，避免 settings 加载阶段触发 app registry。
+#
+# ⚠️ 这里用 try/except 包住 import：bastion / kbase 明确不装 celery（无 worker、
+#    无 beat），log 有 celery 但不装 django-celery-beat。裸 import 会让这些平台的
+#    uwsgi 在加载 settings 时直接 ImportError 起不来。缺依赖时静默跳过，
+#    没装 beat 就永远走不到补丁逻辑，对启动零影响。
+# ---------------------------------------------------------------------------
+try:
+    from datetime import datetime as _datetime
+
+    from celery.signals import beat_init as _beat_init
+except ImportError:  # pragma: no cover - 无 celery 的平台（bastion / kbase）
+    _beat_init = None
+
+if _beat_init is not None:
+
+    @_beat_init.connect
+    def _patch_beat_naive_datetime(**_kwargs):
+        """把 ModelEntry 的默认当前时间改成 naive，避免 USE_TZ=False 下写库报错。"""
+        try:
+            from django_celery_beat.schedulers import ModelEntry
+        except Exception:  # pragma: no cover - 未装 dcb（log）或 dcb 未注册进 INSTALLED_APPS（repo）
+            return
+
+        # 🔴 必须是本地时间：写 utcnow 会早 8 小时 -> is_due 永远 True -> beat 忙循环。
+        ModelEntry._default_now = lambda self: _datetime.now()

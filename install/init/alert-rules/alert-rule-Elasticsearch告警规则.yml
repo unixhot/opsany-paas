@@ -1,0 +1,55 @@
+groups:
+- name: Elasticsearch告警规则
+  rules:
+  - alert: JVM内存使用率告警
+    annotations:
+      description: '"jvm内存使用率过高:{{$.Labels.job}}大于90%,(当前:{{$value}})"'
+      summary: '"jvm内存使用率过高:{{$.Labels.job}}"'
+    expr: elasticsearch_jvm_memory_used_bytes{area="heap"} / elasticsearch_jvm_memory_max_bytes{area="heap"}*100
+      > 90
+    for: 5m
+    labels:
+      severity: Warning
+  - alert: ElasticSearch节点异常告警
+    annotations:
+      description: ElasticSearch集群中的 {{$labels.instance}} 节点状态异常，请及时处理！
+      summary: ElasticSearch集群中的 {{$labels.instance}} 节点状态异常，请及时处理！
+    expr: elasticsearch_node_stats_up == 0
+    for: 2m
+    labels:
+      severity: Warning
+  - alert: Elasticsearch红色状态告警
+    annotations:
+      description: ElasticSearch集群中 {{$labels.instance}}节点健康状态为red，请注意！
+      summary: ElasticSearch集群中 {{$labels.instance}}节点健康状态为red，请注意！
+    expr: elasticsearch_cluster_health_status{color="red"} == 1
+    for: 2m
+    labels:
+      severity: Warning
+  - alert: 磁盘使用率超过90%
+    annotations:
+      description: 磁盘的使用率在90%以上，ALUE = {{ $value }}\n  LABELS = {{ $labels }}
+      summary: Elasticsearch磁盘空间不足(instance {{ $labels.instance }})
+    expr: elasticsearch_filesystem_data_available_bytes / elasticsearch_filesystem_data_size_bytes
+      * 100 < 10
+    for: 2m
+    labels:
+      severity: Warning
+  - alert: Elasticsearch黄色状态告警
+    annotations:
+      description: '当前Elasticsearch集群状态为黄色 VALUE = {{ $value }}\n  LABELS = {{ $labels
+        }} '
+      summary: 当前Elasticsearch集群状态为黄色，(instance {{ $labels.instance }})
+    expr: elasticsearch_cluster_health_status{color="yellow"} == 1
+    for: 1m
+    labels:
+      severity: Warning
+  - alert: Elasticsearch健康数据节点告警
+    annotations:
+      description: Elasticsearch群集中缺少数据节点VALUE = {{ $value }}\n  LABELS = {{ $labels
+        }}
+      summary: Elasticsearch群集中缺少数据节点，(instance {{ $labels.instance }})
+    expr: elasticsearch_node_stats_up == 0
+    for: 5m
+    labels:
+      severity: Warning

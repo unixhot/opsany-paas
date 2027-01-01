@@ -57,7 +57,7 @@ CACHES = {
         "LOCATION": "redis://:123456.coM@127.0.0.1:6379/9",
         'TIMEOUT': 1800,  # 30分钟
         "OPTIONS": {
-            "CLIENT_CALSS": "django_redis.client.DefaultClient",
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "CONNECTION_POOL_KWARGS": {"max_connections": 1000},
             # "PASSWORD": "123456.coM",
         }
@@ -67,7 +67,7 @@ CACHES = {
         "LOCATION": "redis://:123456.coM@127.0.0.1:6379/8",
         'TIMEOUT': 1800,  # 30分钟
         "OPTIONS": {
-            "CLIENT_CALSS": "django_redis.client.DefaultClient",
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "CONNECTION_POOL_KWARGS": {"max_connections": 1000},
             # "PASSWORD": "123456.coM",
         }

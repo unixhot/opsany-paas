@@ -13,6 +13,8 @@ class GetGrafanaServer(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取Grafana服务") }}
+
     ### 功能描述
 
     获取Grafana Server
@@ -38,6 +40,13 @@ class GetGrafanaServer(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_grafana_server/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin'
+    ```
+
     """
 
     # 组件所属系统的系统名

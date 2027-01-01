@@ -12,6 +12,8 @@ class CheckUserResourceQuota(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("校验用户所属部门配额") }}
+
     ### 功能描述
 
     校验用户所属部门配额
@@ -24,7 +26,18 @@ class CheckUserResourceQuota(Component):
     | data | string | 是  | 校验用户所属部门配额相关参数 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "data": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -35,6 +48,15 @@ class CheckUserResourceQuota(Component):
         "message": "操作成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmp/check_user_resource_quota/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "data": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

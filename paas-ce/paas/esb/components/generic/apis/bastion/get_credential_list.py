@@ -14,6 +14,8 @@ class GetCredentialList(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取堡垒机凭证列表") }}
+
     ### 功能描述
 
     获取堡垒机凭证列表
@@ -51,6 +53,13 @@ class GetCredentialList(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/bastion/get_credential_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

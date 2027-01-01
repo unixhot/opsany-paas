@@ -13,6 +13,8 @@ class Stackstorm(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("拉取StackStorm服务") }}
+
     ### 功能描述
 
     拉取StackStorm服务
@@ -20,7 +22,17 @@ class Stackstorm(Component):
     ### 请求参数
     {{ common_args_desc }}
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | params | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/stackstorm/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -31,6 +43,13 @@ class Stackstorm(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/stackstorm/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

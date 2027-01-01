@@ -16,6 +16,8 @@ class GetCmdbModelTree(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取资源平台模型树") }}
+
     ### 功能描述
 
     获取资源平台模型树 模型大类-模型中组-模型
@@ -31,7 +33,13 @@ class GetCmdbModelTree(Component):
     | resource_type    | string | 否    | 资源类型 zc：资产模型 zz：组织模型 yw：业务模型 gl：其他|
     | tree   | dict | 否    | 数据结构 1：一层 模型 2：二层 组-模型 3 三层 模型类型-模型组-模型 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_cmdb_model_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_type=xxx&resource_type=xxx&tree=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -45,6 +53,27 @@ class GetCmdbModelTree(Component):
         }
     }
     ```
+
+    ### data 节点字段说明
+
+    | 字段 | 描述 |
+    | --- | --- |
+    | key | 节点唯一标识。**模型节点为模型 code；分组节点为 `group_<分组 code>`**（见下方说明） |
+    | code | 分组节点新增：真实分组 code（模型节点无此字段） |
+    | value | 节点显示名称 |
+    | children | 子节点列表（分组节点才有） |
+
+    > 分组 key 加 `group_` 前缀的原因：模型 code 与分组 code 可能同名
+    > （如分组 BUSINESS/应用信息 与模型 BUSINESS/应用分组、分组 IDC/数据中心 与模型 IDC/机房），
+    > 直接用 code 当 key 会让同一棵树出现重复 key，前端按 key 渲染时会复用节点导致选项重复。
+    > 需要真实分组 code 时请取 `code` 字段（老版本无该字段时可回退用 key）。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_cmdb_model_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&model_type=xxx&resource_type=xxx&tree=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

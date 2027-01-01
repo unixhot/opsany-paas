@@ -51,7 +51,7 @@ import { getAuthConfig, doLogin } from "@/api/login.js";
 import config from "@/config/defaultSetting";
 import { useStorage, useUrlSearchParams } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
-import { isValidUrl } from "@/utils/util.js";
+import { isValidUrl, redirectAfterLogin } from "@/utils/util.js";
 
 const { authData } = defineProps({
 	authData: {
@@ -93,7 +93,7 @@ const onFinish = values => {
 		console.log(error);
 	}
 };
-const onSuccess = async () => {
+const onSuccess = async (captcha = {}) => {
 	try {
 		loading.value = true;
 		const { c_url } = useUrlSearchParams("history");
@@ -101,6 +101,8 @@ const onSuccess = async () => {
 			...formData.value,
 			auth_type: authData.auth_type,
 			c_url: c_url,
+			// 验证码校验通过后由 SlideVerifyModal 传入 { captcha_token, verify_code }
+			...captcha,
 		};
 		const { data = {} } = await doLogin(params, { showMessage: false });
 		handleUserLoginSetting(false); //成功登录后,关闭验证
@@ -119,7 +121,7 @@ const onSuccess = async () => {
 			// getAuthConfig({ auth_type: "all" });
 			const data_curl = data.c_url?.replace(/^\/+/, "") || '';
 			const url = isValidUrl(data.c_url) ? data.c_url : config.baseUrl + data_curl;
-			window.location.href = url;
+			redirectAfterLogin(url);
 		}
 	} catch (error) {
 		loginErrorMsg.value = error.message;

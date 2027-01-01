@@ -13,6 +13,8 @@ class HostGroupToJob(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取分组列表和主机数量-job") }}
+
     ### 功能描述
 
     获取所有主机分组，包括主机数量
@@ -28,7 +30,13 @@ class HostGroupToJob(Component):
     | filters | dict | 是  | 搜索参数 |
     | token_data | string | 是  | token |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/host_group_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&group_list=xxx&filters=xxx&token_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +47,13 @@ class HostGroupToJob(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/host_group_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&group_list=xxx&filters=xxx&token_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

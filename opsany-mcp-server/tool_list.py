@@ -377,11 +377,10 @@ model_fields_attribute_md = """
 """
 
 
-
 TOOL_CMDB_DICT = {
     "opsany_cmdb_api_resources": {
         "name": "opsany_cmdb_api_resources",
-        "description": "资源平台，获取全部资源模型, 包括资源类型名称，资源类型标识，资源分组名称，资源分组标识，资源名称，资源标识，资源简称，资源实例总数，字段总数, 当不要求获取资源实例总数，字段总数时output为空！",
+        "description": "资源平台，获取全部资源模型列表和数据汇总, 包括资源类型名称，资源类型标识，资源分组名称，资源分组标识，资源名称，资源标识，资源简称，资源实例总数，字段总数, 当不要求获取资源实例总数，字段总数时output为空！",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -455,21 +454,51 @@ TOOL_CMDB_DICT = {
             "required": ["model_code"]
         }
     },
-    "opsany_cmdb_get_model_group": {
-        "name": "opsany_cmdb_get_model_group",
-        "description": "资源平台，获取资源模型分组(创建模型时使用)",
+    "opsany_cmdb_relation_types": {
+        "name": "opsany_cmdb_relation_types",
+        "description": "资源平台，获取关系谓词词表（runs_on/depends_on 等），查询关系前先用它确认可用的关系标识",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "model_type": {"type": "string", "description": "资源分组类型类型(zc:资产 yw:业务 zz:组织)"},
-                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
             },
             "required": []
         }
     },
-    "opsany_cmdb_get_model": {
-        "name": "opsany_cmdb_get_model",
-        "description": "资源平台，获取资源模型列表",
+    "opsany_cmdb_link_relations": {
+        "name": "opsany_cmdb_link_relations",
+        "description": "资源平台，获取连接关系定义列表（模型对、关系标签、关系标识、可见性）",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "model_code": {"type": "string", "description": "只看某个模型参与的关系（可选）"},
+                "visibility": {"type": "string", "description": "ui/ai/both 过滤（可选）"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": []
+        }
+    },
+    "opsany_cmdb_graph_neighbors": {
+        "name": "opsany_cmdb_graph_neighbors",
+        "description": "资源平台，按实例查询其关系邻居（支持按关系标识过滤、出入方向、1~2 跳），用于影响面/依赖链路分析",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string", "description": "实例 code（必填）"},
+                "types": {"type": "string", "description": "关系标识，逗号分隔，如 runs_on,depends_on（可选）"},
+                "direction": {"type": "string", "description": "out/in/both（默认 both）"},
+                "depth": {"type": "integer", "description": "跳数 1~2（默认 1）"},
+                "visibility": {"type": "string", "description": "ui/all（默认 all，Agent 建议用 all）"},
+                "authorized_only": {"type": "integer", "description": "是否按调用者的资源授权过滤（默认 1；管理员自动放行）", "default": 1},
+                "min_confidence": {"type": "number", "description": "只返回置信度不低于该值的边（可选，0~1；老数据默认 1.0）"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["code"]
+        }
+    },
+    "opsany_cmdb_get_model_group": {
+        "name": "opsany_cmdb_get_model_group",
+        "description": "资源平台，获取资源模型分组(创建模型时使用)",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -508,7 +537,7 @@ TOOL_CMDB_DICT = {
                 "built_in": {"type": "boolean", "description": "是否为内置", "default": False},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
-            "required": ["code", "name", "model_type", "model_group"]
+            "required": ["code"]
         }
     },
     "opsany_cmdb_delete_model": {
@@ -520,7 +549,7 @@ TOOL_CMDB_DICT = {
                 "code": {"type": "string", "description": "模型code(模型唯一标识，建议使用全大写单词间隔为_ 如：CLOUD_SERVER)"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
-            "required": ["code", "name", "model_type", "model_group"]
+            "required": ["code"]
         }
     },
     "opsany_cmdb_create_model_fields": {
@@ -575,36 +604,46 @@ TOOL_CMDB_DICT = {
             "required": ["code"]
         }
     },
-    "opsany_cmdb_get_resource_link_inst_count": {
-        "name": "opsany_cmdb_get_resource_link_inst_count",
-        "description": "资源平台，获取某一资源的所有关联关系数据字段和实例总数，包括从属关系(is_relationship_field=1)和关联关系(is_relationship_field=2)！",
+    "opsany_cmdb_get_resource_link_inst_fields_and_count": {
+        "name": "opsany_cmdb_get_resource_link_inst_fields_and_count",
+        "description": "资源平台，获取某一资源的所有关联关系字段和实例总数，包括从属关系上下级关系(is_relationship_field=1, 父模型数据和子模型数据)和关联关系(is_relationship_field=2)"
+                       "支持查询某一实例下子数据, 如查询可用区A下有哪些资源(云盘 云主机 云MySQL等与可用区为从属关系), 查询机柜rack1下有多少物理机(物理机与机柜为从属关系), 集群cluster1有多少节点(节点与集群为从属关系)！"
+                        "parent: 为当前实例从属关系父级字段和实例数量"
+                        "link: 为当前实例连接关系字段和数据"
+                        "children: 为当前实例从属关系子级字段和实例数量",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "code": {"type": "integer", "description": "资源ID（必填）"},
-                "field_code": {"type": "string", "description": "关联关系字段（必填），opsany_cmdb_get_resource_fields接口中is_relationship_field=2的字段为关联关系字段！"},
                 # "search": {"type": "string", "description": "搜索关键词（可选）"},
                 "current": {"type": "integer", "description": "页码， 打开第几页", "default": 1},
                 "pageSize": {"type": "integer", "description": "页数，每页多少条！", "default": 20},
-                "search_type": {"type": "integer", "description": "搜索字段"},
-                "search_data": {"type": "integer", "description": "搜索数据"},
+                "search_type": {"type": "string", "description": "搜索字段"},
+                "search_data": {"type": "string", "description": "搜索数据"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
-            "required": ["code", "field_code"]
+            "required": ["code"]
         }
     },
     "opsany_cmdb_get_resource_link_inst_list": {
         "name": "opsany_cmdb_get_resource_link_inst_list",
-        "description": "资源平台，获取资源仓库某一数据的指定关联关系字段数据列表, 包括opsany_cmdb_get_resource_fields接口中is_relationship_field=2的字段。",
+        "description": "资源平台，获取资源仓库某一数据的指定关联关系字段数据列表, 包括opsany_cmdb_get_resource_fields接口中is_relationship_field=1 2 的字段, 包括从属关系逆向查询。"
+                       "parent: 为当前实例从属关系父级字段"
+                       "link: 为当前实例连接关系字段"
+                       "children: 为当前实例从属关系子级字段"
+                       "通过工具opsany_cmdb_get_resource_link_inst_fields_and_count可获取关系总数 可以一次获取到全部数据, pageSize默认为100"
+                       "支持查询某一实例下子数据, 如查询机柜rack1下有哪些物理机(物理机与机柜为从属关系), 集群cluster1有哪些节点(节点与集群为从属关系)！"
+                       "可用区A下有哪些资源(云盘 云主机 云MySQL等与可用区为从属关系)！",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "code": {"type": "integer", "description": "资源ID（必填）"},
                 "field_code": {"type": "string", "description": "关联关系字段（必填），opsany_cmdb_get_resource_fields接口中is_relationship_field=2的字段为关联关系字段！"},
+                "search": {"type": "string", "description": "搜索关键词（可选），按关联实例名称模糊搜索。"},
                 "current": {"type": "integer", "description": "页码， 打开第几页", "default": 1},
-                "pageSize": {"type": "integer", "description": "页数，每页多少条！", "default": 20},
-                "search_type": {"type": "integer", "description": "搜索字段"},
-                "search_data": {"type": "integer", "description": "搜索数据"},
+                "pageSize": {"type": "integer", "description": "页数，每页多少条！", "default": 100},
+                "search_type": {"type": "string", "description": "搜索字段"},
+                "search_data": {"type": "string", "description": "搜索数据"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
             "required": ["code", "field_code"]
@@ -619,10 +658,11 @@ TOOL_CMDB_DICT = {
                 "code": {"type": "integer", "description": "资源ID（必填）"},
                 "field_code": {"type": "string",
                                "description": "关联关系字段（必填），opsany_cmdb_get_resource_fields接口中is_relationship_field=2的字段为关联关系字段！"},
+                "search": {"type": "string", "description": "搜索关键词（可选），按待添加实例名称模糊搜索。"},
                 "current": {"type": "integer", "description": "页码， 打开第几页", "default": 1},
                 "pageSize": {"type": "integer", "description": "页数，每页多少条！", "default": 20},
-                "search_type": {"type": "integer", "description": "搜索字段"},
-                "search_data": {"type": "integer", "description": "搜索数据"},
+                "search_type": {"type": "string", "description": "搜索字段"},
+                "search_data": {"type": "string", "description": "搜索数据"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
             "required": ["code", "field_code"]
@@ -637,7 +677,11 @@ TOOL_CMDB_DICT = {
                 "code": {"type": "integer", "description": "资源ID（必填）"},
                 "model_code": {"type": "string", "description": "资源类型（必填）"},
                 "field_code": {"type": "string", "description": "关联关系字段（必填），opsany_cmdb_get_resource_fields接口中is_relationship_field=2的字段为关联关系字段！"},
-                "target_code_list": {"type": "array", "description": "目标实例ID, [10, 11, 12]！"},
+                "target_code_list": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "目标实例ID列表，如 [10, 11, 12]；也接受单个ID 10 或逗号分隔字符串 \"10,11\"。"
+                },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
             "required": ["code", "model_code", "field_code", "target_code_list"]
@@ -652,10 +696,14 @@ TOOL_CMDB_DICT = {
                 "code": {"type": "integer", "description": "资源ID（必填）"},
                 "model_code": {"type": "string", "description": "资源类型（必填）"},
                 "field_code": {"type": "string", "description": "关联关系字段（必填），opsany_cmdb_get_resource_fields接口中is_relationship_field=2的字段为关联关系字段！"},
-                "target_code": {"type": "array", "description": "目标实例ID, [10, 11, 12]！"},
+                "target_code_list": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "目标实例ID列表，如 [10, 11, 12]；也接受单个ID 10 或逗号分隔字符串 \"10,11\"（后端 target_code 参数同义）。"
+                },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
-            "required": ["code", "model_code", "field_code", "target_code"]
+            "required": ["code", "model_code", "field_code", "target_code_list"]
         }
     },
     "opsany_cmdb_create_resource": {
@@ -681,6 +729,7 @@ TOOL_CMDB_DICT = {
                     }
                     """
                 },
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
             "required": ["model_code", "data"]
         }
@@ -711,6 +760,7 @@ TOOL_CMDB_DICT = {
                     }
                     """
                 },
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
             "required": ["model_code", "code", "data"]
         }
@@ -723,8 +773,302 @@ TOOL_CMDB_DICT = {
             "properties": {
                 "model_code": {"type": "string", "description": "资源类型（必填）"},
                 "code": {"type": "integer", "description": "资源ID"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
             "required": ["model_code", "code"]
+        }
+    },
+    "opsany_cmdb_get_model": {
+        "name": "opsany_cmdb_get_model",
+        "description": "资源平台，获取资源模型列表, 对模型进行增删改成时使用, 查询模型资源数据时可以使用opsany_cmdb_api_resources!",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "model_type": {"type": "string", "description": "资源分组类型类型(zc:资产 yw:业务 zz:组织)"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": []
+        }
+    },
+    "opsany_cmdb_resource_auth_get": {
+        "name": "opsany_cmdb_resource_auth_get",
+        "description": "资源平台，获取资源授权策略，给普通用户授权各个模型资源,如物理机 云主机 应用, 根据字段条件匹配等, 仅支持管理员操作！",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "unique": {"type": "string", "description": "授权唯一标识(获取单条授权)"},
+                "bind_user": {"type": "string", "description": "是否写到授权用户用户组(获取单条授权)" , "default": None},
+                "current": {"type": "integer", "description": "页码， 打开第几页", "default": 1},
+                "pageSize": {"type": "integer", "description": "页数，每页多少条！", "default": 20},
+                "search_type": {"type": "string", "description": "搜索字段"},
+                "search_data": {"type": "string", "description": "搜索数据"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": []
+        }
+    },
+    "opsany_cmdb_resource_auth_create": {
+        "name": "opsany_cmdb_resource_auth_create",
+        "description": """
+        资源平台，创建资源授权策略，给普通用户授权各个模型资源,如物理机 云主机 应用, 根据字段条件匹配等, 仅支持管理员操作;
+        具体字段条件列表中, 当字段类型为从属关系字段(is_relationship_field=1)或连接关系(is_relationship_field=2)时;
+        值为对应实例code(资源ID), 需要查询到关联对应实例并获取到其资源ID;
+        如字段类型为 从属关系 所关联物理机(所属业务) value 值为业务code(资源ID);
+        如字段类型为 连接关系 所关联物理机(APPLICATION_IN_SERVER) value 值为物理机code(资源ID)
+        案例:
+        {
+            "name": "资源授权案例",
+            "describe": "",
+            "models": [
+                {
+                    "model_code": "APPLICATION",
+                    "model_operation_auth": {},
+                    "instance_auth": {
+                        "auth_type": "2",
+                        "operations": ["read", "create", "update", "delete"],
+                        "auth_rule_groups": [
+                            {
+                                "group_relationship": "2",
+                                "field_relationship": "2",
+                                "rules": [
+                                    {"field_code": "APPLICATION_name", "condition": "1", "value": "opsany"},
+                                    {"field_code": "APPLICATION_IN_BUSINESS", "condition": "1", "value": "1"},
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+        
+        """,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "资源授权名称"},
+                "describe": {"type": "string", "description": "资源授权描述", "default": ""},
+                "models": {
+                    "type": "array",
+                    "description": "模型资源授权详情列表，每个元素对应一个模型的授权规则",
+                    "items": {
+	                    "type": "object",
+                        "properties": {
+                            "model_code": {
+                                "type": "string",
+                                "description": "模型代码，例如 APPLICATION、PHYSICAL_MACHINE 等"
+                            },
+                            "model_operation_auth": {
+                                "type": "object",
+                                "description": "模型操作权限（通常为空对象）",
+                                "default": {}
+                            },
+                            "instance_auth": {
+                                "type": "object",
+                                "description": "实例授权规则",
+                                "properties": {
+                                    "auth_type": {"type": "string", "description": "授权类型，1: 全部 2 自定义", "enum": ["1", "2"]},
+                                    "operations": {
+                                        "type": "array",
+                                        "description": "允许的操作列表",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": ["read", "create", "update", "delete", "relationship", "operation"]
+                                        }
+                                    },
+                                    "auth_rule_groups": {
+                                        "type": "array",
+                                        "description": "规则组列表，组间关系由 group_relationship 定义（'1'=AND, '2'=OR）,当auth_type=1时可以为空!",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "group_relationship": {"type": "string", "description": "组内字段条件关系，'1'=AND，'2'=OR", "enum": ["1", "2"]},
+                                                "field_relationship": {"type": "string", "description": "字段关系，通常与 group_relationship 相同，'1'=AND，'2'=OR", "enum": ["1", "2"]},
+                                                "rules": {
+                                                    "type": "array",
+                                                    "description": "具体字段条件列表",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "condition": {
+                                                                "type": "string",
+                                                                "description": "比较条件，1 等于 2 不等于-__ne 3 存在-__in 4 不存在-__nin",
+                                                                "enum": ["1", "2", "3", "4"]
+                                                            },
+                                                            "field_code": {"type": "string", "description": "字段名称, 支持普通字段, 从属关系字段(is_relationship_field=1), 连接关系字段(is_relationship_field=2)"},
+                                                            "value": {"type": "string", "description": "条件匹配的值, 当字段类型为从属关系字段(is_relationship_field=1)或连接关系(is_relationship_field=2)时, 值为对应实例code"}
+                                                        },
+                                                        "required": ["field_code", "condition", "value"]
+                                                    }
+                                                }
+                                            },
+                                            "required": ["group_relationship", "field_relationship", "rules"]
+                                        }
+                                    }
+                                },
+                                "required": ["auth_type", "operations"]
+                            }
+                        },
+	                    "required": ["model_code", "instance_auth"]
+                    }
+                },
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["name", "models"]
+        }
+    },
+    "opsany_cmdb_resource_auth_update": {
+        "name": "opsany_cmdb_resource_auth_update",
+        "description": "资源平台，创建资源授权策略，根据字段条件匹配各类模型资源,如物理机 云主机 应用, 根据字段条件匹配等, 仅支持管理员操作！",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "unique": {"type": "string", "description": "授权唯一标识(修改单条授权)"},
+                "name": {"type": "string", "description": "资源授权名称"},
+                "describe": {"type": "string", "description": "资源授权描述", "default": ""},
+                "models": {
+                    "type": "array",
+                    "description": "模型资源授权详情列表，每个元素对应一个模型的授权规则",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "model_code": {
+                                "type": "string",
+                                "description": "模型代码，例如 APPLICATION、PHYSICAL_MACHINE 等"
+                            },
+                            "model_operation_auth": {
+                                "type": "object",
+                                "description": "模型操作权限（通常为空对象）",
+                                "default": {}
+                            },
+                            "instance_auth": {
+                                "type": "object",
+                                "description": "实例授权规则",
+                                "properties": {
+                                    "auth_type": {"type": "string", "description": "授权类型，1: 全部 2 自定义",
+                                                  "enum": ["1", "2"]},
+                                    "operations": {
+                                        "type": "array",
+                                        "description": "允许的操作列表",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": ["read", "create", "update", "delete", "relationship", "operation"]
+                                        }
+                                    },
+                                    "auth_rule_groups": {
+                                        "type": "array",
+                                        "description": "规则组列表，组间关系由 group_relationship 定义（'1'=AND, '2'=OR）,当auth_type=1时可以为空!",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "group_relationship": {"type": "string",
+                                                                       "description": "组内字段条件关系，'1'=AND，'2'=OR",
+                                                                       "enum": ["1", "2"]},
+                                                "field_relationship": {"type": "string",
+                                                                       "description": "字段关系，通常与 group_relationship 相同，'1'=AND，'2'=OR",
+                                                                       "enum": ["1", "2"]},
+                                                "rules": {
+                                                    "type": "array",
+                                                    "description": "具体字段条件列表",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "condition": {
+                                                                "type": "string",
+                                                                "description": "比较条件，1 等于 2 不等于-__ne 3 存在-__in 4 不存在-__nin",
+                                                                "enum": ["1", "2", "3", "4"]
+                                                            },
+                                                            "field_code": {"type": "string", "description": "字段名称"},
+                                                            "value": {"type": "string", "description": "条件匹配的值"}
+                                                        },
+                                                        "required": ["field", "condition", "value"]
+                                                    }
+                                                }
+                                            },
+                                            "required": ["group_relationship", "field_relationship", "rules"]
+                                        }
+                                    }
+                                },
+                                "required": ["auth_type", "operations"]
+                            }
+                        },
+                        "required": ["model_code", "instance_auth"]
+                    }
+                },
+
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["unique", "name", "describe", "models"]
+        }
+    },
+    "opsany_cmdb_resource_auth_delete": {
+        "name": "opsany_cmdb_resource_auth_delete",
+        "description": "资源平台，创建资源授权策略 根据字段条件匹配各类模型资源 如物理机 云主机 应用等, 仅支持管理员操作！",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "unique": {"type": "string", "description": "授权唯一标识(删除单条授权)"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["unique"]
+        }
+    },
+    "opsany_cmdb_resource_auth_bind_user": {
+        "name": "opsany_cmdb_resource_auth_bind_user",
+        "description": "资源平台，资源授权策略绑定普通用户，该操作为全量更新, 需携带全部数据, 否则会被清覆盖, 给普通用户授权各个模型数据, 仅支持管理员操作！",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "unique": {"type": "string", "description": "授权唯一标识(删除单条授权)"},
+                "user_list": {"type": "array", "description": "用户列表,如 ['demo', 'test01']"},
+                "group_list": {"type": "array", "description": "分组ID列表, 如 ['1', '2']"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["unique"]
+        }
+    },
+    "opsany_cmdb_resource_auth_user_bind_get": {
+        "name": "opsany_cmdb_resource_auth_user_bind_get",
+        "description": "资源平台，获取用户或用户组下绑定的权限策略, 仅支持管理员操作！",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "username": {"type": "string", "description": "用户名（与 rbac_group_id 二选一，至少提供一个）"},
+                "rbac_group_id": {"type": "string", "description": "用户组ID（与 username 二选一，至少提供一个）"},
+                "current": {"type": "integer", "description": "页码， 打开第几页", "default": 1},
+                "pageSize": {"type": "integer", "description": "页数，每页多少条！", "default": 20},
+                "search_type": {"type": "string", "description": "搜索字段"},
+                "search_data": {"type": "string", "description": "搜索数据"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": []
+        }
+    },
+    "opsany_cmdb_resource_auth_user_bind": {
+        "name": "opsany_cmdb_resource_auth_user_bind",
+        "description": "资源平台，普通用户绑定资源授权策略，给普通用户授权各个模型资, 该操作位增量绑定, 仅支持管理员操作！",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "username": {"type": "string", "description": "用户名"},
+                "rbac_group_id": {"type": "string", "description": "用户组ID"},
+                "auth_list": {"type": "array", "description": "用户组ID"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["auth_list"]
+        }
+    },
+    "opsany_cmdb_resource_auth_user_unbind": {
+        "name": "opsany_cmdb_resource_auth_user_unbind",
+        "description": "资源平台，普通用户解绑资源授权策略, 仅支持管理员操作！",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "username": {"type": "string", "description": "用户名"},
+                "rbac_group_id": {"type": "string", "description": "用户组ID"},
+                "auth_list": {"type": "array", "description": "用户组ID"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["auth_list"]
         }
     },
 }
@@ -761,6 +1105,11 @@ TOOL_RBAC_DICT = {
                     "type": "string",
                     "default": "all",
                     "description": "扩展字段，包括部门用户认证来源等全部字段，使用 all。"
+                },
+                "limit": {
+                    "type": "integer",
+                    "default": 100,
+                    "description": "返回用户数量上限，默认 100（全平台用户较多建议分页/限制）。"
                 },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
@@ -898,12 +1247,13 @@ TOOL_MONITOR_DICT = {
         "inputSchema": {
             "type": "object",
             "properties": {
-                "page": {"type": "string", "description": "页码， 打开第几页"},
-                "pageSize": {"type": "string", "description": "页数，每页多少条"},
+                "page": {"type": "integer", "description": "页码，打开第几页，默认 1。", "default": 1},
+                "page_size": {"type": "integer", "description": "每页条数，默认 50。", "default": 50},
+                "pageSize": {"type": "integer", "description": "同 page_size 的兼容写法，二者取其一即可。"},
                 "host_name": {"type": "string", "description": "主机唯一标识和实例名称模糊搜索"},
                 "name": {"type": "string", "description": "告警名称模糊搜索"},
                 "severity": {"type": "string", "description": "根据告警级别搜索，0: 未分类 1: 信息 2: 警告 3: 一般严重 4: 严重 5: 灾难。"},
-                "tool_timeout": {"type": "integer", "description": "工具请求超时时间, 告警过多建议增加超时时间。", "default": 30},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间, 该接口聚合全部告警、后端较慢（实测 2~30s 波动），默认 120 秒。", "default": 120},
             },
             "required": []
         }
@@ -925,17 +1275,63 @@ TOOL_WORKBENCH_DICT = {
                     "type": "string",
                     "description": "页数，每页多少条！"
                 },
+                "data_type": {
+                    "type": "string",
+                    "description": "是否分页，默认 page（分页返回）。",
+                    "default": "page"
+                },
                 "data": {
                     "type": "string",
-                    "description": "工单的分类，全部工单: all 待办工单: will 我的已办工单:already 我提交的工单: self ！"
+                    "description": "工单的分类，全部工单: all 待办工单: will 我的已办工单: already 我提交的工单: self ！",
+                    "default": "will"
                 },
                 "order_by": {
                     "type": "string",
-                    "description": "排序字段"
+                    "description": "排序字段，如 create_time / -create_time"
+                },
+                "order_type": {
+                    "type": "string",
+                    "description": "工单类型筛选"
                 },
                 "status": {
                     "type": "string",
                     "description": "工单状态，0: 正在进行 1: 已经结束 2 ！"
+                },
+                "create_min_time": {
+                    "type": "string",
+                    "description": "提单时间下限，如 2026-09-01 00:00:00"
+                },
+                "create_max_time": {
+                    "type": "string",
+                    "description": "提单时间上限，如 2026-09-19 23:59:59"
+                },
+                "number": {
+                    "type": "string",
+                    "description": "工单编号，精确筛选"
+                },
+                "title": {
+                    "type": "string",
+                    "description": "工单标题，模糊筛选"
+                },
+                "score": {
+                    "type": "string",
+                    "description": "工单评价打分筛选"
+                },
+                "contents": {
+                    "type": "string",
+                    "description": "工单评价内容筛选"
+                },
+                "follow": {
+                    "type": "string",
+                    "description": "是否只取我跟踪的工单"
+                },
+                "search_type": {
+                    "type": "string",
+                    "description": "通用搜索字段"
+                },
+                "search_data": {
+                    "type": "string",
+                    "description": "通用搜索数据，与 search_type 同时使用"
                 },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
             },
@@ -1008,7 +1404,8 @@ TOOL_WORKBENCH_DICT = {
                         radio 单选： field_list.other_info.selectOptions 中的选项数据，如 {"key": "one"}
                         checkbox 多选： field_list.other_info.selectOptions 中的选项数据，如 [{"key": "one"},  {"key": "two"}]
                     """
-                }
+                },
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
             },
             "required": ["submit_from", "work_order_id", "field_dict"]
         }
@@ -1042,6 +1439,22 @@ TOOL_JOB_DICT = {
                     "type": "integer",
                     "description": "查询某一条脚本详情，包括 脚本名称 创建人 创建时间 脚本内容等。"
                 },
+                "visible": {
+                    "type": "string",
+                    "description": "可见范围筛选：1 私有, 2 公开。"
+                },
+                "script_type": {
+                    "type": "string",
+                    "description": "脚本类型筛选：sh / py / ps1 / bat。"
+                },
+                "search_type": {
+                    "type": "string",
+                    "description": "通用搜索字段"
+                },
+                "search_data": {
+                    "type": "string",
+                    "description": "通用搜索数据，与 search_type 同时使用"
+                },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
             },
             "required": []
@@ -1065,6 +1478,10 @@ TOOL_JOB_DICT = {
                     "type": "integer",
                     "description": "查询某一条作业详情，包括 作业名称 创建人 创建时间 步骤列表，步骤内脚本信息等。"
                 },
+                "visible": {
+                    "type": "string",
+                    "description": "可见范围筛选：1 私有, 2 公开。"
+                },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
             },
             "required": []
@@ -1087,6 +1504,22 @@ TOOL_JOB_DICT = {
                 "script_id": {
                     "type": "integer",
                     "description": "查询某一条脚本详情，包括 脚本名称 创建人 创建时间 脚本信息等。"
+                },
+                "visible": {
+                    "type": "string",
+                    "description": "可见范围筛选：1 私有, 2 公开。"
+                },
+                "script_type": {
+                    "type": "string",
+                    "description": "脚本类型筛选：sh / py / ps1 / bat。"
+                },
+                "search_type": {
+                    "type": "string",
+                    "description": "通用搜索字段"
+                },
+                "search_data": {
+                    "type": "string",
+                    "description": "通用搜索数据，与 search_type 同时使用"
                 },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
             },
@@ -1158,17 +1591,28 @@ TOOL_JOB_DICT = {
     },
     "opsany_job_create_script_library": {
         "name": "opsany_job_create_script_library",
-        "description": "作业平台，创建脚本到脚本仓库，仅支持创建私有脚本！",
+        "description": "作业平台，创建脚本到脚本仓库（可用 opsany_job_run_script_by_id 执行），仅支持创建私有脚本！",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "script_type": {"type": "integer", "description": "脚本类型 "},
-                "script_name": {"type": "integer", "description": "执行作业或脚本后返回的任务ID"},
-                "version_remarks": {"type": "integer", "description": "执行作业或脚本后返回的任务ID"},
-                "script": {"type": "integer", "description": "执行作业或脚本后返回的任务ID"},
+                "script_name": {"type": "string", "description": "脚本名称"},
+                "script": {"type": "string", "description": "脚本内容"},
+                "script_type": {
+                    "type": "string",
+                    "enum": ["sh", "py", "ps1", "bat"],
+                    "description": "脚本类型：sh Shell, py Python, ps1 PowerShell, bat 批处理，默认 sh。",
+                    "default": "sh"
+                },
+                "visible": {
+                    "type": "string",
+                    "enum": ["1", "2"],
+                    "description": "可见范围：1 私有（默认）, 2 公开。",
+                    "default": "1"
+                },
+                "version_remarks": {"type": "string", "description": "版本备注/脚本描述（工具会自动加 MCP创建： 前缀）"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
             },
-            "required": ["log_id"]
+            "required": ["script_name", "script"]
         }
     },
 }
@@ -1218,6 +1662,14 @@ TOOL_CONTROL_DICT = {
                     "description": "查根据主机类型查询纳管主机(对应资源平台主机组内模型SERVER,CLOUD_SERVER,VIRTUAL_SERVER，"
                                    "查询全部忽略该字段，查询多个使用逗号隔开)。"
                 },
+                "group_type": {
+                    "type": "integer",
+                    "description": "主机分组ID（数字），仅返回该分组下的纳管主机；分组ID取自 opsany_control_get_host_group_list 的 code 字段。"
+                },
+                "group_level": {
+                    "type": "integer",
+                    "description": "获取主机分组的深度（层级），如 2 表示取两层分组。"
+                },
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
             },
             "required": []
@@ -1242,8 +1694,11 @@ TOOL_CONTROL_DICT = {
         "inputSchema": {
             "type": "object",
             "properties": {
+                "name": {"type": "string", "description": "根据分组名称搜索，返回该分组及其子分组。"},
+                "id": {"type": "integer", "description": "根据分组ID获取分组详情，返回该分组及其子分组。"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 10},
-            }
+            },
+            "required": []
         }
     },
     "opsany_control_get_zabbix_list": {
@@ -1252,8 +1707,11 @@ TOOL_CONTROL_DICT = {
         "inputSchema": {
             "type": "object",
             "properties": {
+                "name": {"type": "string", "description": "根据Zabbix实例名称搜索。"},
+                "id": {"type": "integer", "description": "根据Zabbix实例ID获取实例详情。"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 10},
-            }
+            },
+            "required": []
         }
     },
     "opsany_control_get_prometheus_list": {
@@ -1272,10 +1730,10 @@ TOOL_CONTROL_DICT = {
         "inputSchema": {
             "type": "object",
             "properties": {
-                "dashboard_type": {"type": "string", "description": "大屏类型 Prometheus 或 Zabbix，选择监控插件时使用！"},
+                "dashboard_type": {"type": "string", "description": "大屏类型 Prometheus 或 Zabbix，选择监控插件时使用；不传返回全部大屏。"},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 10},
             },
-            "required": ["dashboard_type"]
+            "required": []
         }
     },
     "opsany_control_get_zabbix_temp_list": {
@@ -1473,6 +1931,197 @@ TOOL_CONTROL_DICT = {
             "required": ["host_info_list"],
         }
     },
+    "opsany_control_get_ip_manager_group": {
+        "name": "opsany_control_get_ip_manager_group",
+        "description": "管控平台 IP地址管理，获取IP地址管理分组（树结构/扁平列表/分组详情），创建或修改子网前需要先获取分组ID。"
+                       "建议传 flat=true 获取带全路径名称的扁平列表，便于区分不同层级下的同名分组。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "description": "分组ID，传入则返回该分组详情。"},
+                "flat": {"type": "boolean", "description": "是否返回扁平列表：true 返回扁平结构（含全路径名称），false 或不传返回树结构。"},
+                "search_data": {"type": "string", "description": "按分组全路径名称模糊筛选，传入时自动按扁平列表返回。"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": []
+        }
+    },
+    "opsany_control_get_ip_manager_options": {
+        "name": "opsany_control_get_ip_manager_options",
+        "description": "管控平台 IP地址管理，获取创建/修改子网所需的基础数据：子网掩码列表、默认掩码、默认扫描超时时间、分组列表、"
+                       "扫描状态枚举、IP地址状态枚举、添加方式枚举。仅支持 C 类网段（掩码 24~31），"
+                       "B 类网段扫描量为 255*255 级别、耗时长且不便于展示，故不再支持。"
+                       "控制器列表请使用工具 opsany_control_get_controller_list 获取。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ip_type": {
+                    "type": "string",
+                    "enum": ["C"],
+                    "description": "子网掩码类型，仅支持 C（C 类网段，掩码位 24~31），默认 C；传 B / all 等其他值会报错。"
+                },
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": []
+        }
+    },
+    "opsany_control_get_ip_manager_subnet": {
+        "name": "opsany_control_get_ip_manager_subnet",
+        "description": "管控平台 IP地址管理，获取子网列表或子网详情（传 id），支持按分组、控制器、扫描状态以及名称/子网地址/描述/VLAN/位置筛选。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "description": "子网ID，传入则返回该子网详情。"},
+                "ip_manager_group": {"type": "integer", "description": "分组ID，返回该分组及子分组下的子网，可在工具 opsany_control_get_ip_manager_group 中获取。"},
+                "controller": {"type": "integer", "description": "控制器ID，可在工具 opsany_control_get_controller_list 中获取。"},
+                "scan_status": {
+                    "type": "string",
+                    "enum": ["not_scan", "scanning", "scanned", "scan_fail"],
+                    "description": "扫描状态：not_scan 未扫描, scanning 扫描中, scanned 已扫描, scan_fail 扫描失败。"
+                },
+                "search_type": {
+                    "type": "string",
+                    "enum": ["name", "subnet_addr", "description", "vlan_name", "location"],
+                    "description": "筛选字段，默认 name（子网名称）。"
+                },
+                "search_data": {"type": "string", "description": "筛选数据，与 search_type 配合使用。"},
+                "current": {"type": "integer", "description": "页码，默认 1。"},
+                "pageSize": {"type": "integer", "description": "每页条数，默认 10，最大 1000。"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": []
+        }
+    },
+    "opsany_control_create_ip_manager_subnet": {
+        "name": "opsany_control_create_ip_manager_subnet",
+        "description": "管控平台 IP地址管理，创建子网。分组ID可在工具 opsany_control_get_ip_manager_group 中获取，"
+                       "控制器ID可在工具 opsany_control_get_controller_list 中获取。子网名称全局唯一，子网地址须为网络地址（主机位为0）。"
+                       "子网掩码仅支持 C 类网段（掩码位 24~31），B 类掩码（16~23）单网段地址数最多 65534 个，扫描耗时长，已不支持。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "子网名称，全局唯一。"},
+                "subnet_addr": {
+                    "type": "string",
+                    "description": "子网地址，支持 192.168.1.0 、192.168.1.0/24 、\"192.168.1.0 255.255.255.0\" 三种写法，须为网络地址（主机位为0）。地址中的掩码位仅支持 C 类（24~31），如 /16 这类 B 类掩码已不支持。"
+                },
+                "ip_manager_group": {"type": "integer", "description": "分组ID，可在工具 opsany_control_get_ip_manager_group 中获取。"},
+                "controller": {"type": "integer", "description": "控制器ID，可在工具 opsany_control_get_controller_list 中获取。"},
+                "subnet_mask": {"type": "string", "description": "子网掩码，仅支持 C 类网段（掩码位 24~31，即 255.255.255.0 ~ 255.255.255.254），支持 255.255.255.0 或 24 两种写法，默认 255.255.255.0。B 类掩码（16~23）已不支持。"},
+                "description": {"type": "string", "description": "描述。"},
+                "vlan_name": {"type": "string", "description": "VLAN名称。"},
+                "location": {"type": "string", "description": "位置。"},
+                "add_type": {
+                    "type": "string",
+                    "enum": ["custom", "csv"],
+                    "description": "添加方式：custom 自定义添加, csv Excel导入，默认 custom。"
+                },
+                "timeout": {"type": "integer", "description": "扫描超时时间(秒)，范围 1~86400，默认 300。"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": ["name", "subnet_addr", "ip_manager_group", "controller"]
+        }
+    },
+    "opsany_control_update_ip_manager_subnet": {
+        "name": "opsany_control_update_ip_manager_subnet",
+        "description": "管控平台 IP地址管理，修改子网。需要传子网ID及完整的子网信息（名称、子网地址、分组、控制器为必填）。"
+                       "子网掩码仅支持 C 类网段（掩码位 24~31），B 类掩码（16~23）单网段地址数最多 65534 个，扫描耗时长，已不支持。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "description": "子网ID，可在工具 opsany_control_get_ip_manager_subnet 中获取。"},
+                "name": {"type": "string", "description": "子网名称，全局唯一。"},
+                "subnet_addr": {
+                    "type": "string",
+                    "description": "子网地址，支持 192.168.1.0 、192.168.1.0/24 、\"192.168.1.0 255.255.255.0\" 三种写法，须为网络地址（主机位为0）。地址中的掩码位仅支持 C 类（24~31），如 /16 这类 B 类掩码已不支持。"
+                },
+                "ip_manager_group": {"type": "integer", "description": "分组ID，可在工具 opsany_control_get_ip_manager_group 中获取。"},
+                "controller": {"type": "integer", "description": "控制器ID，可在工具 opsany_control_get_controller_list 中获取。"},
+                "subnet_mask": {"type": "string", "description": "子网掩码，仅支持 C 类网段（掩码位 24~31，即 255.255.255.0 ~ 255.255.255.254），支持 255.255.255.0 或 24 两种写法，默认 255.255.255.0。B 类掩码（16~23）已不支持。"},
+                "description": {"type": "string", "description": "描述。"},
+                "vlan_name": {"type": "string", "description": "VLAN名称。"},
+                "location": {"type": "string", "description": "位置。"},
+                "add_type": {
+                    "type": "string",
+                    "enum": ["custom", "csv"],
+                    "description": "添加方式：custom 自定义添加, csv Excel导入，默认 custom。"
+                },
+                "timeout": {"type": "integer", "description": "扫描超时时间(秒)，范围 1~86400，默认 300。"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": ["id", "name", "subnet_addr", "ip_manager_group", "controller"]
+        }
+    },
+    "opsany_control_delete_ip_manager_subnet": {
+        "name": "opsany_control_delete_ip_manager_subnet",
+        "description": "管控平台 IP地址管理，删除子网（支持批量删除，子网下的IP地址会一并删除，请谨慎操作）。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": ["integer", "string", "array"],
+                    "items": {"type": "integer"},
+                    "description": "子网ID，支持单个ID(1)、ID列表([1,2])、逗号分隔字符串(\"1,2\")三种写法。"
+                },
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": ["id"]
+        }
+    },
+    "opsany_control_scan_ip_manager_subnet": {
+        "name": "opsany_control_scan_ip_manager_subnet",
+        "description": "管控平台 IP地址管理，发起子网扫描或停止正在进行的子网扫描。发起扫描后可用工具 opsany_control_get_ip_manager_subnet_scan "
+                       "轮询扫描状态和结果统计。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "description": "子网ID，可在工具 opsany_control_get_ip_manager_subnet 中获取。"},
+                "scan_type": {
+                    "type": "string",
+                    "enum": ["ip", "ip_stop"],
+                    "description": "扫描类型：ip 发起扫描（默认），ip_stop 停止扫描。"
+                },
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 60},
+            },
+            "required": ["id"]
+        }
+    },
+    "opsany_control_get_ip_manager_subnet_scan": {
+        "name": "opsany_control_get_ip_manager_subnet_scan",
+        "description": "管控平台 IP地址管理，获取子网扫描状态与扫描结果统计（IP总数、已使用、可用、未扫描数量等），"
+                       "可用于轮询扫描任务进度，参数 id 与 cache_key 至少传一个。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "description": "子网ID，传入返回该子网的扫描状态与统计。"},
+                "cache_key": {"type": "string", "description": "扫描缓存key（发起扫描接口返回），可用于轮询任务状态。"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": []
+        }
+    },
+    "opsany_control_get_ip_manager_address": {
+        "name": "opsany_control_get_ip_manager_address",
+        "description": "管控平台 IP地址管理，获取某个子网下的IP地址列表或IP地址详情（传 id）。查询列表时必须传 ip_manager(子网ID)，"
+                       "子网ID可在工具 opsany_control_get_ip_manager_subnet 中获取。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer", "description": "IP地址ID，传入则返回该IP地址详情。"},
+                "ip_manager": {"type": "integer", "description": "子网ID，查询IP地址列表时必传。"},
+                "state": {
+                    "type": "string",
+                    "enum": ["Userd", "Avacliable", "Notcsan"],
+                    "description": "IP状态筛选：Userd 已使用, Avacliable 可用, Notcsan 未扫描。"
+                },
+                "ip_address": {"type": "string", "description": "IP地址模糊筛选。"},
+                "current": {"type": "integer", "description": "页码，默认 1。"},
+                "pageSize": {"type": "integer", "description": "每页条数，默认 10，最大 1000。"},
+                "tool_timeout": {"type": "integer", "description": "工具请求超时时间", "default": 30},
+            },
+            "required": []
+        }
+    },
 }
 
 TOOL_PROM_DICT = {
@@ -1494,12 +2143,43 @@ TOOL_PROM_DICT = {
 TOOL_EVENT_DICT = {
     "opsany_event_alert_info": {
         "name": "opsany_event_alert_info",
-        "description": "事件中心，获取事件中心我的告警和全部告警，可获取到待处理，处理中，已关闭告警；包括管控平台Prometheus(应用监控)，Zabbix(基础监控)纳管和监控的实例和第三方接入的告警, 获取告警优先拉取事件中心告警，包含分派给我的告警和全部告警！",
+        "description": "稳定性平台，获取稳定性平台我的告警和全部告警，可获取到待处理，处理中，已关闭告警；包括管控平台Prometheus(应用监控)，Zabbix(基础监控)纳管和监控的实例和第三方接入的告警, 获取告警优先拉取稳定性平台告警，包含分派给我的告警和全部告警！",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "alert_type": {"type": "string", "description": "告警类型 node：主机或组件告警 blackbox：服务拨测告警 all: 全部告警"},
-                "severity": {"type": "string", "description": "根据告警级别搜索，NotClassified: 未分类 Information: 信息 Warning: 警告 Average: 一般严重 High: 严重 Disaster: 灾难。"},
+                "alert_type": {
+                    "type": "string",
+                    "enum": ["my_alert", "all_alert"],
+                    "description": "告警范围：my_alert 分派给我的告警（默认）, all_alert 全部告警。",
+                    "default": "my_alert"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": ["1", "2", "3"],
+                    "description": "告警状态：1 待处理（默认）, 2 处理中, 3 已关闭。",
+                    "default": "1"
+                },
+                "alert_source": {
+                    "type": "string",
+                    "description": "告警来源：Prometheus, Zabbix, alert_service（第三方接入）。"
+                },
+                "trigger_severity": {
+                    "type": "string",
+                    "description": "告警级别：0 未分类, 1 信息, 2 警告, 3 一般严重, 4 严重, 5 灾难。"
+                },
+                "code": {"type": "integer", "description": "告警code，来自返回结果 data.code。"},
+                "event_id": {"type": "string", "description": "告警ID，精确查询某条告警。"},
+                "alert_subject": {"type": "string", "description": "告警标题，模糊筛选。"},
+                "alert_message": {"type": "string", "description": "告警内容，模糊筛选。"},
+                "hostname": {"type": "string", "description": "告警唯一标识（主机/组件/服务拨测的唯一标识），来自返回结果 data.hostname。"},
+                "show_name": {"type": "string", "description": "实例名称/可见名，来自返回结果 data.show_name。"},
+                "host_ip": {"type": "string", "description": "实例IP。"},
+                "start": {"type": "string", "description": "告警开始时间，如 2026-09-01 00:00:00。"},
+                "end": {"type": "string", "description": "告警结束时间，如 2026-09-19 23:59:59。"},
+                "search_type": {"type": "string", "description": "通用筛选字段。"},
+                "search_data": {"type": "string", "description": "通用筛选数据，与 search_type 同时使用。"},
+                "current": {"type": "integer", "description": "当前页码，默认 1。", "default": 1},
+                "pageSize": {"type": "integer", "description": "每页条数，默认 10。", "default": 10},
                 "tool_timeout": {"type": "integer", "description": "工具请求超时时间, 告警过多建议增加超时时间。", "default": 30},
             },
             "required": []
@@ -1552,7 +2232,6 @@ TOOL_LIST = {}
 
 
 def _get_tool(licence="ce"):
-    print(licence)
     TOOL_DICT = TOOL_CMDB_DICT | TOOL_RBAC_DICT | TOOL_MONITOR_DICT | TOOL_WORKBENCH_DICT | TOOL_JOB_DICT | TOOL_CONTROL_DICT
     if licence in ["se", "ee"]:
         TOOL_DICT |= TOOL_PROM_DICT | TOOL_K8S_DICT | TOOL_KBASE_DICT | TOOL_LLMOPS_DICT

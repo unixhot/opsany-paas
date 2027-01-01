@@ -13,6 +13,8 @@ class SearchTrigger(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("搜索触发器") }}
+
     ### 功能描述
 
     搜索触发器的
@@ -51,6 +53,15 @@ class SearchTrigger(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/search_trigger/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "host_id": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

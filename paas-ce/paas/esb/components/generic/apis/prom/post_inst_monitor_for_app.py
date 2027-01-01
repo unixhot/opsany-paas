@@ -12,6 +12,8 @@ class PostInstMonitorForApp(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("通过app唯一标识获取应用监控关联的组件监控") }}
+
     ### 功能描述
 
     通过app唯一标识获取应用关联组件监控
@@ -28,7 +30,21 @@ class PostInstMonitorForApp(Component):
     | filters | dict | 否    | 筛选 |
     | order_by | dict | 否    | 排序 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "app_name_list": "xxx",
+        "output": "xxx",
+        "filters": "xxx",
+        "order_by": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +55,15 @@ class PostInstMonitorForApp(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/post_inst_monitor_for_app/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "app_name_list": "xxx", "output": "xxx", "filters": "xxx", "order_by": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

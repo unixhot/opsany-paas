@@ -26,35 +26,9 @@ spec:
       {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
-      initContainers: 
-        - name: migrate
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["python", "/opt/opsany/code/manage.py","migrate"] 
-          env:  
-            - name: BK_ENV
-              value: "production"
-          volumeMounts:
-            - name: opsany-saas-ce-code-init
-              mountPath: /opt/opsany/code/config/__init__.py
-              subPath: code-init.py
-            - name: opsany-saas-ce-code-prod
-              mountPath: /opt/opsany/code/config/prod.py
-              subPath: code-prod.py
-            - name: opsany-saas-ce-code-supervisor
-              mountPath: /etc/supervisord.d/code.ini
-              subPath: code-supervisor.ini
-            - name: opsany-saas-ce-code-nginx
-              mountPath: /etc/nginx/http.d/default.conf
-              subPath: code-nginx.conf
-            - name: opsany-saas-ce-code-uwsgi
-              mountPath: /opt/opsany/uwsgi/code.ini
-              subPath: code-uwsgi.ini
-            - name: opsany-logs
-              mountPath: /opt/opsany/logs
-            - name: opsany-uploads
-              mountPath: /opt/opsany/uploads
-          
+      # ⚠️ Go 版**删掉了原来的 `migrate` init 容器** —— 它执行
+      #    `python /opt/opsany/code/manage.py migrate`，而 Go 镜像里没有 python，
+      #    init 容器失败会让整个 Pod 起不来。建表改由 code-go 启动时 AutoMigrate 完成。
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
@@ -62,29 +36,34 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           volumeMounts:
-            - name: opsany-saas-ce-code-init
-              mountPath: /opt/opsany/code/config/__init__.py
-              subPath: code-init.py
-            - name: opsany-saas-ce-code-prod
-              mountPath: /opt/opsany/code/config/prod.py
-              subPath: code-prod.py
+            # ── 配置文件（由安装脚本 sed 生成后 cp 进本 chart 目录，见 configmap.yaml）──
             - name: opsany-saas-ce-code-supervisor
-              mountPath: /etc/supervisord.d/code.ini
-              subPath: code-supervisor.ini
+              mountPath: /etc/supervisord.d/code-go.ini
+              subPath: code-go-supervisor.ini
             - name: opsany-saas-ce-code-nginx
               mountPath: /etc/nginx/http.d/default.conf
-              subPath: code-nginx.conf
-            - name: opsany-saas-ce-code-uwsgi
-              mountPath: /opt/opsany/uwsgi/code.ini
-              subPath: code-uwsgi.ini
+              subPath: code-go-nginx.conf
+            - name: opsany-saas-ce-code-nginx-main
+              mountPath: /etc/nginx/nginx.conf
+              subPath: code-nginx-main.conf
+            - name: opsany-saas-ce-code-config
+              mountPath: /opt/opsany/code/config.json
+              subPath: code-config.json
+            # ── 日志：Go 版由 supervisor 写 /opt/opsany/logs/code/code-go.log ──
             - name: opsany-logs
               mountPath: /opt/opsany/logs
-            - name: opsany-uploads
-              mountPath: /opt/opsany/uploads
+            # ── 🔴 Git 裸仓库 + LFS 对象：不挂会丢全部代码仓库 ──
+            - name: opsany-code-git
+              mountPath: /opt/opsany/data/git
+            # 注：Django 版的 opsany-uploads 已去掉 —— Go 侧不读写 /opt/opsany/uploads
+            #     （UPLOAD_PATH 无代码引用；/uploads/ 由门户网关服务，见 platform_proxy.go）
 
           ports:
             - name: http
               containerPort: 80
+              protocol: TCP
+            - name: ssh
+              containerPort: 22
               protocol: TCP
 #          livenessProbe:
 #            httpGet:
@@ -109,40 +88,34 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
-        - name: opsany-saas-ce-code-init
-          configMap:
-            name: opsany-saas-ce-code-init
-            items:
-            - key: code-init.py
-              path: code-init.py
-        - name: opsany-saas-ce-code-prod
-          configMap:
-            name: opsany-saas-ce-code-prod
-            items:
-            - key: code-prod.py
-              path: code-prod.py
-        - name: opsany-saas-ce-code-nginx
-          configMap:
-            name: opsany-saas-ce-code-nginx
-            items:
-            - key: code-nginx.conf
-              path: code-nginx.conf
-        - name: opsany-saas-ce-code-uwsgi
-          configMap:
-            name: opsany-saas-ce-code-uwsgi
-            items:
-            - key: code-uwsgi.ini
-              path: code-uwsgi.ini
         - name: opsany-saas-ce-code-supervisor
           configMap:
             name: opsany-saas-ce-code-supervisor
             items:
-            - key: code-supervisor.ini
-              path: code-supervisor.ini
-        - name: opsany-uploads
-          persistentVolumeClaim:
-            claimName: opsany-uploads
+            - key: code-go-supervisor.ini
+              path: code-go-supervisor.ini
+        - name: opsany-saas-ce-code-nginx
+          configMap:
+            name: opsany-saas-ce-code-nginx
+            items:
+            - key: code-go-nginx.conf
+              path: code-go-nginx.conf
+        - name: opsany-saas-ce-code-nginx-main
+          configMap:
+            name: opsany-saas-ce-code-nginx-main
+            items:
+            - key: code-nginx-main.conf
+              path: code-nginx-main.conf
+        - name: opsany-saas-ce-code-config
+          configMap:
+            name: opsany-saas-ce-code-config
+            items:
+            - key: code-config.json
+              path: code-config.json
         - name: opsany-logs
           persistentVolumeClaim:
             claimName: opsany-logs
-
+        # 🔴 新增：Git 裸仓库数据卷（Go 版自建 Git 才有；Django 版仓库在外部 GitLab）
+        - name: opsany-code-git
+          persistentVolumeClaim:
+            claimName: opsany-code-git

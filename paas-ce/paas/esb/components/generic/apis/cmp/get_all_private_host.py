@@ -12,6 +12,8 @@ class GetAllPrivateHost(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取私有云主机信息") }}
+
     ### 功能描述
 
     获取所有私有云主机详情
@@ -23,7 +25,13 @@ class GetAllPrivateHost(Component):
     | ----- | ------ | ---- | -------- |
     | private_cloud_type | string | 是  | 私有云类型 | 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmp/get_all_private_host/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&private_cloud_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -34,6 +42,13 @@ class GetAllPrivateHost(Component):
         "message": "相关信息更新成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmp/get_all_private_host/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&private_cloud_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

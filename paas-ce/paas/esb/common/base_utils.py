@@ -255,8 +255,14 @@ def get_md5(src):
 
 
 def load_yaml(path):
+    # 🔴 PyYAML 6.0 起 yaml.load() 必须显式传 Loader，否则抛
+    #    TypeError: load() missing 1 required positional argument: 'Loader'。
+    #    升级脚本的 ESB 段会打印
+    #    "Load confapis yaml config fail. config_path: .../confapis/cc/cc.yaml"，
+    #    导致 cc / sops 的 confapi 通道声明整块加载不到。
+    #    这些 yaml 是随包发布的静态声明，用 SafeLoader 即可。
     with open(path, 'r') as fp:
-        return yaml.load(fp)
+        return yaml.load(fp, Loader=yaml.SafeLoader)
 
 
 def read_file(path):

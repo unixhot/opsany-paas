@@ -12,6 +12,8 @@ class PostServiceTaskForApp(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取应用监控关联的服务拨测") }}
+
     ### 功能描述
 
     通过app唯一标识获取应用监控关联的服务拨测
@@ -32,7 +34,25 @@ class PostServiceTaskForApp(Component):
     | pageSize | string | 否    | 每页数据条数 |
     | order_by | string | 否 | 排序 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "app_name_list": "xxx",
+        "output": "xxx",
+        "filters": "xxx",
+        "search_type": "xxx",
+        "search_data": "xxx",
+        "current": "xxx",
+        "pageSize": "xxx",
+        "order_by": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -43,6 +63,15 @@ class PostServiceTaskForApp(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/prom/post_service_task_for_app/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "app_name_list": "xxx", "output": "xxx", "filters": "xxx", "search_type": "xxx", "search_data": "xxx", "current": "xxx", "pageSize": "xxx", "order_by": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

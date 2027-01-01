@@ -16,6 +16,11 @@ LOG_LEVEL = 'ERROR'
 # Guacd
 GUACD_HOST = 'WEBSOCKET_GUACD_HOST'
 GUACD_PORT = '4822'
+# VNC 曾单独指向 4823 的 guacd 1.6.0（1.5.0 的 libvncclient 做不出 VNC 的 DES 应答）。
+# 现在全平台 guacd 已统一升级到 1.6.0，这里指回同一个实例；保留变量是为了将来
+# 需要给 VNC 单独拆实例时不用改代码。
+GUACD_VNC_HOST = 'WEBSOCKET_GUACD_HOST'
+GUACD_VNC_PORT = '4822'
 GUACD_PATH = "/srv/guacamole"
 MEDIA_URL = ''
 UPLOAD_PATH = "/opt/opsany/"

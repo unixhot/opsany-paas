@@ -21,6 +21,8 @@ class GetInfoForWorkbench(Component):
     {{ common_args_desc }}
 
 
+    本接口无业务参数，仅需公共参数 bk_app_code / bk_app_secret / bk_username。
+
     ### 返回结果示例
 
     ```python

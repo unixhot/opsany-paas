@@ -1,13 +1,13 @@
 <table data-sortable="" class="table table-hover table-striped" data-sortable-initialized="true">
     <thead total_app="${total}">
         <tr>
-            <th style="width:22%">应用ID</th>
-            <th style="width:15%">应用名称</th>
-            <th style="width:15%">创建者</th>
-            <th style="width:10%">版本</th>
+            <th style="width:22%">${_("应用ID")}</th>
+            <th style="width:15%">${_("应用名称")}</th>
+            <th style="width:15%">${_("创建者")}</th>
+            <th style="width:10%">${_("版本")}</th>
             <!-- <th style="width:15%">创建时间</th> -->
-            <th style="width:10%">状态</th>
-            <th style="width:28%;">操作</th>
+            <th style="width:10%">${_("状态")}</th>
+            <th style="width:28%;">${_("操作")}</th>
         </tr>
     </thead>
     <tbody>
@@ -16,7 +16,7 @@
             <tr>
                 <td style="vertical-align:middle;">
                     <div style="margin-right:10px;display: inline-block;">
-                        <a href="###" title="点击更换logo" onclick="BASE_APP.modify_app_logo('${_app.code}', 1)" style="display: inherit;padding: 0;"><img id="app_logo_now" style='width:40px;height:40px' src="${_app.logo_url}" onerror="javascript:this.src='${STATIC_URL}img/app_logo/default.png';"></a>
+                        <a href="###" title="${_('点击更换logo')}" onclick="BASE_APP.modify_app_logo('${_app.code}', 1)" style="display: inherit;padding: 0;"><img id="app_logo_now" style='width:40px;height:40px' src="${_app.logo_url}" onerror="javascript:this.src='${STATIC_URL}img/app_logo/default.png';"></a>
                     </div>
                     <a href="${SITE_URL}saas/${_app.code}/info/" class="hit" title='${_app.code}'>${_app.code}</a>
                 </td>
@@ -44,22 +44,32 @@
                     % endif
                 </td>
                 <td style="vertical-align:middle;">
-                    <a href="${SITE_URL}saas/${_app.code}/release/" class="hit mr10">部署</a>
+                    % if builtin_app_lock and _app.is_builtin:
+                        <span class="mr10" style="color:#bbb;cursor:not-allowed;"
+                              title="${_('内置应用运行时由安装脚本以容器方式管理，请使用 saas-ce-install.sh / opsany-ce-update.sh 升级')}">${_("部署")}</span>
+                    % else:
+                        <a href="${SITE_URL}saas/${_app.code}/release/" class="hit mr10">${_("部署")}</a>
+                    % endif
                     % if _app.state in [1]:
-                        <a href="###" onclick="REL_MANAGER.saas_app_del(this, '${_app.code}');" app_code="${_app.code}" class="hit saas_app_del mr10">删除</a>
+                        <a href="###" onclick="REL_MANAGER.saas_app_del(this, '${_app.code}');" app_code="${_app.code}" class="hit saas_app_del mr10">${_("删除")}</a>
                     % endif
                     % if _app.state in [0, 3, 4] and _app.is_already_online:
-                        <a href="${SITE_URL}saas/${_app.code}/release/offline/" class="hit mr10">下架</a>
+                        % if builtin_app_lock and _app.is_builtin:
+                            <span class="mr10" style="color:#bbb;cursor:not-allowed;"
+                                  title="${_('内置应用运行时由安装脚本以容器方式管理，请使用 saas-ce-install.sh / opsany-ce-update.sh 升级')}">${_("下架")}</span>
+                        % else:
+                            <a href="${SITE_URL}saas/${_app.code}/release/offline/" class="hit mr10">${_("下架")}</a>
+                        % endif
                     % endif
                     % if _app.state not in [0, 1] and _app.is_already_online:
-                        <a href="${_app.app_prod_url}" target="_blank" class="hit mr10">访问地址</a>
+                        <a href="${_app.app_prod_url}" target="_blank" class="hit mr10">${_("访问地址")}</a>
                     % endif
                 </td>
             </tr>
             % endfor
         % else:
             <tr id="none">
-                <td colspan="9" style="text-align: center">您还没有相关应用信息
+                <td colspan="9" style="text-align: center">${_("您还没有相关应用信息")}
             </tr>
         % endif
     </tbody>

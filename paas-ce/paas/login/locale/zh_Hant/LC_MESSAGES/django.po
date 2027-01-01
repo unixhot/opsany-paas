@@ -1,0 +1,744 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-02 12:45+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: bkaccount/accounts.py:132 bkaccount/accounts.py:140
+msgid "参数bk_token非法"
+msgstr "參數bk_token非法"
+
+#: bkaccount/accounts.py:162
+msgid "缺少参数bk_token"
+msgstr "缺少參數bk_token"
+
+#: bkaccount/accounts.py:166
+#| msgid "缺少参数bk_token"
+msgid "参数bk_token为None"
+msgstr "參數bk_token為None"
+
+#: bkaccount/accounts.py:181
+#| msgid "不存在bk_token[%s]的记录"
+msgid "不存在该bk_token的记录"
+msgstr "不存在該bk_token的記錄"
+
+#: bkaccount/accounts.py:183
+msgid "登录态已注销"
+msgstr "登錄態已註銷"
+
+#: bkaccount/accounts.py:194
+msgid "登录态已过期"
+msgstr "登錄態已過期"
+
+#: bkaccount/accounts.py:199
+msgid "登录态有效期不合法"
+msgstr "登錄態有效期不合法"
+
+#: bkaccount/constants.py:37 templates/bkaccount/users.html:27
+msgid "普通用户"
+msgstr "普通用戶"
+
+#: bkaccount/constants.py:38 templates/bkaccount/users.html:26
+msgid "管理员"
+msgstr "管理員"
+
+#: bkaccount/constants.py:39 templates/bkaccount/users.html:28
+msgid "开发者"
+msgstr "開發者"
+
+#: bkaccount/constants.py:40 templates/bkaccount/users.html:29
+msgid "职能化用户"
+msgstr "職能化用戶"
+
+#: bkaccount/constants.py:41 templates/bkaccount/users.html:30
+msgid "审计员"
+msgstr "審計員"
+
+#: bkaccount/constants.py:77 conf/default.py:220
+msgid "简体中文"
+msgstr "簡體中文"
+
+#: bkaccount/constants.py:78 conf/default.py:221
+msgid "繁體中文"
+msgstr "繁體中文"
+
+#: bkaccount/constants.py:79 conf/default.py:219
+msgid "English"
+msgstr "English"
+
+#: bkaccount/forms.py:70
+msgid "名称长度不能超过254个字符"
+msgstr "名稱長度不能超過254個字符"
+
+#: bkaccount/forms.py:73
+msgid "手机号长度不能超过50个字符"
+msgstr "手機號長度不能超過50個字符"
+
+#: bkaccount/forms.py:100
+#| msgid "密码不能为空"
+msgid "用户名不能为空"
+msgstr "用戶名不能為空"
+
+#: bkaccount/forms.py:101
+msgid "用户名长度不能超过128个字符"
+msgstr "用戶名長度不能超過128個字符"
+
+#: bkaccount/forms.py:102
+msgid "用户名长度不能少于4个字符"
+msgstr "用戶名長度不能少於4個字符"
+
+#: bkaccount/forms.py:110
+#| msgid ""
+#| "用户名【%s】错误，只能包含数字、字母、下划线和点，长度在4-20个字符，且必须"
+#| "以字母或数字开头"
+msgid ""
+"用户名错误，只能包含数字、字母或#$%^&*.-_/，长度在4-128个字符，且必须以字母或"
+"数字开头"
+msgstr "用戶名錯誤，只能包含數字、字母或#$%^&*.-_/，長度在4-128個字符，且必須以字母或數字開頭"
+
+#: bkaccount/forms.py:116 bkaccount/forms.py:128 bkaccount/forms.py:138
+#| msgid "密码不能为空"
+msgid "新密码不能为空"
+msgstr "新密碼不能為空"
+
+#: bkaccount/forms.py:117 bkaccount/forms.py:139
+msgid "密码长度不能超过20个字符"
+msgstr "密碼長度不能超過20個字符"
+
+#: bkaccount/forms.py:118 bkaccount/forms.py:140
+msgid "密码长度不能少于8个字符"
+msgstr "密碼長度不能少於8個字符"
+
+#: bkaccount/forms.py:130
+msgid "两次输入的新密码不一致"
+msgstr "兩次輸入的新密碼不一致"
+
+#: bkaccount/forms.py:132 bkaccount/forms.py:147
+msgid ""
+"密码只支持数字、字母或!@#$%^*()_-+=，长度在8-20个字符，且必须保证包含大小写字"
+"母和数字"
+msgstr "密碼只支持數字、字母或!@#$%^*()_-+=，長度在8-20個字符，且必須保證包含大小寫字母和數字"
+
+#: bkaccount/forms.py:152
+#| msgid "参数错误，wx_userid 不能为空"
+msgid "wx_userid 不能为空"
+msgstr "wx_userid 不能為空"
+
+#: bkaccount/forms.py:156
+msgid "文件必须上传"
+msgstr "文件必須上傳"
+
+#: bkaccount/forms.py:163
+msgid "文件格式错误，只支持：.xls 和 .xlsx 文件"
+msgstr "文件格式錯誤，只支持：.xls 和 .xlsx 文件"
+
+#: bkaccount/forms.py:166
+#| msgid "批量导入用户，解析文件名出错:%s"
+msgid "批量导入用户，解析文件名出错"
+msgstr "批量導入用戶，解析文件名出錯"
+
+#: bkaccount/forms.py:183
+msgid "请输入正确的用户名或密码!"
+msgstr "請輸入正確的用戶名或密碼!"
+
+#: bkaccount/forms.py:186
+msgid "该账号已禁用."
+msgstr "該賬號已禁用."
+
+#: bkaccount/manager.py:61
+msgid "用户名不存在"
+msgstr "用戶名不存在"
+
+#: bkaccount/manager.py:171 bkaccount/manager.py:341
+msgid "用户密码重置失败"
+msgstr "用戶密碼重置失敗"
+
+#: bkaccount/manager.py:188
+#| msgid "个人[%s]信息修改失败"
+msgid "个人信息修改失败"
+msgstr "個人信息修改失敗"
+
+#: bkaccount/manager.py:213
+#| msgid "账号为：%s 的用户是最后一个管理员，不可修改其角色"
+msgid "该用户是最后一个管理员，不可修改其角色"
+msgstr "該用戶是最後一個管理員，不可修改其角色"
+
+#: bkaccount/manager.py:254
+#| msgid "账号为：%s 的用户是最后一个管理员，不可修改其角色"
+msgid "用户是最后一个管理员，不可修改其角色"
+msgstr "用戶是最後一個管理員，不可修改其角色"
+
+#: bkaccount/manager.py:283
+#| msgid "账号为：%s 的用户已经存在"
+msgid "用户已经存在"
+msgstr "用戶已經存在"
+
+#: bkaccount/manager.py:286
+#| msgid "保存用户信息(%s)出错"
+msgid "保存用户信息出错"
+msgstr "保存用戶信息出錯"
+
+#: bkaccount/manager.py:319
+msgid "内置admin用户不可删除"
+msgstr "內置admin用戶不可刪除"
+
+#: bkaccount/manager.py:322
+msgid "最后一个管理员用户，不允许删除"
+msgstr "最後一個管理員用戶，不允許刪除"
+
+#: bkaccount/manager.py:327
+#| msgid "用户(%s)删除失败"
+msgid "用户删除失败"
+msgstr "用戶刪除失敗"
+
+#: bkaccount/manager.py:351
+msgid "已经绑定了微信，请解绑后再重新绑定！"
+msgstr "已經綁定了微信，請解綁後再重新綁定！"
+
+#: bkaccount/manager.py:355
+msgid "该微信号已经被绑定过了"
+msgstr "該微信號已經被綁定過了"
+
+#: bkaccount/manager.py:362
+msgid "绑定用户微信信息失败"
+msgstr "綁定用戶微信信息失敗"
+
+#: bkaccount/manager.py:373
+msgid "账号未绑定过微信号，无法解绑"
+msgstr "賬號未綁定過微信號，無法解綁"
+
+#: bkaccount/manager.py:377
+msgid "解绑用户微信信息失败"
+msgstr "解綁用戶微信信息失敗"
+
+#: bkaccount/manager.py:408
+msgid "记录成功"
+msgstr "記錄成功"
+
+#: bkaccount/manager.py:410
+msgid "用户登录记录失败"
+msgstr "用戶登錄記錄失敗"
+
+#: bkaccount/models.py:93
+msgid "date joined"
+msgstr "date joined"
+
+#: bkaccount/models.py:101
+msgid "user"
+msgstr "user"
+
+#: bkaccount/models.py:102
+msgid "users"
+msgstr "users"
+
+#: bkaccount/models.py:167
+msgid "create_time"
+msgstr "create_time"
+
+#: bkaccount/models.py:295
+#| msgid "蓝鲸智云用户管理"
+msgid "蓝鲸智云应用编码"
+msgstr "藍鯨智雲應用編碼"
+
+#: bkaccount/models.py:296 bkaccount/views.py:233
+msgid "用户名"
+msgstr "用戶名"
+
+#: bkaccount/models.py:297
+msgid "token内容"
+msgstr "token內容"
+
+#: bkaccount/models.py:298
+msgid "token过期时间"
+msgstr "token過期時間"
+
+#: bkaccount/models.py:299
+msgid "最后访问时间"
+msgstr "最後訪問時間"
+
+#: bkaccount/models.py:300
+msgid "创建时间"
+msgstr "創建時間"
+
+#: bkaccount/utils.py:40
+msgid "用户不存在"
+msgstr "用戶不存在"
+
+#: bkaccount/utils.py:100
+#| msgid "导出数据出现错误:%s"
+msgid "导出数据出现错误"
+msgstr "導出數據出現錯誤"
+
+#: bkaccount/views.py:150
+msgid "保存用户信息成功"
+msgstr "保存用戶信息成功"
+
+#: bkaccount/views.py:162
+#| msgid "用户(%s)删除成功"
+msgid "用户删除成功"
+msgstr "用戶刪除成功"
+
+#: bkaccount/views.py:178
+#| msgid "修改密码"
+msgid "修改密码成功"
+msgstr "修改密碼成功"
+
+#: bkaccount/views.py:186 common/mixins/base.py:31 common/mixins/base.py:45
+#| msgid "非管理员用户, 没有权限进行操作, 请找管理员申请权限!"
+msgid "非管理员, 没有权限进行操作, 请找管理员申请权限!"
+msgstr "非管理員, 沒有權限進行操作, 請找管理員申請權限!"
+
+#: bkaccount/views.py:199
+msgid "文件解析出错，请下载 EXCEL模板文件 填写用户数据"
+msgstr "文件解析出錯，請下載 EXCEL模板文件 填寫用戶數據"
+
+#: bkaccount/views.py:202
+#| msgid "导入数据为空"
+msgid "导入数据不能为空"
+msgstr "導入數據不能為空"
+
+#: bkaccount/views.py:222
+#, python-brace-format
+#| msgid "用户导入出现异常%s"
+msgid "用户导入出现异常 {}"
+msgstr "用戶導入出現異常 {}"
+
+#: bkaccount/views.py:233
+msgid "中文名"
+msgstr "中文名"
+
+#: bkaccount/views.py:233
+msgid "联系电话"
+msgstr "聯繫電話"
+
+#: bkaccount/views.py:233
+msgid "常用邮箱"
+msgstr "常用郵箱"
+
+#: bkaccount/views.py:233
+msgid "角色"
+msgstr "角色"
+
+#: bkaccount/views_api.py:37 bkaccount/views_api_v2.py:31
+msgid "用户验证成功"
+msgstr "用戶驗證成功"
+
+#: bkaccount/views_api.py:45 bkaccount/views_api.py:57
+msgid "获取配置信息成功"
+msgstr "獲取配置信息成功"
+
+#: bkaccount/views_api.py:83 bkaccount/views_api.py:102
+#: bkaccount/views_api.py:126 bkaccount/views_api_v2.py:54
+#: bkaccount/views_api_v2.py:73 bkaccount/views_api_v2.py:97
+msgid "用户信息获取成功"
+msgstr "用戶信息獲取成功"
+
+#: bkaccount/views_api.py:110 bkaccount/views_api.py:134
+#: bkaccount/views_api.py:155 bkaccount/views_api.py:178
+#: bkaccount/views_api_v2.py:81
+msgid "请求参数格式错误,必须为json格式"
+msgstr "請求參數格式錯誤,必須為json格式"
+
+#: bkaccount/views_api.py:122
+msgid "缺少参数:username_list"
+msgstr "缺少參數:username_list"
+
+#: bkaccount/views_api.py:147
+msgid "密码重置成功"
+msgstr "密碼重置成功"
+
+#: bkaccount/views_api.py:170
+msgid "用户信息修改成功"
+msgstr "用戶信息修改成功"
+
+#: bkaccount/views_api.py:191
+msgid "绑定成功"
+msgstr "綁定成功"
+
+#: bkaccount/views_api.py:199
+msgid "解绑成功"
+msgstr "解綁成功"
+
+#: bkaccount/views_api_v2.py:93
+#| msgid "缺少参数:username_list"
+msgid "缺少参数:bk_username_list"
+msgstr "缺少參數:bk_username_list"
+
+#: healthz/views.py:44
+#, python-brace-format
+#| msgid "配置文件不正确, 缺失对应配置: %s"
+msgid "配置文件不正确, 缺失对应配置: {}"
+msgstr "配置文件不正確, 缺失對應配置: {}"
+
+#: healthz/views.py:54
+#, python-brace-format
+#| msgid "数据库连接存在问题: %s"
+msgid "数据库连接存在问题: {}"
+msgstr "數據庫連接存在問題: {}"
+
+#: templates/401.html:6
+#| msgid "未登录蓝鲸智云平台(401页)"
+msgid "未登录(401页)"
+msgstr "未登錄(401頁)"
+
+#: templates/401.html:20
+#| msgid "您需要登录蓝鲸智云"
+msgid "您需要登录"
+msgstr "您需要登錄"
+
+#: templates/401.html:21 templates/login/login_demo.html:120
+#: templates/login/login_demo.html:214
+msgid "立即登录"
+msgstr "立即登錄"
+
+#: templates/403.html:6
+msgid "您没有访问权限(403页)"
+msgstr "您沒有訪問權限(403頁)"
+
+#: templates/403.html:20
+msgid "您没有访问权限，请联系系统管理员添加"
+msgstr "您沒有訪問權限，請聯繫系統管理員添加"
+
+#: templates/404.html:6
+msgid "页面找不到（404页）"
+msgstr "頁面找不到（404頁）"
+
+#: templates/404.html:20
+msgid "页面找不到了"
+msgstr "頁面找不到了"
+
+#: templates/500.html:6
+msgid "系统异常(500页)"
+msgstr "系統異常(500頁)"
+
+#: templates/500.html:20
+msgid "系统出现异常"
+msgstr "系統出現異常"
+
+#: templates/500.html:21
+msgid "努力恢复中，请稍后再试......"
+msgstr "努力恢復中，請稍後再試......"
+
+#: templates/50x.html:6 templates/50x.html:19
+msgid "服务故障，努力修复中..."
+msgstr "服務故障，努力修復中..."
+
+#: templates/50x.html:20
+msgid "服务出现故障，我们正在紧急修复，给您带来不便，敬请谅解。"
+msgstr "服務出現故障，我們正在緊急修復，給您帶來不便，敬請諒解。"
+
+#: templates/bkaccount/base.html:11
+msgid "用户管理 | 数字化运维平台"
+msgstr "用戶管理 | 數字化運維平台"
+
+#: templates/bkaccount/base.html:12
+msgid "OpsAny"
+msgstr "OpsAny"
+
+#: templates/bkaccount/base.html:13
+msgid "，OpsAny"
+msgstr "，OpsAny"
+
+#: templates/bkaccount/base.html:43
+#| msgid "蓝鲸智云后台管理"
+msgid "蓝鲸智云工作台"
+msgstr "藍鯨智雲工作台"
+
+#: templates/bkaccount/base.html:46
+msgid "蓝鲸智云用户管理"
+msgstr "藍鯨智雲用戶管理"
+
+#: templates/bkaccount/base.html:69
+msgid "注销"
+msgstr "註銷"
+
+#: templates/bkaccount/base.html:84
+msgid "返回顶部"
+msgstr "返回頂部"
+
+#: templates/bkaccount/base.html:87
+msgid "返回底部"
+msgstr "返回底部"
+
+#: templates/bkaccount/users.html:11
+msgid "导出"
+msgstr "導出"
+
+#: templates/bkaccount/users.html:12
+msgid "批量导入"
+msgstr "批量導入"
+
+#: templates/bkaccount/users.html:13
+msgid "新增用户"
+msgstr "新增用戶"
+
+#: templates/bkaccount/users.html:15
+msgid "用户信息"
+msgstr "用戶信息"
+
+#: templates/bkaccount/users.html:23
+msgid "查询：按用户名、中文名"
+msgstr "查詢：按用戶名、中文名"
+
+#: templates/bkaccount/users.html:25
+msgid "所有用户"
+msgstr "所有用戶"
+
+#: templates/bkaccount/users.html:32
+msgid "查询"
+msgstr "查詢"
+
+#: templates/bkaccount/users.html:33
+msgid "新增用户的默认密码为："
+msgstr "新增用戶的默認密碼為："
+
+#: templates/bkaccount/users.html:38
+msgid "温馨提示:"
+msgstr "溫馨提示:"
+
+#: templates/bkaccount/users.html:41
+#| msgid ""
+#| "<p><code>管理员</code>可以管理所有用户的信息，具有所有权限</p> <p><code>普"
+#| "通用户</code>可以管理自己的用户信息和访问 “桌面”</p> <p><code>开发者</"
+#| "code>可以管理自己的用户信息、访问 “桌面” 和访问 “开发者中心”</p> <p><code>"
+#| "职能化用户</code>在普通用户权限上还拥有SaaS应用 “标准运维” 的职能化权限</"
+#| "p> <p><code>审计员</code>在普通用户权限上还拥有SaaS应用 “标准运维”和作业平"
+#| "台的审计权限</p>"
+msgid ""
+"<p><code>管理员</code>可以管理所有用户的信息，具有所有权限</p> <p><code>普通"
+"用户</code>可以管理自己的用户信息和访问 “工作台”</p> <p><code>开发者</code>可"
+"以管理自己的用户信息、访问 “工作台” 和访问 “开发者中心”</p> <p><code>职能化用"
+"户</code>在普通用户权限上还拥有SaaS应用 “标准运维” 的职能化权限</p> <p><code>"
+"审计员</code>在普通用户权限上还拥有SaaS应用 “标准运维”和作业平台的审计权限</"
+"p>"
+msgstr "<p><code>管理員</code>可以管理所有用戶的信息，具有所有權限</p> <p><code>普通用戶</code>可以管理自己的用戶信息和訪問 “工作台”</p> <p><code>開發者</code>可以管理自己的用戶信息、訪問 “工作台” 和訪問 “開發者中心”</p> <p><code>職能化用戶</code>在普通用戶權限上還擁有SaaS應用 “標準運維” 的職能化權限</p> <p><code>審計員</code>在普通用戶權限上還擁有SaaS應用 “標準運維”和作業平台的審計權限</p>"
+
+#: templates/bkaccount/users.html:55
+msgid "选择文件："
+msgstr "選擇文件："
+
+#: templates/bkaccount/users.html:57
+msgid "导入用户"
+msgstr "導入用戶"
+
+#: templates/bkaccount/users.html:58
+msgid "提交"
+msgstr "提交"
+
+#: templates/bkaccount/users.html:61
+msgid "bk_user_import.xls"
+msgstr "bk_user_import.xls"
+
+#: templates/bkaccount/users.html:61
+msgid "点击下载EXCEL模板"
+msgstr "點擊下載EXCEL模板"
+
+#: templates/bkaccount/users.html:65
+msgid "注意："
+msgstr "注意："
+
+#: templates/bkaccount/users.html:66
+#, python-format
+#| msgid ""
+#| "<p>1.请下载<a href=\"%(STATIC_URL)sbk_user_import.xls\">EXCEL模板</a>文件"
+#| "填写用户数据</p> <p>2.<code>用户名</code>为必填，包含数字和字母，长度在"
+#| "4-20个字符</p> <p>3.<code>用户名</code>为唯一标识，重复导入会覆盖已有数据"
+#| "</p> <p>4.导入用户默认密码为：<code>%(default_paasword)s</code></p> <p>5."
+#| "文件后缀名必须为：<code>.xls</code>或<code>.xlsx</code> </p> <p>6.导入失败"
+#| "请检查EXCEL格式规范，或重新下载模板填写</p>"
+msgid ""
+"<p>1.请下载<a href=\"%(STATIC_URL)sbk_user_import.xls\">EXCEL模板</a>文件填写"
+"用户数据</p> <p>2.<code>用户名</code>为必填，包含数字、字母、下划线和点，长度"
+"在4-20个字符</p> <p>3.<code>用户名</code>为唯一标识，重复导入会覆盖已有数据</"
+"p> <p>4.导入用户默认密码为：<code>%(default_paasword)s</code></p> <p>5.文件后"
+"缀名必须为：<code>.xls</code>或<code>.xlsx</code> </p> <p>6.导入失败请检查"
+"EXCEL格式规范，或重新下载模板填写</p>"
+msgstr "<p>1.請下載<a href=\"%(STATIC_URL)sbk_user_import.xls\">EXCEL模板</a>文件填寫用戶數據</p> <p>2.<code>用戶名</code>為必填，包含數字、字母、下劃線和點，長度在4-20個字符</p> <p>3.<code>用戶名</code>為唯一標識，重複導入會覆蓋已有數據</p> <p>4.導入用戶默認密碼為：<code>%(default_paasword)s</code></p> <p>5.文件後綴名必須為：<code>.xls</code>或<code>.xlsx</code> </p> <p>6.導入失敗請檢查EXCEL格式規範，或重新下載模板填寫</p>"
+
+#: templates/bkaccount/users.html:81
+msgid "新密码："
+msgstr "新密碼："
+
+#: templates/bkaccount/users.html:86 templates/bkaccount/users.html:92
+msgid "必填"
+msgstr "必填"
+
+#: templates/bkaccount/users.html:87
+#, python-format
+msgid ""
+"请输入密码，长度在8-20个字符，可支持数字、字母以及%(sp_char)s，必须保证密码包"
+"含大小写字母和数字 "
+msgstr "請輸入密碼，長度在8-20個字符，可支持數字、字母以及%(sp_char)s，必須保證密碼包含大小寫字母和數字 "
+
+#: templates/bkaccount/users.html:90
+msgid "确认密码"
+msgstr "確認密碼"
+
+#: templates/bkaccount/users.html:91
+msgid "再次输入密码"
+msgstr "再次輸入密碼"
+
+#: templates/csrf_failure.html:6 templates/csrf_failure.html:20
+msgid "CSRF验证失败"
+msgstr "CSRF驗證失敗"
+
+#: templates/csrf_failure.html:22
+msgid ""
+"您看到此消息是由于该站点在提交表单时需要一个CSRF cookie。此项是出于安全考虑，"
+"以确保您的浏览器没有被第三方劫持。"
+msgstr "您看到此消息是由於該站點在提交表單時需要一個CSRF cookie。此項是出於安全考慮，以確保您的瀏覽器沒有被第三方劫持。"
+
+#: templates/csrf_failure.html:23
+msgid ""
+"如果您已经设置浏览器禁用cookies，请重新启用，至少针对这个站点，全部HTTPS请"
+"求，或者同源请求（same-origin）启用cookies。"
+msgstr "如果您已經設置瀏覽器禁用cookies，請重新啟用，至少針對這個站點，全部HTTPS請求，或者同源請求（same-origin）啟用cookies。"
+
+#: templates/csrf_failure.html:24
+msgid "重新登录"
+msgstr "重新登錄"
+
+#: templates/login/login_demo.html:21
+msgid "登录 | 数字化运维平台"
+msgstr "登錄 | 數字化運維平台"
+
+#: templates/login/login_demo.html:89 templates/login/login_demo.html:170
+msgid "账户或者密码错误，请重新输入"
+msgstr "賬戶或者密碼錯誤，請重新輸入"
+
+#: templates/login/login_demo.html:93 templates/login/login_demo.html:175
+#| msgid "账户或者密码错误，请重新输入"
+msgid "账户或者密码错误，请重新输入."
+msgstr "賬戶或者密碼錯誤，請重新輸入."
+
+#: templates/login/login_demo.html:102
+msgid "请输入用户名"
+msgstr "請輸入用戶名"
+
+#: templates/login/login_demo.html:107
+msgid "请输入用户密码"
+msgstr "請輸入用戶密碼"
+
+#: templates/login/login_demo.html:167
+msgid "请先完成验证码验证"
+msgstr "請先完成驗證碼驗證"
+
+#: templates/login/login_demo.html:184
+msgid "请输入登录域"
+msgstr "請輸入登錄域"
+
+#: templates/login/login_demo.html:195
+msgid "请输入LDAP用户名"
+msgstr "請輸入LDAP用戶名"
+
+#: templates/login/login_demo.html:200
+#| msgid "再次输入密码"
+msgid "请输入密码"
+msgstr "請輸入密碼"
+
+#: templates/login/login_demo.html:312
+msgid "认证失败，请检查您的验证码是否正确"
+msgstr "認證失敗，請檢查您的驗證碼是否正確"
+
+#: templates/login/login_demo.html:379
+msgid "请确认您的验证码是否正确"
+msgstr "請確認您的驗證碼是否正確"
+
+#: templates/login/login_demo.html:390
+msgid "确定"
+msgstr "確定"
+
+#: templates/login/login_demo.html:418
+msgid ""
+"您的浏览器非Chrome，建议您使用最新版本的Chrome浏览，以保证最好的体验效果"
+msgstr "您的瀏覽器非Chrome，建議您使用最新版本的Chrome瀏覽，以保證最好的體驗效果"
+
+#, fuzzy
+#~| msgid ""
+#~| "中文名【%s】错误，只能包含数字、字母、中文汉字、下划线，长度在1-16个字符"
+#~ msgid "中文名错误，只能包含数字、字母、中文汉字、下划线，长度在1-16个字符"
+#~ msgstr ""
+#~ "Nickname [%s] error, it can only contain numbers, letters and "
+#~ "underscores, with a length of 1-16 characters"
+
+#, fuzzy
+#~| msgid ""
+#~| "开发者中心,游戏运维,运维,服务器管理,模块配置,监控,腾讯游戏,蓝鲸,智"
+#~| "云,devops,运维开发,蓝鲸企业版,企业版,作业平台,集成平台,配置平台,管控平台"
+#~ msgid ""
+#~ "开发者中心,游戏运维,运维,服务器管理,模块配置,监控,腾讯游戏,蓝鲸,智"
+#~ "云,devops,运维开发,蓝鲸社区版,社区版,作业平台,集成平台,配置平台,管控平台"
+#~ msgstr ""
+#~ "Developer Center, Game OPS, OPS, Server Management, Module Configuration, "
+#~ "Monitoring, Tencent Game, BlueKing, DevOps, OPS Development, BlueKing "
+#~ "Enterprise, Enterprise, Job System, Integration System, Configuration "
+#~ "System, Control System"
+
+#, fuzzy
+#~| msgid ""
+#~| "蓝鲸智云软件企业版是由蓝鲸智云团队提供的一套基于PaaS的技术解决方案，旨在"
+#~| "改变中国运维行业，帮助企业快速达到基础运维支撑能力，并提升技术人员的"
+#~| "DevOps能力。该版本提供了配置平台，作业平台，集成平台等强大功能，用户在使"
+#~| "用时，请查阅并遵守《蓝鲸智云软件用户服务协议》。"
+#~ msgid ""
+#~ "蓝鲸智云软件社区版是由蓝鲸智云团队提供的一套基于PaaS的技术解决方案，旨在改"
+#~ "变中国运维行业，帮助企业快速达到基础运维支撑能力，并提升技术人员的DevOps能"
+#~ "力。该版本提供了配置平台，作业平台，集成平台等强大功能，用户在使用时，请查"
+#~ "阅并遵守《蓝鲸智云软件用户服务协议》。"
+#~ msgstr ""
+#~ "BlueKing Enterprise is a PaaS-based technology solution developed by "
+#~ "BlueKing team, aiming at changing the OPS industry in China, helping "
+#~ "enterprises rapidly achieve basic OPS support capability and enhancing "
+#~ "technical staff's DevOps capabilities. It supports CC/JOB/PaaS."
+
+#: templates/bkaccount/user_table.part
+msgid "上一页"
+msgstr "上一頁"
+
+#: templates/bkaccount/user_table.part
+msgid "下一页"
+msgstr "下一頁"
+
+#: templates/bkaccount/user_table.part
+msgid "保存"
+msgstr "保存"
+
+#: templates/bkaccount/user_table.part
+msgid "删除"
+msgstr "刪除"
+
+#: templates/bkaccount/user_table.part
+msgid "取消"
+msgstr "取消"
+
+#: templates/bkaccount/user_table.part
+msgid "操作"
+msgstr "操作"
+
+#: templates/bkaccount/user_table.part
+msgid "没有数据"
+msgstr "沒有資料"
+
+#: templates/bkaccount/user_table.part
+msgid "编辑"
+msgstr "編輯"
+
+#: templates/bkaccount/user_table.part
+msgid "重置密码"
+msgstr "重設密碼"
+
+#: templates/bkaccount/base.html
+msgid "用户管理"
+msgstr "用戶管理"

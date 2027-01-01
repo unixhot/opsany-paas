@@ -131,3 +131,40 @@ spec:
   storageClassName: ""
   volumeMode: Filesystem
   volumeName: opsany-paas-grafana-data
+---
+# opsany-saas-code（Go 版）的 Git 裸仓库 + LFS 对象存储。
+# 🔴 必须持久化：Go 版把仓库存在容器内 /opt/opsany/data/git，
+#    不挂卷的话每次重建 Pod 都会丢掉全部代码仓库（Django 版仓库在外部 GitLab，所以原来没有这个卷）。
+#    LFS 对象默认落在 <GitProjectRoot>/../lfs，也在同一层，因此一个卷就够。
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: opsany-code-git
+spec:
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - vers=3
+    - nolock
+  nfs:
+    path: /data/k8s-nfs/opsany-code-git
+    server: LOCAL_IP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opsany-code-git
+spec:
+  accessModes:
+  - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: ""
+  volumeMode: Filesystem
+  volumeName: opsany-code-git

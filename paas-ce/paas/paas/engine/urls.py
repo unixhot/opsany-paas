@@ -21,6 +21,9 @@ urlpatterns = [
 
         path('active/', views.ActivateServerView.as_view(), name='active_server'),
         path('refresh/', views.RefreshServerView.as_view(), name='refresh_server'),
+        # 4.1 新增：连接测试与能力开关
+        path('test/', views.TestServerView.as_view(), name='test_server'),
+        path('meta/', views.ServerMetaView.as_view(), name='server_meta'),
     ])),
 
     # 第三方服务信息third_servers

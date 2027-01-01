@@ -1,0 +1,12 @@
+[Unit]
+Description=OpsAny OS Lab systemd probe
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'mkdir -p /run/opsany-lab; n=0; [ -f /run/opsany-lab/counter ] && n=$(cat /run/opsany-lab/counter); echo $((n+1)) > /run/opsany-lab/counter; date -u > /run/opsany-lab/last-start; hostname > /run/opsany-lab/hostname; echo OK > /run/opsany-lab/systemd-ok'
+ExecStop=/bin/sh -c 'rm -f /run/opsany-lab/systemd-ok'
+
+[Install]
+WantedBy=multi-user.target

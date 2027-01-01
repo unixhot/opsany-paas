@@ -12,6 +12,8 @@ class GetAppServiceGroup(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取应用绑定的服务组数据-应用授权使用") }}
+
     ### 功能描述
 
     获取应用绑定的服务组数据-应用授权使用
@@ -27,7 +29,13 @@ class GetAppServiceGroup(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/apm/get_app_service_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -49,6 +57,13 @@ class GetAppServiceGroup(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/apm/get_app_service_group/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

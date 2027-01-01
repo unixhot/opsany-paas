@@ -12,6 +12,8 @@ class ReceiveActionInfo(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("接收动作日志信息") }}
+
     ### 功能描述
 
     接收监控平台信息转发至工作台
@@ -53,6 +55,15 @@ class ReceiveActionInfo(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/receive_action_info/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "receive_user": "xxx", "title": "xxx", "message": "xxx", "host_name": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

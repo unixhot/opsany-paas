@@ -16,6 +16,8 @@ class GetInstTree(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取实例树") }}
+
     ### 功能描述
 
     获取实例树
@@ -30,7 +32,13 @@ class GetInstTree(Component):
     | code | string | 是    | 业务code |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/cmdb/get_inst_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -43,6 +51,13 @@ class GetInstTree(Component):
         }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/cmdb/get_inst_tree/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

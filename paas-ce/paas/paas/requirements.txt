@@ -1,25 +1,31 @@
 django==4.2.16
 dj-static==0.0.6
 mako==1.3.5
-pycrypto==2.6.1
 requests==2.32.3
 gunicorn==23.0.0
-uWSGI==2.0.26
 pymysql==1.1.1
+# MySQL 8.4 的默认认证插件是 caching_sha2_password（mysql_native_password 已被移除），
+# pymysql 走纯 Python 实现，必须靠 cryptography 做 RSA 公钥交换，否则连库直接报
+# RuntimeError: 'cryptography' package is required for sha256_password or caching_sha2_password
+cryptography==43.0.3
 redis==2.10.5
-PyYAML==5.1
+PyYAML==6.0.1
 Pillow==10.4.0
 gevent==24.2.1
 pytz==2016.6.1
-enum34==1.1.6
 MarkupSafe==2.1.5
 six==1.16.0
 
 # for esb
-jinja2==2.8
+jinja2==3.1.4
 django-bootstrap-form==3.2.1
 Markdown==3.7
 pygments==2.18.0
 
 # for test
 mock==2.0.0
+
+# 已移除，不要再加回来：
+#   uWSGI    四个服务都由 gunicorn 启动（install/opsany-ce/*/*.ini），代码里没有 import uwsgi
+#   pycrypto 全仓无 import Crypto（login 用 pycryptodome），且 2.6.1 在 Python 3.12 上编译不过
+#   enum34   Python 3 内置 enum，3.11+ 装了反而会覆盖标准库，报 module 'enum' has no attribute 'IntFlag'

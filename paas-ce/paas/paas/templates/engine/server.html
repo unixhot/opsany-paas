@@ -1,97 +1,269 @@
 <%inherit file="/base_center.html"/>
+<%block name="page_head_actions">
+  <button type="button" class="btn btn-green env_add_btn"><span aria-hidden="true" class="glyphicon glyphicon-plus"></span> ${_("添加主机")}</button>
+</%block>
+
 <%block name="right_content">
 <!-- 右侧内容 start -->
 <div class="box-info full">
-  <div class="main-header">
-    <span>服务器信息</span>
-  </div>
   <div class="dev_center_module">
-    <h4 class="dev_module_title">
-            &nbsp
-           <button type="button" class="btn-info btn-xs env_add_btn f_r"><span aria-hidden="true" class="glyphicon glyphicon-plus"></span>添加服务器信息</button>
-    </h4>
-     <table class="table table-bordered dev_env_table mt10" id="user_env_table">
-        <thead>
-            <tr>
-                <th width="16%">服务器ID</th>
-                <th width="16%">Token</th>
-                <th width="14%">IP</th>
-                <th width="10%">Agent端口</th>
-                <th width="11%">App服务端口</th>
-                <th width="14%">类别</th>
-                <th width="6%">启用</th>
-                <th width="13%">操作</th>
-            </tr>
-        </thead>
-        <tbody>
-        % if servers:
-            % for server in servers:
-                <tr class="env_record">
-                    <input  type="hidden" class="server_id" disabled value="${server.id}" />
-                    <td>
-                        <span class="s_id">${server.s_id}</span>
-                    </td>
-                    <td>
-                        <span class="server_token">${server.token}</span>
-                    </td>
-                    <td>
-                        <input class="form-control server_ip" disabled value="${server.ip_address}" placeholder="请输入服务器IP"/>
-                    </td>
-                    <td>
-                        <input  type="number" min="1" max="65535" class="form-control server_port" disabled value="${server.ip_port}" placeholder="请输入Agent端口"/>
-                    </td>
-                    <td>
-                        <input  type="number" min="1" max="65535" class="form-control app_port" disabled value="${server.app_port}" placeholder="请输入App服务端口"/>
-                    </td>
-                    <td>
-                        <select class="form-control server_cate" disabled placeholder="请选择服务器类别">
-                            <option value="tapp" ${'selected' if server.category=='tapp' else ''} >测试服务器</option>
-                            <option value="app" ${'selected' if server.category=='app' else ''}  >正式服务器</option>
-                        </select>
-                    </td>
-                    <td>
-                        <span class="server_active" data="${'1' if server.is_active else '0'}">${u"是" if server.is_active else u"否"}</span>
-                    </td>
-                    <td>
-                        <button type="button" class="btn-info btn-xs env_save_btn">保存</button>
-                        <button type="button" class="btn-xs env_cancel_btn">取消</button>
-                        <!-- 未激活服务器才能编辑，修改ip、端口等信息 -->
-                        % if not server.is_active:
-                            <a href="###" title="编辑" class="dev_env_opera env_edit_btn"><span aria-hidden="true" class="glyphicon glyphicon-edit"></span></a>
-                        % endif
-                        <a href="###" value="${server.id}" title="删除" class="dev_env_opera env_del_btn"><span aria-hidden="true" class="glyphicon glyphicon-remove-circle"></span></a>
-                        % if not server.is_active:
-                            <a href="###" title="激活" class="dev_env_opera env_active_btn"><span aria-hidden="true" class="glyphicon glyphicon-saved"></span></a>
-                        % else:
-                            <a href="###" title="刷新" class="dev_env_opera env_refresh_btn"><span aria-hidden="true" class="glyphicon  glyphicon-refresh"></span></a>
-                        % endif
-                    </td>
-                </tr>
-            % endfor
-        % else:
-            <tr id="no_record_row"><td colspan="8"><center>没有服务器信息</center></td></tr>
-        % endif
-        </tbody>
+    <table class="table table-bordered dev_env_table" id="user_env_table">
+      <thead>
+        <tr>
+          <th width="9%">${_("类型")}</th>
+          <th width="13%">IP</th>
+          <th width="16%">${_("端口 / 连接")}</th>
+          <th width="10%">${_("可用环境")}</th>
+          <th width="9%">${_("启用")}</th>
+          <th width="11%">${_("状态")}</th>
+          <th width="24%">${_("操作")}</th>
+        </tr>
+      </thead>
+      <tbody>
+      % if servers:
+          % for server in servers:
+              <tr class="env_record"
+                  data-server-id="${server.id}"
+                  data-host-type="${server.host_type or 'agent'}"
+                  data-ip="${server.ip_address}"
+                  data-cate="${server.category}"
+                  data-test-host="${'1' if server.is_test_host else '0'}"
+                  data-prod-host="${'1' if server.is_prod_host else '0'}"
+                  data-ip-port="${server.ip_port}"
+                  data-app-port="${server.app_port}"
+                  data-ssh-port="${server.ssh_port or 22}"
+                  data-ssh-user="${(server.ssh_user or '') | h}"
+                  data-auth-type="${server.auth_type or 'password'}"
+                  data-data-root="${server.data_root or '/opt/opsany/apps'}"
+                  data-k8s-api="${(server.k8s_api or '') | h}"
+                  data-k8s-namespace="${server.k8s_namespace or 'default'}"
+                  data-info="${(server.info or '') | h}"
+                  data-active="${'1' if server.is_active else '0'}">
+                  <td>
+                    % if (server.host_type or 'agent') == 'ssh':
+                      <span class="label label-info">SSH</span>
+                    % elif (server.host_type or 'agent') == 'k8s':
+                      <span class="label label-warning">K8s</span>
+                    % else:
+                      <span class="label label-default">PaaSAgent</span>
+                    % endif
+                  </td>
+                  <td><span class="server_ip">${server.ip_address}</span></td>
+                  <td>
+                    % if (server.host_type or 'agent') == 'ssh':
+                      SSH ${server.ssh_port or 22} · ${server.ssh_user or 'root'}
+                    % elif (server.host_type or 'agent') == 'k8s':
+                      ${server.k8s_namespace or 'default'} · ${server.k8s_api or ''}
+                    % else:
+                      Agent ${server.ip_port} · App ${server.app_port}
+                    % endif
+                  </td>
+                  <td>
+                    % if server.is_test_host and server.is_prod_host:
+                      <span class="label label-primary">${_("测试 + 生产")}</span>
+                    % elif server.is_test_host:
+                      <span class="label label-info">${_("测试")}</span>
+                    % elif server.is_prod_host:
+                      <span class="label label-success">${_("生产")}</span>
+                    % else:
+                      <span class="label label-default">${_("未设置")}</span>
+                    % endif
+                  </td>
+                  <td>
+                    <span class="server_active" data="${'1' if server.is_active else '0'}">${_("是") if server.is_active else _("否")}</span>
+                  </td>
+                  <td>
+                    % if server.status == 'ok':
+                      <span class="label label-success" title="${(str(server.last_check_at) if server.last_check_at else '') | h}">${_("可用")}</span>
+                    % elif server.status == 'error':
+                      <span class="label label-danger" title="${(server.last_error or '') | h}">${_("异常")}</span>
+                    % else:
+                      <span class="label label-default">${_("未检测")}</span>
+                    % endif
+                  </td>
+                  <td>
+                    <a href="###" title="${_('编辑')}" class="dev_env_opera env_edit_btn"><span aria-hidden="true" class="glyphicon glyphicon-edit"></span></a>
+                    <a href="###" title="${_('测试连接：只检测 SSH / docker / 磁盘 / 端口，不改变启用状态')}" class="dev_env_opera env_test_btn"><span aria-hidden="true" class="glyphicon glyphicon-flash"></span></a>
+                    % if not server.is_active:
+                      <a href="###" title="${_('启用：先检测，通过后设为可用环境当前生效的主机')}" class="dev_env_opera env_active_btn"><span aria-hidden="true" class="glyphicon glyphicon-saved"></span></a>
+                    % else:
+                      <a href="###" title="${_('刷新：重新检测并更新状态')}" class="dev_env_opera env_refresh_btn"><span aria-hidden="true" class="glyphicon glyphicon-refresh"></span></a>
+                    % endif
+                    <a href="###" title="${_('删除')}" class="dev_env_opera env_del_btn"><span aria-hidden="true" class="glyphicon glyphicon-remove-circle"></span></a>
+                  </td>
+              </tr>
+          % endfor
+      % else:
+          <tr id="no_record_row"><td colspan="7"><center>${_("没有主机信息")}</center></td></tr>
+      % endif
+      </tbody>
     </table>
-    <h4 class="dev_module_title mt30">使用说明</h4>
+
+    <h4 class="dev_module_title mt30">${_("使用说明")}</h4>
     <div class="env_introduce_box">
-        <p>AppServer是在开发中心上注册的应用部署的服务器 </p>
-        <p>Agent端口：PaaSAgent 的启动端口 </p>
-        <p>App服务端口：App服务器上，App代理服务Nginx端口 </p>
-        <p>如果要停用已激活的服务器，点击页面上的删除按钮(<span aria-hidden="true" class="glyphicon glyphicon-remove-circle" style="color: #44b549;"></span>)删除服务器即可；删除后， 将无法在该机器上部署应用</p>
-        <p>如果启用新的机器， 则之后的部署操作， 都会在新的机器上进行；此时若 nginx 没有变更，用户访问服务还是老机器上的，需变更 nginx，将测试/正式环境指向新的机器，并重新加载配置</p>
-        <p>如果进行机器迁移， 即要停用某个机器， 将服务迁移到新的机器，请按以下步骤执行：<br>
-            <span class="ml20">1. 停用老机器</span> <br>
-            <span class="ml20">2. 注册并激活新机器</span> <br>
-            <span class="ml20">3. 对所有已上线应用， 执行重新上线</span> <br>
-            <span class="ml20">4. 修改nginx.conf中测试/正式环境机器配置， 重新加载配置</span> <br>
-            <span class="ml20">5. 完成迁移</span> <br>
-        </p>
-        <p>测试环境/正式环境分别只能激活一台服务器</p>
-        <p>如果用到数据库， 需要对激活的服务器授权</p>
-        <p>只有管理员可以管理服务器信息 </p>
+        <p><b>${_("主机类型")}</b>${_("：同一台机器只能是一种类型。PaaSAgent 需要预装 agent；SSH 主机只需要")} <code>sshd</code> ${_("和")} <code>docker</code>${_("，平台直接通过 SSH 在上面构建镜像、启动容器。")}</p>
+        <p><b>PaaSAgent</b>${_("：Agent 端口是 PaaSAgent 的启动端口，App 服务端口是 agent 容器内 nginx 的端口。这是升级前就有的方式，行为没有变化。")}</p>
+        <p><b>${_("SSH 主机")}</b>${_("：平台会在该主机上用 docker 启动应用容器，端口由平台从 17000-17999 自动分配并绑定到内网 IP；入口转发仍由本平台的 nginx 完成，主机上不需要装 nginx。请确保该主机的 docker 可用、数据目录可写，且本平台能通过 SSH 访问它。")}</p>
+        <p><b>${_("连接测试")}</b>${_("：只做检测不改变启用状态，会检查 SSH 登录、docker 版本、磁盘剩余和端口段占用。")}</p>
+        <p><b>${_("可用环境")}</b>${_("：一台机器可以同时勾选测试与生产，两套环境各自独立分配端口（测试 17000-17499 / 生产 17500-17999）、独立启动容器，互不影响。只有一台机器的小客户不需要再重复登记。")}</p>
+        <p><b>${_("启用")}</b>${_("：点击时会先做一次同样的检测，通过后把这台主机设为它勾选的环境当前生效的主机；检测不通过会直接提示原因，不会启用。")}</p>
+        <p><b>${_("每个环境分别只能启用一台主机")}</b>${_("；一台机器勾了两个环境时，两个环境都必须空闲才能启用。启用新机器后，之后的部署都会在新机器上进行。")}</p>
+        <p><b>${_("删除主机")}</b>${_("：删除后无法再在该机器上部署应用；已部署的容器需要先下架。")}</p>
+        <p>${_("只有管理员可以管理主机信息。")}</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 添加 / 编辑主机弹窗 ==================== -->
+<div class="modal fade" id="host_modal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog" style="width:760px;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+        <h4 class="modal-title" id="host_modal_title">${_("添加主机")}</h4>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger" id="host_form_error" style="display:none;"></div>
+        <form class="form-horizontal" onsubmit="return false;">
+          <input type="hidden" id="f_server_id" value=""/>
+
+          <div class="form-group">
+            <label class="col-xs-2 control-label">${_("主机类型")}</label>
+            <div class="col-xs-9">
+              <select class="form-control" id="f_host_type">
+                <option value="ssh" class="opt-new-type" style="display:none;">${_("SSH 主机（Linux + Docker）")}</option>
+                <option value="agent">PaaSAgent</option>
+                <option value="k8s" class="opt-new-type" style="display:none;" disabled>${_("Kubernetes（暂未开放）")}</option>
+              </select>
+              <p class="help-block mb0" id="host_type_tip">${_("SSH 主机：目标机器只需 sshd + docker，平台会通过 SSH 在上面构建镜像并启动容器")}</p>
+              <p class="help-block mb0" id="host_nginx_tip" style="display:none;color:#e6a23c;"></p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="col-xs-2 control-label"><span style="color:#d9534f;">*</span> ${_("服务器 IP")}</label>
+            <div class="col-xs-4">
+              <input class="form-control" id="f_server_ip" placeholder="${_('例如 10.0.0.5')}"/>
+            </div>
+            <label class="col-xs-2 control-label">${_("可用环境")}</label>
+            <div class="col-xs-3" style="padding-top:6px;">
+              <label class="mr15" style="font-weight:normal;">
+                <input type="checkbox" id="f_is_test_host" checked> ${_("测试")}
+              </label>
+              <label style="font-weight:normal;">
+                <input type="checkbox" id="f_is_prod_host" checked> ${_("生产")}
+              </label>
+              <p class="help-block mb0">${_("同一台机器可同时承载两套环境，端口按环境分段分配。")}</p>
+            </div>
+          </div>
+
+          <!-- PaaSAgent -->
+          <div class="host-fields" data-for="agent" style="display:none;">
+            <div class="form-group">
+              <label class="col-xs-2 control-label"><span style="color:#d9534f;">*</span> ${_("Agent 端口")}</label>
+              <div class="col-xs-4">
+                <input type="number" min="1" max="65535" class="form-control" id="f_server_port" value="4245"/>
+              </div>
+              <label class="col-xs-2 control-label"><span style="color:#d9534f;">*</span> ${_("App 端口")}</label>
+              <div class="col-xs-3">
+                <input type="number" min="1" max="65535" class="form-control" id="f_app_port" value="8085"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SSH -->
+          <div class="host-fields" data-for="ssh">
+            <div class="form-group">
+              <label class="col-xs-2 control-label"><span style="color:#d9534f;">*</span> ${_("SSH 端口")}</label>
+              <div class="col-xs-4">
+                <input type="number" min="1" max="65535" class="form-control" id="f_ssh_port" value="22"/>
+              </div>
+              <label class="col-xs-2 control-label"><span style="color:#d9534f;">*</span> ${_("SSH 用户")}</label>
+              <div class="col-xs-3">
+                <input class="form-control" id="f_ssh_user" value="root"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="col-xs-2 control-label">${_("认证方式")}</label>
+              <div class="col-xs-4">
+                <select class="form-control" id="f_auth_type">
+                  <option value="password">${_("密码")}</option>
+                  <option value="key">${_("SSH 私钥")}</option>
+                </select>
+              </div>
+              <label class="col-xs-2 control-label"><span style="color:#d9534f;">*</span> ${_("数据目录")}</label>
+              <div class="col-xs-3">
+                <input class="form-control" id="f_data_root" value="/data/opsany/apps"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="col-xs-2 control-label" id="credential_label"><span style="color:#d9534f;">*</span> ${_("SSH 密码")}</label>
+              <div class="col-xs-9">
+                <!-- 密码：默认遮罩，点右侧小眼睛临时查看 -->
+                <div class="input-group" id="credential_pwd_group">
+                  <input type="password" class="form-control" id="f_credential_pwd"
+                         autocomplete="new-password" placeholder="${_('请输入 SSH 密码')}"/>
+                  <span class="input-group-addon" id="credential_eye" role="button"
+                        tabindex="0" style="cursor:pointer;"
+                        title="${_('显示/隐藏密码')}">
+                    <span class="glyphicon glyphicon-eye-close"></span>
+                  </span>
+                </div>
+                <!-- 私钥：多行内容，按“认证方式”切换显示，不做遮罩 -->
+                <textarea class="form-control" id="f_credential" rows="3" style="display:none;"
+                          placeholder="${_('请粘贴私钥内容：-----BEGIN OPENSSH PRIVATE KEY-----')}"></textarea>
+                <p class="help-block mb0">${_("凭据在保存时由应用引擎加密存储，页面上不会回显")}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kubernetes -->
+          <div class="host-fields" data-for="k8s" style="display:none;">
+            <div class="form-group">
+              <label class="col-xs-2 control-label">API Server</label>
+              <div class="col-xs-4">
+                <input class="form-control" id="f_k8s_api" placeholder="https://10.0.0.10:6443"/>
+              </div>
+              <label class="col-xs-2 control-label">Namespace</label>
+              <div class="col-xs-3">
+                <input class="form-control" id="f_k8s_namespace" value="default"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="col-xs-2 control-label">kubeconfig</label>
+              <div class="col-xs-9">
+                <textarea class="form-control" id="f_kubeconfig" rows="5" placeholder="${_('编辑时留空表示不修改已有配置')}"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="col-xs-2 control-label">${_("备注")}</label>
+            <div class="col-xs-9">
+              <input class="form-control" id="f_info" placeholder="${_('选填')}"/>
+            </div>
+          </div>
+
+          <!-- 测试连接结果 -->
+          <div class="form-group" id="host_test_result_box" style="display:none;">
+            <label class="col-xs-2 control-label">${_("测试结果")}</label>
+            <div class="col-xs-9">
+              <div id="host_test_result"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn pull-left" id="host_test_btn"
+                style="background:#fff;border:1px solid #4a90e2;color:#4a90e2;">
+          <span class="glyphicon glyphicon-flash"></span> ${_("测试连接")}
+        </button>
+        <button type="button" class="btn" data-dismiss="modal"
+                style="background:#fff;border:1px solid #ccc;color:#333;">${_("取消")}</button>
+        <button type="button" class="btn btn-primary" id="host_save_btn">${_("保存")}</button>
+      </div>
     </div>
   </div>
 </div>
 </%block>
-<script src="${STATIC_URL}js/paas_engine.${JS_SUFFIX}?v=${STATIC_VERSION}"></script>
+<script src="${STATIC_URL}js/paas_engine.js?v=2026120202"></script>

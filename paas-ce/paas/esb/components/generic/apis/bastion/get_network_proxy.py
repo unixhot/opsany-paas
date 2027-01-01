@@ -14,6 +14,8 @@ class GetNetworkProxy(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("获取网络代理") }}
+
     ### 功能描述
 
     根据用户输入内容获取堡垒机连接用token
@@ -56,6 +58,15 @@ class GetNetworkProxy(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/bastion/get_network_proxy/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "search_type": "xxx", "search_data": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

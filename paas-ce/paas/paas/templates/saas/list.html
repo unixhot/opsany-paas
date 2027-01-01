@@ -6,21 +6,19 @@
     <div class="">
         <div class="app_center">
             <div class="box-info full">
-                <div class="main-header"><span>内置应用</span>
-                </div>
                 <!--     工具栏 start    -->
                 <div class="data-table-toolbar">
                     <!--         搜索 start             -->
                     <div class="row">
                       <div class="col-md-10" style="padding-left:5px;">
                         <div id="seacher_input" class="form-inline" style="margin-top:-5px;display: none;">
-                          <input id="search_app" type="text" class="form-control" style="width:250px" placeholder="搜索：按ID、名称" >
+                          <input id="search_app" type="text" class="form-control" style="width:250px" placeholder="${_('搜索：按ID、名称')}" >
                           <span class="close" id="close_span" style="display:none;position:absolute;left:231px;margin-top:16px;cursor: pointer;background-color:#bbbbbb;border-radius:10px;text-align:center;width:22px;height:22px">×</span>
                           <select class="form-control"  id="set_hide_offline" style="">
-                            <option value="0" selected>隐藏已下架应用</option>
-                            <option value="1">显示已下架应用</option>
+                            <option value="0" selected>${_("隐藏已下架应用")}</option>
+                            <option value="1">${_("显示已下架应用")}</option>
                           </select>
-                          <button id="j_display_all_app"  class="btn btn-azure btn-min-w" style="margin-top:9px;height:34px">搜索</button>
+                          <button id="j_display_all_app"  class="btn btn-azure btn-min-w" style="margin-top:9px;height:34px">${_("搜索")}</button>
                         </div>
                       </div>
 
@@ -36,7 +34,7 @@
 
                   <!--     app 总数展示    -->
                   <div class="col-md-2" style="padding-left:0px;">
-                    <div id="app_num_div" class="form-inline mt10" style="display:none;">共 <strong style="color:red;" id="app_num"></strong> 个应用</div>
+                    <div id="app_num_div" class="form-inline mt10" style="display:none;">${_("共")} <strong style="color:red;" id="app_num"></strong> ${_("个应用")}</div>
                   </div>
 
                   <!--     分页 开始    -->

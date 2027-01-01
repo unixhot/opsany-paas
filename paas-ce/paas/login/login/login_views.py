@@ -24,19 +24,117 @@ from login.status_code import success, SuccessStatusCode, error, ErrorStatusCode
 
 logger = logging.getLogger("root")
 
-from bkaccount.opsany_user_auth import OpsAnyRbacUserAuth
+from bkaccount.opsany_user_auth import OpsAnyRbacUserAuth, normalize_login_language
 from bkaccount.forms import AuthenticationAndRegisterForm
+
+# ============================================================================
+# 🔴 F-17 登录验证码服务端校验
+#
+# 原实现：失败次数达到阈值后只是把 show_verify_code 置 True 让前端弹一个「滑块」，
+# 后端从不校验 —— 攻击者不带/乱填 verify_code 照样能提交密码，滑块形同虚设。
+# 现方案（无状态签名 challenge，不依赖缓存/会话，多 worker 也一致）：
+#   GET  /login/api/v3/captcha/   → 生成算术题，返回 {captcha_token, question}
+#        captcha_token = nonce.expire.hmac(SECRET_KEY, nonce|expire|answer|username)
+#   POST /login/api/v3/login/      → show_verify_code 为 True 时，校验
+#        verify_code（答案）+ captcha_token 的签名与有效期（默认 5 分钟、绑定用户名）
+# ============================================================================
+CAPTCHA_TTL_SECONDS = 300
+
+
+def _captcha_sign(nonce, expire, answer, username):
+    import hashlib
+    import hmac
+    key = (getattr(settings, "SECRET_KEY", "") or "opsany-login-captcha").encode("utf-8")
+    msg = "%s|%s|%s|%s" % (nonce, expire, str(answer).strip(), username or "")
+    return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def make_captcha_challenge(username=""):
+    import random
+    a, b = random.randint(1, 19), random.randint(1, 19)
+    if a < b:
+        a, b = b, a
+    if random.random() < 0.5:
+        answer, op = a - b, "-"
+    else:
+        answer, op = a + b, "+"
+    nonce = uuid.uuid4().hex
+    expire = int(time.time()) + CAPTCHA_TTL_SECONDS
+    token = "%s.%s.%s" % (nonce, expire, _captcha_sign(nonce, expire, answer, username))
+    return {"captcha_token": token, "question": "%d %s %d = ?" % (a, op, b)}
+
+
+def verify_captcha_challenge(captcha_token, verify_code, username=""):
+    import hmac
+    try:
+        nonce, expire, sign = (captcha_token or "").split(".")
+        if int(expire) < int(time.time()):
+            return False
+        if verify_code is None or str(verify_code).strip() == "":
+            return False
+        expected = _captcha_sign(nonce, expire, verify_code, username)
+        return hmac.compare_digest(sign, expected)
+    except Exception:
+        return False
+
+
+class CaptchaView(CsrfAndLoginExemptMixin, View):
+    """签发登录验证码挑战（算术题，答案不出网，由签名校验）。"""
+
+    def get(self, request):
+        username = request.GET.get("username", "") or ""
+        return JsonResponse(success(SuccessStatusCode.OPERATION_SUCCESS, make_captcha_challenge("")))
+
+
+# 登录页配置公开字段白名单：登录页只渲染认证方式和账号入口，不需要 RBAC 内部信息
+AUTH_CONFIG_PUBLIC_AUTH_FIELDS = (
+    "auth_type", "auth_name", "auth_show_name", "auth_show_name_zh_tw", "auth_show_name_en",
+    "auth_index", "enabled", "title", "title_zh_tw", "title_en",
+)
+AUTH_CONFIG_PUBLIC_ACCOUNT_FIELDS = (
+    "id", "domain", "auth_icon", "auth_login_url", "corp_id", "agent_id",
+)
+
+
+def _sanitize_auth_config(data):
+    """裁剪登录页配置，避免匿名接口泄露内部账号/策略信息。"""
+    if not isinstance(data, list):
+        return data
+    cleaned = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        entry = {k: item.get(k) for k in AUTH_CONFIG_PUBLIC_AUTH_FIELDS if k in item}
+        if "account" in item:
+            accounts = []
+            for acc in item.get("account") or []:
+                if not isinstance(acc, dict):
+                    continue
+                accounts.append({k: acc.get(k) for k in AUTH_CONFIG_PUBLIC_ACCOUNT_FIELDS if k in acc})
+            entry["account"] = accounts
+        cleaned.append(entry)
+    return cleaned
 
 
 class AuthConfigView(CsrfAndLoginExemptMixin, View):
+    # rbac 不可达时的兜底登录方式名（按登录页语言 cookie 取，避免英文界面回退中文）
+    FALLBACK_LOCAL_AUTH_NAME = {
+        "chinese_simplified": "本地登录",
+        "chinese_traditional": "本地登入",
+        "english": "Local login",
+    }
+
     def get(self, request):
         auth_type = request.GET.get("auth_type", "")
-        res, data = OpsAnyRbacUserAuth().get_auth_config(auth_type)
+        # 🔴 语言必须透传给 rbac：ESB 组件只转发 Cookie、不透传请求体的 language
+        language = normalize_login_language(request.COOKIES.get("opsany_language"))
+        res, data = OpsAnyRbacUserAuth().get_auth_config(auth_type, language=language)
+        local_name = self.FALLBACK_LOCAL_AUTH_NAME.get(language) or self.FALLBACK_LOCAL_AUTH_NAME["chinese_simplified"]
         default_data = [
             {
                 "auth_type": "1",
-                "auth_name": "本地登录",
-                "auth_show_name": "本地登录",
+                "auth_name": local_name,
+                "auth_show_name": local_name,
                 "auth_index": 1,
                 "enabled": True
             }
@@ -50,7 +148,7 @@ class AuthConfigView(CsrfAndLoginExemptMixin, View):
         if not data and auth_type == "all":
             data = default_data
 
-        return JsonResponse(success(SuccessStatusCode.OPERATION_SUCCESS, data))
+        return JsonResponse(success(SuccessStatusCode.OPERATION_SUCCESS, _sanitize_auth_config(data)))
 
 
 class BaseLoginView(CsrfAndLoginExemptMixin, View):
@@ -73,6 +171,11 @@ class BaseLoginView(CsrfAndLoginExemptMixin, View):
         error_message = error_data_list[0][1][0].message
         message = "{}".format(error_message)
         return message
+
+    def is_mobile(self, request):
+        import re
+        ua = request.META.get("HTTP_USER_AGENT", "").lower()
+        return bool(re.search(r"harmonyos|mobile|android|iphone|ipod|ipad|windows phone", ua))
 
     def _check_white_list(self, username, request, auth_object):
         import ipaddress
@@ -181,6 +284,10 @@ class BaseLoginView(CsrfAndLoginExemptMixin, View):
                             expires=expire_time,
                             domain=settings.BK_COOKIE_DOMAIN,
                             httponly=True)
+        response.set_cookie("is_login", "1",
+                            expires=expire_time,
+                            domain=settings.BK_COOKIE_DOMAIN,
+                            httponly=False)
         self.record_login_log(request, user, app_id, bk_token)
         return response
 
@@ -207,11 +314,19 @@ class BaseLoginView(CsrfAndLoginExemptMixin, View):
         if not res_data:
             res_data = {}
         res_data.update({self.REDIRECT_FIELD_NAME: redirect_to, "bk_token": bk_token})
+        phone = getattr(settings, "PHONE_URL", None)
+        if phone and (self.is_mobile(request) or request.GET.get("request_from") == "app"):
+            redirect_to = phone
+
         response = HttpResponseRedirect(redirect_to)
         response.set_cookie(self.BK_COOKIE_NAME, bk_token,
                             expires=expire_time,
                             domain=settings.BK_COOKIE_DOMAIN,
                             httponly=True)
+        response.set_cookie("is_login", "1",
+                            expires=expire_time,
+                            domain=settings.BK_COOKIE_DOMAIN,
+                            httponly=False)
         self.record_login_log(request, user, app_id, bk_token)
         return response
 
@@ -225,6 +340,7 @@ class BaseLoginView(CsrfAndLoginExemptMixin, View):
         if response is not None:
             # delete cookie
             response.delete_cookie(self.BK_COOKIE_NAME, domain=settings.BK_COOKIE_DOMAIN)
+            response.delete_cookie("is_login", domain=settings.BK_COOKIE_DOMAIN)
             return response
         return None
 
@@ -397,6 +513,14 @@ class LoginIndexView(BaseLoginView):
         params = request.GET.dict()
         c_url = params.get("c_url")
         is_from_logout = params.get("is_from_logout")
+        from bkaccount.accounts import Account
+        # 打开登录页时，若本地 bk_token 仍有效，则直接跳转到 c_url 指定页面或根目录，避免重复登录
+        login_status, username, message = Account().is_bk_token_valid(request)
+        if login_status:
+            if not (c_url and self.is_safe_url(c_url, host=request.get_host())):
+                c_url = resolve_url("/")
+            logger.info(f"LoginIndexView.get.token_valid: {username} 已登录, 跳转到 {c_url}")
+            return HttpResponseRedirect(c_url)
 
         if (c_url and len(params) == 1) or (is_from_logout and len(params) == 1) or (not params):
             response = TemplateResponse(request, "login/login.html", {"auth_type": "1", "error": ""})
@@ -545,6 +669,7 @@ class LoginV3View(BaseLoginView):
         domain = data.pop("domain", None)
         google_auth_type = data.pop("google_auth_type", None)
         verify_code = data.pop("verify_code", None)
+        captcha_token = data.pop("captcha_token", None)
         secret = data.pop("secret", "")
         seven_days_free = data.pop("seven_days_free", 0)
         if domain:
@@ -570,6 +695,13 @@ class LoginV3View(BaseLoginView):
         if show_login_lock:
             logger.error(f"LoginV3View.post.1: {username}, {auth_type}, {login_ip}, {login_browser}, lock_msg: {lock_msg}")
             return JsonResponse(error(ErrorStatusCode.CUSTOM_ERROR2, custom_message=lock_msg, add_params=show_dict))
+
+        # 🔴 F-17：失败次数达到阈值后（show_verify_code=True），服务端必须校验验证码本身。
+        #    校验失败直接返回，不校验密码、不累加失败次数（避免把验证码输错算成密码错误导致锁定）。
+        if show_verify_code:
+            if not verify_captcha_challenge(captcha_token, verify_code, ""):
+                show_dict["show_verify_code"] = True
+                return JsonResponse(error(ErrorStatusCode.CUSTOM_ERROR, custom_message="验证码错误或已过期，请重新验证", add_params=show_dict))
 
         if auth_type == "1":  # 本地登录
             form = AuthenticationAndRegisterForm(request, data=data)

@@ -14,6 +14,8 @@ class ScriptLibraryCreate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("脚本仓库创建脚本") }}
+
     ### 功能描述
 
     脚本仓库创建脚本
@@ -52,6 +54,15 @@ class ScriptLibraryCreate(Component):
         "status_code": 0,
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/job/script_library_create/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "script_type": "xxx", "script_name": "xxx", "script_from": "xxx", "visible": "xxx", "version_remarks": "xxx", "version": "xxx", "script": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

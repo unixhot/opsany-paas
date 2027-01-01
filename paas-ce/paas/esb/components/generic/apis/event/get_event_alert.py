@@ -12,6 +12,8 @@ class GetEventAlert(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取事件中心我的告警") }}
+
     ### 功能描述
 
     获取时间中心告警包括我的告警和全部告警
@@ -42,7 +44,13 @@ class GetEventAlert(Component):
     | trigger_severity | str | 否   | 告警级别 |
     | params | string | 否  | 额外参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/event/get_event_alert/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx&start=xxx&end=xxx&current=xxx&pageSize=xxx&alert_type=xxx&status=xxx&search_type=xxx&search_data=xxx&alert_source=xxx&alert_subject=xxx&alert_message=xxx&event_id=xxx&hostname=xxx&show_name=xxx&host_ip=xxx&trigger_severity=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -53,6 +61,13 @@ class GetEventAlert(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/event/get_event_alert/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&code=xxx&start=xxx&end=xxx&current=xxx&pageSize=xxx&alert_type=xxx&status=xxx&search_type=xxx&search_data=xxx&alert_source=xxx&alert_subject=xxx&alert_message=xxx&event_id=xxx&hostname=xxx&show_name=xxx&host_ip=xxx&trigger_severity=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

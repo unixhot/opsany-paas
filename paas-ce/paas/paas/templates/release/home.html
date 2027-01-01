@@ -6,33 +6,31 @@
 % if app:
 <div class="deploy_box">
     <div class="deploy_block env_block">
-        <h4>运行状态</h4>
-
         <!-- 运行环境列表start -->
         <table class="table env_list">
             <tbody>
                 <tr>
                     <!--测试环境-->
                     <td>
-                        <strong class="env_name">测试环境</strong>
+                        <strong class="env_name">${_("测试环境")}</strong>
                         % if app.is_already_test and app.state not in [1]:
-                            <span class="status status_success" name_state="test">正在运行</span>
+                            <span class="status status_success" name_state="test">${_("正在运行")}</span>
                         % else:
                             % if not app.is_already_test and app.state not in [1]:
-                                <span class="status status_normal" name_state="test">已下架</span>
+                                <span class="status status_normal" name_state="test">${_("已下架")}</span>
                             % else:
-                                <span class="status status_normal" name_state="test">未部署</span>
+                                <span class="status status_normal" name_state="test">${_("未部署")}</span>
                             % endif
                         % endif
                         <span id="test_state">
                             % if app.is_already_test and app.state not in [1]:
                                 <a href="${app_test_url}" target='_blank' id="deploy_test_url">
-                                    <span aria-hidden="true" class="glyphicon glyphicon-chevron-right"></span>马上访问
+                                    <span aria-hidden="true" class="glyphicon glyphicon-chevron-right"></span>${_("马上访问")}
                                 </a>
                             % else:
                                 <span class="glyphicon glyphicon-chevron-right ml40" style="color:#999;"
-                                data-toggle="tooltip" data-placement="right" title="应用未进行测试部署或者已经下架，访问入口关闭！"></span>
-                                马上访问
+                                data-toggle="tooltip" data-placement="right" title="${_('应用未进行测试部署或者已经下架，访问入口关闭！')}"></span>
+                                ${_("马上访问")}
                             % endif
 
                         </span>
@@ -40,25 +38,25 @@
 
                     <!--正式环境-->
                     <td>
-                        <strong class="env_name">正式环境</strong>
+                        <strong class="env_name">${_("正式环境")}</strong>
                         % if app.is_already_online and app.state not in [0, 1]:
-                            <span class="status status_success" name_state="pro">正在运行</span>
+                            <span class="status status_success" name_state="pro">${_("正在运行")}</span>
                         % else:
                             % if not app.is_already_online and app.state in [0]:
-                                <span class="status status_normal" name_state="pro">已下架</span>
+                                <span class="status status_normal" name_state="pro">${_("已下架")}</span>
                             % else:
-                                <span class="status status_normal" name_state="pro">未部署</span>
+                                <span class="status status_normal" name_state="pro">${_("未部署")}</span>
                             % endif
                         % endif
                         <span id="pro_state">
                             % if app.is_already_online and app.state not in [0, 1]:
                                 <a href="${app_prod_url}" target='_blank' id="deploy_pro_url">
-                                    <span aria-hidden="true" class="glyphicon glyphicon-chevron-right"></span>马上访问
+                                    <span aria-hidden="true" class="glyphicon glyphicon-chevron-right"></span>${_("马上访问")}
                                 </a>
                             % else:
                                 <span class="glyphicon glyphicon-chevron-right ml40" style="color:#999;"
-                                data-toggle="tooltip" data-placement="right" title="应用未进行上线部署或者已经下架，访问入口关闭！"></span>
-                                马上访问
+                                data-toggle="tooltip" data-placement="right" title="${_('应用未进行上线部署或者已经下架，访问入口关闭！')}"></span>
+                                ${_("马上访问")}
                             % endif
                         </span>
                     </td>
@@ -70,30 +68,38 @@
     </div>
 
     <!--部署操作-->
-    <div class="deploy_block">
+    <div class="deploy_block" data-builtin="${1 if is_builtin else 0}">
 
-    <h4>部署操作
+    % if is_builtin:
+    <div class="alert alert-warning" role="alert" style="margin-bottom:15px;">
+      <span class="glyphicon glyphicon-info-sign"></span>
+      ${_("该应用为内置应用，运行时由安装脚本以容器方式管理，界面上不提供部署与下架操作。")}
+      ${_("升级/维护请使用")} <code>saas-ce-install.sh</code> ${_("与")} <code>opsany-ce-update.sh</code>。
+    </div>
+    % endif
+
+    <h4>${_("部署操作")}
       % if app.state in [8]:
-      <span class="ml40 appstate">应用正在“测试部署”，请稍后进行其他操作！</span>
+      <span class="ml40 appstate">${_("应用正在“测试部署”，请稍后进行其他操作！")}</span>
       % elif app.state in [9]:
-      <span class="ml40 appstate">应用正在“正式部署”，请稍后进行其他操作！</span>
+      <span class="ml40 appstate">${_("应用正在“正式部署”，请稍后进行其他操作！")}</span>
       % elif app.state in [10]:
-      <span class="ml40 appstate">应用正在“下架”，请稍后进行其他操作！</span>
+      <span class="ml40 appstate">${_("应用正在“下架”，请稍后进行其他操作！")}</span>
       % else:
         % if lastest_record:
         <span class="ml20 appstate" style="font-size: 14px;margin-top: 5px;">
-          <a href="${SITE_URL}release/${app_code}/record/" title="最近操作">
-            最近操作：${lastest_record['username']} 于${lastest_record['datetime']} 进行${lastest_record['operate_type']}操作${lastest_record['result']}
+          <a href="${SITE_URL}release/${app_code}/record/" title="${_('最近操作')}">
+            ${_("最近操作：")}${lastest_record['username']} · ${lastest_record['datetime']} · ${lastest_record['operate_type']} ${lastest_record['result']}
           </a>
         </span>
         % endif
       % endif
       <span style="float: right;font-size: 14px;margin-top: 5px;">
-        <a target="_blank" href="${SITE_URL}guide/newbie/#step3" title="开发框架代码&配置修改">
-          开发框架代码 & 配置修改
+        <a target="_blank" href="${SITE_URL}guide/newbie/#step3" title="${_('开发框架代码&配置修改')}">
+          ${_("开发框架代码 & 配置修改")}
           <span aria-hidden="true" class="glyphicon glyphicon-question-sign"></span>
         </a>
-        <!-- <a href="${SITE_URL}guide/faq" target="_blank" title="下载本地安装包" style="margin-left:20px;"> -->
+        <!-- <a href="${SITE_URL}guide/faq" target="_blank" title="${_('下载本地安装包')}" style="margin-left:20px;"> -->
           <!-- 下载本地安装包 -->
           <!-- <span aria-hidden="true" class="glyphicon glyphicon-question-sign"></span> -->
         <!-- </a> -->
@@ -101,40 +107,36 @@
     </h4>
 
         <div class="deploy_tab_box" id="deploy_input">
-            <ul class="nav nav-tabs nav-justified" id="deploy_tab">
+            <div class="deploy_env_bar">
+              <span class="deploy_env_title">${_("部署环境")}</span>
+              <ul class="deploy_env_opts" id="deploy_tab">
 
-              % if page != "unrelease":
+                % if page != "unrelease":
 
-                <!--测试部署tab-->
-                <li class="active" class="width: 50px;" role="presentation" data-id="test_form"><a href="#">测试部署</a></li>
+                  <li class="deploy_env_opt active" role="presentation" data-id="test_form" data-env="test"><a href="#">${_("仅测试")}</a></li>
 
-                <!--正式部署tab-->
-                % if app.state in [3]:
-                    <li role="presentation" class="" data-id="online_form" ><a href="#"><span aria-hidden="true" class="glyphicon glyphicon-ban-circle" style="display:none;"></span>正式部署</a></li>
-                % elif app.state in [4]:
-                  <li role="presentation" class="disabled_status" data-id="online_form" ><a href="#" title="应用已上线，请重新测试部署后，再进行正式部署"><span aria-hidden="true" class="glyphicon glyphicon-ban-circle"></span>正式部署</a></li>
-                % elif app.state in [0]:
-                  <li role="presentation" class="disabled_status" data-id="online_form" ><a href="#" title="应用已下架，请重新测试部署后，再进行正式部署"><span aria-hidden="true" class="glyphicon glyphicon-ban-circle"></span>正式部署</a></li>
-                % else:
-                    <li role="presentation" class="disabled_status" data-id="online_form" ><a href="#" title="应用未部署，请测试部署后，再进行正式部署"><span aria-hidden="true" class="glyphicon glyphicon-ban-circle"></span>正式部署</a></li>
-                % endif
-
-              % else:
-
-                <!--下架tab-->
-                % if app.state in [0, 3, 4] and (app.is_already_test or app.is_already_online):
-                    <li role="presentation" class="" data-id="offline_form" ><a href="#"><span aria-hidden="true" class="glyphicon glyphicon-ban-circle" style="display:none;"></span>下架</a>
-                    <li class="disabled_status" data-id="placeholder" > </li>
+                  % if has_prod_host:
+                  <li class="deploy_env_opt" role="presentation" data-id="online_form" data-env="prod"><a href="#">${_("仅生产")}</a></li>
+                  <li class="deploy_env_opt" role="presentation" data-id="test_form" data-env="both"><a href="#">${_("测试 + 生产")}</a></li>
+                  % else:
+                  <li class="deploy_env_opt disabled_status" role="presentation" data-id="online_form" data-env="prod"><a href="#" title="${_('当前没有可用的正式服务器，请先到「服务器信息」注册并激活')}">${_("仅生产")}</a></li>
+                  <li class="deploy_env_opt disabled_status" role="presentation" data-id="test_form" data-env="both"><a href="#" title="${_('当前没有可用的正式服务器，请先到「服务器信息」注册并激活')}">${_("测试 + 生产")}</a></li>
+                  % endif
 
                 % else:
-                    <li role="presentation" class="disabled_status" data-id="offline_form" ><a href="#" title="应用未部署或者已下架，不能进行下架操作" ><span aria-hidden="true" class="glyphicon glyphicon-ban-circle"></span>下架</a>
-                    <li class="disabled_status" data-id="placeholder" > </li>
+
+                  <!--下架-->
+                  % if app.state in [0, 3, 4] and (app.is_already_test or app.is_already_online):
+                  <li class="deploy_env_opt active" role="presentation" data-id="offline_form" data-env="offline"><a href="#">${_("下架")}</a></li>
+                  % else:
+                  <li class="deploy_env_opt disabled_status" role="presentation" data-id="offline_form" data-env="offline" title="${_('应用未部署或者已下架，不能进行下架操作')}"><a href="#">${_("下架")}</a></li>
+                  % endif
+
                 % endif
 
-              % endif
-
-
-            </ul>
+              </ul>
+              <span class="deploy_env_hint" id="deploy_env_hint"></span>
+            </div>
             <!--操作-->
             <div class="deploy_content">
                 <!-- 测试部署表单start -->
@@ -169,9 +171,9 @@
         </div>
 
         <div id="detail_button_2" style="margin-top:15px; margin-left:30px;display:none;">
-            <a href="javascript:REL_MANAGER.get_app_release_detail()" title="点击查看详情" >
+            <a href="javascript:REL_MANAGER.get_app_release_detail()" title="${_('点击查看详情')}" >
                 <span aria-hidden="true" class="glyphicon glyphicon-list" style="margin-right:5px;"></span>
-                <span id="detail_click">点击查看详情</span>
+                <span id="detail_click">${_("点击查看详情")}</span>
             </a>
         </div>
         <div id="detail_log" style="margin-top:15px; margin-left:30px;display:none;">
@@ -183,14 +185,110 @@
 </div>
 <!-- 部署end -->
 % else:
-    <div class="error-app">您访问的应用信息不存在！</div>
+    <div class="error-app">${_("您访问的应用信息不存在！")}</div>
 % endif
 </%block>
 
-<script src="${STATIC_URL}js/paas_release.${JS_SUFFIX}?v=${STATIC_VERSION}"></script>
+<style>
+  /* 部署环境选择：用胶囊按钮取代原来的两个 Tab。
+     测试 / 生产不再是「流程先后」，而是可以单独选的目标环境。 */
+  html body .deploy_env_bar{display:flex;align-items:center;flex-wrap:wrap;padding:14px 20px 4px 20px;}
+  html body .deploy_env_title{font-size:14px;color:#333;margin-right:14px;}
+  html body .deploy_env_opts{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0;}
+  html body .deploy_env_opts>li{margin:0 10px 6px 0;}
+  html body .deploy_env_opts>li>a{display:inline-block;padding:6px 16px;border:1px solid #cfd8e3;
+      border-radius:16px;color:#4a5b73;font-size:13px;line-height:18px;text-decoration:none;}
+  html body .deploy_env_opts>li.active>a{border-color:#3a84ff;background:#eaf2ff;color:#1f5fd0;font-weight:500;}
+  html body .deploy_env_opts>li.disabled_status>a{color:#b8bfc9;border-color:#e3e6eb;background:#f7f8fa;cursor:not-allowed;}
+  html body .deploy_env_hint{margin-left:12px;font-size:12px;color:#8a949e;}
+
+  /* 覆盖 paas_release.css 里为旧 Tab 写的边框规则（#deploy_tab 有 id 选择器，
+     普通 class 压不住，这里统一用 html body 提权） */
+  html body #deploy_tab{border:0;border-bottom:0;overflow:visible;}
+  html body #deploy_tab>li{border:0;float:none;height:auto;width:auto;padding:0;text-align:left;}
+  html body #deploy_tab>li>a{font-weight:400;color:#4a5b73;background:none;}
+  html body #deploy_tab>li>a:hover{background:none;color:#1f5fd0;}
+  html body #deploy_tab>li.active{border-bottom:0;}
+  html body #deploy_tab>li.active>a{font-weight:500;color:#1f5fd0;border-color:#3a84ff;background:#eaf2ff;}
+  html body #deploy_tab>li.disabled_status>a{color:#b8bfc9;border-color:#e3e6eb;background:#f7f8fa;}
+  html body #deploy_tab>li.disabled_status>a:hover{color:#b8bfc9;}
+  html body .deploy_box .deploy_content{border-top:1px solid #ddd;padding-top:30px;}
+
+  /* 内置应用（脚本注册的官方 SaaS）不允许界面部署：按钮必须一眼看出不可用。
+     Bootstrap 3 的 .btn[disabled] 只是半透明，仍然是绿色，容易被当成可点。 */
+  html body .deploy_btn[disabled], html body .deploy_btn.disabled,
+  html body .btn-success[disabled], html body .btn-success.disabled,
+  html body button.deploy_btn[disabled] {
+      /* Bootstrap 3 的 .btn-success 用的是 background-image 渐变，
+         只设 background-color 会被渐变盖掉，必须同时清掉 background-image */
+      background-color: #c9c9c9 !important;
+      background-image: none !important;
+      border-color: #bdbdbd !important;
+      color: #fff !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+      filter: none !important;
+  }
+</style>
+<script src="${STATIC_URL}js/paas_release.js?v=20261216"></script>
+<script type="text/javascript">
+  // 内置应用保护：表单是 ajax 拉取后注入的，这里在每次 ajax 完成后重新禁用按钮，
+  // 保证即使静态 JS 走的是 .min.js 也能生效。
+  window.OPSANY_IS_BUILTIN_APP = ${1 if is_builtin else 0};
+  function opsanyLockBuiltinButtons(){
+    if (!window.OPSANY_IS_BUILTIN_APP) { return; }
+    var items = $('#app_test, #app_online, #app_offline, #t_check, #o_check');
+    items.prop('disabled', true).addClass('disabled')
+         .attr('title', '${_("该应用为内置应用，不支持在界面上部署或下架")}');
+    // 主题里有带 !important 的 .btn-success 规则，外部样式表压不住，
+    // 这里用 inline !important 兜底，保证按钮在视觉上一定是灰的。
+    items.filter('button').each(function(){
+      this.style.setProperty('background-color', '#c9c9c9', 'important');
+      this.style.setProperty('background-image', 'none', 'important');
+      this.style.setProperty('border-color', '#bdbdbd', 'important');
+      this.style.setProperty('color', '#fff', 'important');
+      this.style.setProperty('cursor', 'not-allowed', 'important');
+      this.style.setProperty('box-shadow', 'none', 'important');
+    });
+  }
+  $(document).ajaxComplete(opsanyLockBuiltinButtons);
+  $(function(){ opsanyLockBuiltinButtons(); });
+
+  // 构建方式联动：只有“直接用镜像”需要填镜像地址，“导入”需要填 tar 路径
+  // 两个表单里各有一份同名控件，必须按当前所在的表单取值，不能用全局 id
+  function opsanySyncBuildMode($sel){
+    $sel = ($sel && $sel.length) ? $sel : $('#build_mode:visible');
+    if (!$sel.length) { return; }
+    var mode = $sel.val();
+    var $form = $sel.closest('div[n_form]');
+    if (!$form.length) { $form = $(document); }
+    $form.find('#deploy_image').toggle(mode === 'image');
+    $form.find('#deploy_image_tar').toggle(mode === 'import');
+    $form.find('#deploy_branch_box').toggle(mode === 'build');
+  }
+  $(document).on('change', '#build_mode', function(){ opsanySyncBuildMode($(this)); });
+  $(document).ajaxComplete(function(){ opsanySyncBuildMode(); });
+</script>
 <script type="text/javascript">
   var first_load = true;
   var app_code = '${app_code}';
+  // 是否有可用的正式服务器：没有时「仅生产 / 测试+生产」保持置灰，
+  // 部署成功回调里的 _modify_online_state 也不能把它点亮。
+  window.OPSANY_HAS_PROD_HOST = ${1 if has_prod_host else 0};
+
+  // 部署环境文案：环境是「目标」，不再隐含「先测试后上线」的顺序
+  var OPSANY_ENV_HINTS = {
+    'test': '',
+    'prod': '${_("将跳过测试环境，直接部署到生产环境，提交时会二次确认。")}',
+    'both': '${_("先部署测试环境，成功后自动继续正式部署，两步互不影响。")}',
+    'offline': ''
+  };
+  function opsanyUpdateEnvHint(env){
+    var el = $('#deploy_env_hint');
+    if (el.length) { el.text(OPSANY_ENV_HINTS[env] || ''); }
+  }
+
   $(function(){
 
     $('#deploy_tab').find('li[role="presentation"]').on('click',function() {
@@ -199,17 +297,23 @@
       var type = undefined;
       % if app.state == 8:
         var msg_id = '#release_msg_test';
-        var show_tip = '测试';
+        var show_tip = '${_("测试")}';
         var type = 1;
       % elif app.state == 9:
         var msg_id = '#release_msg_pro';
-        var show_tip = '上线';
+        var show_tip = '${_("上线")}';
         var type = 2;
       % endif
 
       var app_state = ${app.state};
       var obj = $(this);
       var static_url = '${STATIC_URL}';
+
+      // 记录当前选择的部署环境（test / prod / both），提交时由 paas_release.js 读取
+      if (!obj.hasClass('disabled_status')) {
+        window.OPSANY_DEPLOY_ENV = obj.attr('data-env') || 'test';
+        opsanyUpdateEnvHint(window.OPSANY_DEPLOY_ENV);
+      }
 
       % if page == "unrelease":
         var is_disabled = obj.hasClass("disabled_status");
@@ -237,14 +341,22 @@
     REL_MANAGER.check_unfinished_task(app_code);
 
     // ---------------------- operation --------------------------------
-    // 测试环境celery选择
+    // 测试 / 生产环境celery选择
     $('#is_use_celery').live('click', function(){
-      var is_checked = $(this).attr('checked');
+      var is_checked = $(this).is(':checked');
       REL_MANAGER.check_use_celery(is_checked);
     })
     $('#is_use_celery_beat').live('click', function(){
-      var is_checked = $(this).attr('checked');
+      var is_checked = $(this).is(':checked');
       REL_MANAGER.check_use_celery_beat(is_checked);
+    })
+    $('#is_use_celery_online').live('click', function(){
+      var is_checked = $(this).is(':checked');
+      REL_MANAGER.check_use_celery(is_checked, 'online');
+    })
+    $('#is_use_celery_beat_online').live('click', function(){
+      var is_checked = $(this).is(':checked');
+      REL_MANAGER.check_use_celery_beat(is_checked, 'online');
     })
 
     //删除操作

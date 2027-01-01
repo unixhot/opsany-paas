@@ -13,6 +13,8 @@ class GetHomePageUserMessage(Component):
     """
     apiMethod Get
 
+    apiLabel {{ _("获取概览页卡片最新消息") }}
+
     ### 功能描述
 
     获取概览页卡片-最新消息
@@ -50,6 +52,12 @@ class GetHomePageUserMessage(Component):
     }
     ```
 
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/workbench/get_home_page_user_message/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&msg_class=xxx&current=xxx&pageSize=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名
@@ -57,12 +65,13 @@ class GetHomePageUserMessage(Component):
 
     # Form处理参数校验
     class Form(BaseComponentForm):
+        msg_class = forms.Field(required=False)
         current = forms.Field(required=False)
         pageSize = forms.Field(required=False)
 
         # clean方法返回的数据可通过组件的form_data属性获取
         def clean(self):
-            return self.get_cleaned_data_when_exist(keys=["current", "pageSize"])
+            return self.get_cleaned_data_when_exist(keys=["msg_class", "current", "pageSize"])
 
     # 组件处理入口
     def handle(self):

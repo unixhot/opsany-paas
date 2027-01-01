@@ -13,6 +13,8 @@ class GetLinkModelDataV2(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("批量获取实例关联指定模型数据v2(资源授权认证)") }}
+
     ### 功能描述
 
     批量获取实例关联指定模型数据v2(资源授权认证)
@@ -28,7 +30,21 @@ class GetLinkModelDataV2(Component):
     | model_code_name_list | list | 是  | 当前模型实例列表 |
     | field_code_list | dict | 是  | 关联模型字段code列表 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "inst_model_code": "xxx",
+        "model_code_name_list": "xxx",
+        "field_code_list": "xxx",
+        "data_from": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +55,15 @@ class GetLinkModelDataV2(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/cmdb/get_link_model_data_v2/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "inst_model_code": "xxx", "model_code_name_list": "xxx", "field_code_list": "xxx", "data_from": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

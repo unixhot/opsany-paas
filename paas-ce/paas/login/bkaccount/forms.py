@@ -8,9 +8,12 @@ Unless required by applicable law or agreed to in writing, software distributed 
 """ # noqa
 
 
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm, AuthenticationForm
+import requests
 
 from bkaccount.models import BkUser
 from bkaccount.constants import (USERNAME_CHECK_PATTERN, CHNAME_CHECK_PATTERN,
@@ -167,6 +170,38 @@ class ImportUserForm(forms.Form):
 
 
 
+def _rbac_user_disabled(username):
+    """本地口令通过后，再问一次 rbac 该账号是否被禁用。
+
+    🔴 登录服务的本地登录（auth_type=1）只校验 login 库里的口令，
+       完全不看 rbac 的 is_activate —— 后台点了"禁用"，用户照样能登录拿 token。
+       rbac 才是账号状态的权威来源，这里补一次查询。
+
+    用 rbac 的 user_status 专用接口，而不是 get_all_user：
+    后者对禁用用户返回「token认证失败」，分不清禁用和鉴权故障。
+    查询失败（网络/rbac 抖动）按"不拦截"处理，避免全员登不进来。
+    """
+    try:
+        url = "{}://{}/api/c/compapi/rbac/user_status/".format(
+            settings.HTTP_SCHEMA, settings.PAAS_INNER_DOMAIN)
+        # 🔴 必须显式传 bk_username：ESB 用它确定「调用者」，rbac 的中间件再拿 operator
+        #    去查调用者是否可用（is_activate）。不传时 ESB 会把 username（也就是被查询的
+        #    目标账号）当成调用者 —— 一查禁用账号就 40100「token认证失败」，守卫恒为 False。
+        #    与 opsany_user_auth.py 的调用保持一致（那里也是固定 bk_username=admin）。
+        res = requests.get(url, params={
+            "bk_app_code": "rbac",
+            "bk_app_secret": settings.RBAC_APP_SECRET,
+            "bk_username": "admin",
+            "username": username,
+        }, timeout=5, verify=False)
+        data = res.json().get("data") or {}
+        if data.get("exists") and data.get("is_activate") is False:
+            return True
+    except Exception:
+        return False
+    return False
+
+
 class AuthenticationAndRegisterForm(AuthenticationForm):
     # geetest_challenge = forms.CharField(error_messages={
     #     "required": "必须通过验证"
@@ -185,3 +220,10 @@ class AuthenticationAndRegisterForm(AuthenticationForm):
         ),
         'inactive': _("该账号已禁用."),
     }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        username = self.cleaned_data.get("username")
+        if username and _rbac_user_disabled(username):
+            raise ValidationError(self.error_messages["inactive"], code="inactive")
+        return cleaned_data

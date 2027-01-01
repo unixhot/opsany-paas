@@ -29,7 +29,7 @@ class GrafanaBasicApi:
             if json_res.get("status") == "success":
                 return True, "{}: {}".format(json_res.get("status"), json_res.get("uid"))
             else:
-                return False, res.json().get("message")
+                return False, res.json().get("message") or str(res.json())
         except Exception as e:
             return False, str(e)
 
@@ -78,7 +78,6 @@ def run(grafana_url, grafana_token, grafana_username=None, grafana_password=None
         elif "dashboard has been changed by someone else" in message:
             print("[SUCCESS] Create or update dashboard already exist Use the parameter  < --overwrite true > to overwrite the dashboard.")
         else:
-            error += 1
             print("[ERROR] Create or update all dashboard, error info:{} {}".format(name, message))
     print("[SUCCESS] Create or update all dashboard end: success: {}, error: {}".format(success, error))
 

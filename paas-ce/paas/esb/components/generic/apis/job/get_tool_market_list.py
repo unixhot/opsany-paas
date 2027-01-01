@@ -12,6 +12,8 @@ class GetToolMarketList(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取工具市场中的作业或脚本") }}
+
     ### 功能描述
 
     获取工具市场中的作业或脚本
@@ -33,7 +35,13 @@ class GetToolMarketList(Component):
     | script_type     | str    |  否  | 脚本类型(脚本参数)： sh, py, ps1, bat|
     | search_type     | str    |  否  | 搜索 |
     | search_data     | str    |  否  | 搜索 |
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/job/get_tool_market_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&id=1&job_id=1&script_id=1&script_name=xxx&create_user=xxx&visible=xxx&script_type=xxx&search_type=xxx&search_data=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -44,6 +52,13 @@ class GetToolMarketList(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/job/get_tool_market_list/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&id=1&job_id=1&script_id=1&script_name=xxx&create_user=xxx&visible=xxx&script_type=xxx&search_type=xxx&search_data=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

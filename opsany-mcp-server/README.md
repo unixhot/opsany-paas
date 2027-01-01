@@ -18,7 +18,7 @@ OpsAny MCP Server 提供了以下功能平台的 API 工具，按平台分类如
 - **opsany_cmdb_create_model_fields**: 资源平台，创建资源模型属性(字段)，仅支持创建普通字段。
 - **opsany_cmdb_update_model_field**: 资源平台，修改资源模型属性(字段)，支持修改名称分组和是否内置。
 - **opsany_cmdb_delete_model_field**: 资源平台，删除资源模型字段，谨慎删除，删除后该模型当前字段数据也会被清空！
-- **opsany_cmdb_get_resource_link_inst_count**: 资源平台，获取某一资源的所有关联关系数据字段和实例总数，包括从属关系(is_relationship_field=1)和关联关系(is_relationship_field=2)！
+- **opsany_cmdb_get_resource_link_inst_fields_and_count**: 资源平台，获取某一资源的所有关联关系字段和实例总数，包括从属关系上下级关系(is_relationship_field=1, 父模型数据和子模型数据)和关联关系(is_relationship_field=2)！
 - **opsany_cmdb_get_resource_link_inst_list**: 资源平台，获取资源仓库某一数据的指定关联关系字段数据列表。
 - **opsany_cmdb_get_can_add_link_inst_list**: 资源平台，添加资源的关联关系数据时，拉取指定关联关系字段的待添加数据列表(拉取关联关系对端模型数据，已过滤添加过的数据)。
 - **opsany_cmdb_resource_add_link_inst**: 资源平台，资源仓库给指定数据添加关联关系数据。
@@ -26,6 +26,14 @@ OpsAny MCP Server 提供了以下功能平台的 API 工具，按平台分类如
 - **opsany_cmdb_create_resource**: 资源平台，资源仓库新建数据，需要获取该模型字段后整理数据, 创建普通字段需要将字段数据写入data。
 - **opsany_cmdb_update_resource**: 资源平台，资源仓库修改数据，需要获取该模型字段后整理数据，修改普通字段需要将字段数据写入data！
 - **opsany_cmdb_delete_resource**: 资源平台，资源仓库删除数据，需要传入资源ID。
+- **opsany_cmdb_resource_auth_get**: 资源平台，获取资源授权策略，给普通用户授权各个模型资源,如物理机 云主机 应用, 根据字段条件匹配等, 仅支持管理员操作。
+- **opsany_cmdb_resource_auth_create**: 资源平台，创建资源授权策略，给普通用户授权各个模型资源,如物理机 云主机 应用, 根据字段条件匹配等, 仅支持管理员操作。
+- **opsany_cmdb_resource_auth_update**: 资源平台，修改资源授权策略，根据字段条件匹配各类模型资源,如物理机 云主机 应用, 仅支持管理员操作。
+- **opsany_cmdb_resource_auth_delete**: 资源平台，删除资源授权策略，根据字段条件匹配各类模型资源 如物理机 云主机 应用等, 仅支持管理员操作。
+- **opsany_cmdb_resource_auth_bind_user**: 资源平台，资源授权策略绑定普通用户，给普通用户授权各个模型资源, 仅支持管理员操作。
+- **opsany_cmdb_resource_auth_user_bind_get**: 资源平台，获取用户或用户组下绑定的权限策略, 仅支持管理员操作。
+- **opsany_cmdb_resource_auth_user_bind**: 资源平台，普通用户绑定资源授权策略，给普通用户授权各个模型资源, 仅支持管理员操作。
+- **opsany_cmdb_resource_auth_user_unbind**: 资源平台，普通用户解绑资源授权策略, 仅支持管理员操作！
 
 ### RBAC（统一权限平台）
 - **opsany_rbac_get_or_search_all_user**: 统一权限平台，获取平台全部用户信息，仅支持管理员用户查看，普通用户可能会返回没有操作权限；支持用户名精准查找，中文名精准查找，用户名模糊搜索，中文名称模糊搜索，中文名或用户名联合模糊搜索，支持扩展字段，包括部门用户认证来源等全部字段，使用 all。
@@ -39,7 +47,7 @@ OpsAny MCP Server 提供了以下功能平台的 API 工具，按平台分类如
 
 ### Workbench（工作台/ITSM）
 - **opsany_workbench_work_order_inst**: 工作台，ITSM平台，获取全部工单，待办工单，我的已办工单，我提交的工单！
-- **opsany_workbench_work_order_folder**: 工作台，ITSM平台，获取全部服务分类，用来搜索指定分类下的工单！
+- **opsany_workbench_work_order_folder**: 工作台，ITSM平台，获取全部服务分类，用来搜索指定分类下的工单！**（后端已实现，当前未注册到工具列表，暂不可用；按分类过滤请用 `opsany_workbench_work_order_temp` 的 `folder_id` 参数）**
 - **opsany_workbench_work_order_temp**: 工作台，ITSM平台，获取全部服务目录，包含全部服务，用来提单使用，会拉取授权的全部服务和服务相关字段！
 - **opsany_workbench_work_order_submit**: 工作台，ITSM平台，提单，根据opsany_workbench_work_order_temp拉取到的服务id和表单字段(field_list)提单！
 
@@ -49,7 +57,7 @@ OpsAny MCP Server 提供了以下功能平台的 API 工具，按平台分类如
 - **opsany_job_get_script_list**: 作业平台 获取作业平台脚本列表，该脚本执行需要脚本ID执行主机等参数！
 - **opsany_job_run_job_by_id**: 作业平台 根据作业ID执行作业， 返回的为任务ID, 可以根据任务ID获取执行结果, 根据返回的字段flag判断是否执行完成 True: 完成 False: 未完成。
 - **opsany_job_run_script_by_id**: 作业平台 根据脚本ID执行脚本， 返回的为任务ID, 可以根据任务ID获取执行结果！
-- **opsany_job_run_script_by_script**: 作业平台 输入脚本内容和主机信息执行脚本，返回任务ID，可根据任务ID获取执行结果！
+- **opsany_job_run_script_by_script**: 作业平台 输入脚本内容和主机信息执行脚本，返回任务ID，可根据任务ID获取执行结果！**（后端已实现，当前未注册到工具列表，暂不可用；请改用 `opsany_job_create_script_library` + `opsany_job_run_script_by_id`）**
 - **opsany_job_create_script_library**: 作业平台，创建脚本到脚本仓库，仅支持创建私有脚本！
 - **opsany_job_get_run_result_by_log_id**: 作业平台 获取执行的作业或脚本结果， 根据返回的任务ID获取！
 
@@ -62,6 +70,15 @@ OpsAny MCP Server 提供了以下功能平台的 API 工具，按平台分类如
 - **opsany_control_get_dashboard_list**: 管控平台 获取管控平台监控大屏列表，纳管主机添加监控插件时使用，根据标签判断 将主机使用该插件监控，可在应用监控平台查看。
 - **opsany_control_get_zabbix_temp_list**: 管控平台 获取管控平台Zabbix监控模板列表，纳管主机添加Zabbix监控插件时使用。
 - **opsany_control_create_host**: 管控平台 添加纳管主机，需要输入主机唯一标识， 主机IP,主机端口，系统用户，需要选择控制器，选择操作系统，管控方式，分组主机类型等，也可以添加Zabbix监控插件或Prometheus监控插件，需要传入指定参数。
+- **opsany_control_get_ip_manager_group**: 管控平台 IP地址管理，获取IP地址管理分组（树结构/扁平列表/分组详情），创建或修改子网前需要先获取分组ID，建议传 flat=true 获取带全路径名称的扁平列表。
+- **opsany_control_get_ip_manager_options**: 管控平台 IP地址管理，获取创建/修改子网所需的基础数据（子网掩码列表、分组列表、扫描状态/IP状态/添加方式枚举），**仅支持 C 类网段**，控制器列表请使用 opsany_control_get_controller_list 获取。
+- **opsany_control_get_ip_manager_subnet**: 管控平台 IP地址管理，获取子网列表或子网详情（传 id）。
+- **opsany_control_create_ip_manager_subnet**: 管控平台 IP地址管理，创建子网。
+- **opsany_control_update_ip_manager_subnet**: 管控平台 IP地址管理，修改子网。
+- **opsany_control_delete_ip_manager_subnet**: 管控平台 IP地址管理，删除子网（支持批量删除，子网下的IP地址会一并删除）。
+- **opsany_control_scan_ip_manager_subnet**: 管控平台 IP地址管理，发起或停止子网扫描。
+- **opsany_control_get_ip_manager_subnet_scan**: 管控平台 IP地址管理，获取子网扫描状态与扫描结果统计（IP总数、已使用、可用、未扫描等）。
+- **opsany_control_get_ip_manager_address**: 管控平台 IP地址管理，获取指定子网下的IP地址列表或IP地址详情（传 id）。
 
 ### Event（事件中心）
 - **opsany_event_alert_info**: 事件中心，获取事件中心我的告警和全部告警，可获取到待处理、处理中、已关闭告警；包括Prometheus(应用监控)，Zabbix(基础监控)纳管和监控的实例和第三方接入的告警！
@@ -179,20 +196,21 @@ python server.py --host 0.0.0.0 --port 8020
 
 ---
 
-#### 1.4 获取资源关联关系实例总数
-**接口名称**：`opsany_cmdb_get_resource_link_inst_count`
-**功能描述**：获取某一资源的所有关联关系数据字段和实例总数，包括从属关系（`is_relationship_field=1`）和关联关系（`is_relationship_field=2`）。
+#### 1.4 获取资源关联关系字段与实例总数
+**接口名称**：`opsany_cmdb_get_resource_link_inst_fields_and_count`
+**功能描述**：获取某一资源的所有关联关系字段和实例总数，包括从属关系上下级关系（`is_relationship_field=1`，父模型数据与子模型数据）和关联关系（`is_relationship_field=2`）。支持查询某一实例下的子数据，如查询可用区 A 下有哪些资源、机柜 rack1 下有多少物理机、集群 cluster1 有多少节点。
 **请求参数**：
 
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | **code** | Integer | **是** | - | 资源 ID。 |
-| **field_code** | String | **是** | - | 关联关系字段（需为 `is_relationship_field=2` 的字段）。 |
 | **current** | Integer | 否 | `1` | 页码，打开第几页。 |
 | **pageSize** | Integer | 否 | `20` | 页数，每页多少条。 |
-| **search_type** | Integer | 否 | - | 搜索字段。 |
-| **search_data** | Integer | 否 | - | 搜索数据。 |
+| **search_type** | String | 否 | - | 搜索字段。 |
+| **search_data** | String | 否 | - | 搜索数据。 |
 | **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+**返回说明**：返回中文表头的 `columns` + `rows` 结构，按三类分组：`parent`（从属关系父模型实例数据）、`link`（关联关系实例数据）、`children`（从属关系子模型实例数据），每项含字段标识、名称、类型与实例数量 `count`。
 
 ---
 
@@ -210,6 +228,7 @@ python server.py --host 0.0.0.0 --port 8020
 | **search_type** | Integer | 否 | - | 搜索字段。 |
 | **search_data** | Integer | 否 | - | 搜索数据。 |
 | **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+| **search** | String | 否 | - | 搜索关键词（可选），按关联实例名称模糊搜索。 |
 
 ---
 
@@ -227,6 +246,7 @@ python server.py --host 0.0.0.0 --port 8020
 | **search_type** | Integer | 否 | - | 搜索字段。 |
 | **search_data** | Integer | 否 | - | 搜索数据。 |
 | **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+| **search** | String | 否 | - | 搜索关键词（可选），按待添加实例名称模糊搜索。 |
 
 ---
 
@@ -255,7 +275,7 @@ python server.py --host 0.0.0.0 --port 8020
 | **code** | Integer | **是** | - | 资源 ID。 |
 | **model_code** | String | **是** | - | 资源类型。 |
 | **field_code** | String | **是** | - | 关联关系字段（需为 `is_relationship_field=2` 的字段）。 |
-| **target_code** | Array | **是** | - | 目标实例 ID 列表，例如 `[10, 11, 12]`。 |
+| **target_code_list** | Array | **是** | - | 目标实例 ID 列表，例如 `[10, 11, 12]`。（旧名 `target_code` 仍兼容，建议用 `target_code_list`。） |
 | **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
 
 
@@ -347,8 +367,8 @@ python server.py --host 0.0.0.0 --port 8020
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | **code** | String | **是** | - | 模型 code（模型唯一标识）。 |
-| **name** | String | **是** | - | 模型名称。 |
-| **model_group** | String | **是** | - | 模型分组 code（通过 `opsany_cmdb_get_model_group` 获取）。 |
+| **name** | String | 否 | - | 模型名称。 |
+| **model_group** | String | 否 | - | 模型分组 code（通过 `opsany_cmdb_get_model_group` 获取）。 |
 | **built_in** | Boolean | 否 | `false` | 是否为内置模型。 |
 | **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间（秒）。 |
 
@@ -418,6 +438,155 @@ python server.py --host 0.0.0.0 --port 8020
 
 ---
 
+### 1.20 获取资源授权策略
+**接口名称**：`opsany_cmdb_resource_auth_get`  
+**功能描述**：资源平台，获取资源授权策略，给普通用户授权各个模型资源（如物理机、云主机、应用），根据字段条件匹配等，仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **unique** | String | 否 | - | 授权唯一标识（获取单条授权）。 |
+| **bind_user** | String | 否 | - | 是否写到授权用户用户组（获取单条授权）。 |
+| **current** | Integer | 否 | `1` | 页码，打开第几页。 |
+| **pageSize** | Integer | 否 | `20` | 页数，每页多少条。 |
+| **search_type** | String | 否 | - | 搜索字段。 |
+| **search_data** | String | 否 | - | 搜索数据。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+---
+
+### 1.21 创建资源授权策略
+**接口名称**：`opsany_cmdb_resource_auth_create`  
+**功能描述**：资源平台，创建资源授权策略，给普通用户授权各个模型资源（如物理机、云主机、应用），根据字段条件匹配等，仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **name** | String | **是** | - | 资源授权名称。 |
+| **describe** | String | 否 | `""` | 资源授权描述。 |
+| **models** | Array[Object] | **是** | - | 模型资源授权详情列表，每个元素对应一个模型的授权规则。详见下方 **models 对象结构**。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+**models 对象结构**：
+
+| 字段名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **model_code** | String | **是** | - | 模型代码，例如 `APPLICATION`、`PHYSICAL_MACHINE` 等。 |
+| **model_operation_auth** | Object | 否 | `{}` | 模型操作权限（通常为空对象）。 |
+| **instance_auth** | Object | **是** | - | 实例授权规则，包含 `auth_type`、`operations` 和 `auth_rule_groups`。 |
+
+**instance_auth 对象结构**：
+
+| 字段名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **auth_type** | String | **是** | - | 授权类型，`"1"` 表示全部，`"2"` 表示自定义。 |
+| **operations** | Array[String] | **是** | - | 允许的操作列表，可选值：`read`、`create`、`update`、`delete`、`relationship`、`operation`。 |
+| **auth_rule_groups** | Array[Object] | 条件必填 | - | 规则组列表，组间关系由 `group_relationship` 定义（`"1"`=AND，`"2"`=OR）。当 `auth_type="1"` 时可为空。 |
+
+**auth_rule_groups 对象结构**：
+
+| 字段名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **group_relationship** | String | **是** | - | 组内字段条件关系，`"1"`=AND，`"2"`=OR。 |
+| **field_relationship** | String | **是** | - | 字段关系，通常与 `group_relationship` 相同。 |
+| **rules** | Array[Object] | **是** | - | 具体字段条件列表，每个条件包含 `field_code`、`condition`、`value`。 |
+
+**rules 对象结构**：
+
+| 字段名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **field_code** | String | **是** | - | 字段名称。 |
+| **condition** | String | **是** | - | 比较条件，`"1"` 等于，`"2"` 不等于（`__ne`），`"3"` 存在（`__in`），`"4"` 不存在（`__nin`）。 |
+| **value** | String | **是** | - | 条件匹配的值。 |
+
+---
+
+### 1.22 更新资源授权策略
+**接口名称**：`opsany_cmdb_resource_auth_update`  
+**功能描述**：资源平台，更新资源授权策略，根据字段条件匹配各类模型资源（如物理机、云主机、应用），仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **unique** | String | **是** | - | 授权唯一标识（修改单条授权）。 |
+| **name** | String | **是** | - | 资源授权名称。 |
+| **describe** | String | **是** | `""` | 资源授权描述。 |
+| **models** | Array[Object] | **是** | - | 模型资源授权详情列表，结构同创建接口中的 `models`。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+---
+
+### 1.23 删除资源授权策略
+**接口名称**：`opsany_cmdb_resource_auth_delete`  
+**功能描述**：资源平台，删除资源授权策略，根据字段条件匹配各类模型资源（如物理机、云主机、应用），仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **unique** | String | **是** | - | 授权唯一标识（删除单条授权）。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+---
+
+### 1.24 资源授权策略绑定用户
+**接口名称**：`opsany_cmdb_resource_auth_bind_user`  
+**功能描述**：资源平台，资源授权策略绑定普通用户，给普通用户授权各个模型资源，仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **unique** | String | **是** | - | 授权唯一标识。 |
+| **user_list** | Array[String] | 否 | - | 用户列表，如 `["demo", "test01"]`。 |
+| **group_list** | Array[String] | 否 | - | 分组ID列表，如 `["1", "2"]`。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+---
+
+### 1.25 获取用户或用户组绑定的权限策略
+**接口名称**：`opsany_cmdb_resource_auth_user_bind_get`  
+**功能描述**：资源平台，获取用户或用户组下绑定的权限策略，仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **username** | String | 否 | - | 用户名。 |
+| **rbac_group_id** | String | 否 | - | 用户组ID。 |
+| **current** | Integer | 否 | `1` | 页码，打开第几页。 |
+| **pageSize** | Integer | 否 | `20` | 页数，每页多少条。 |
+| **search_type** | String | 否 | - | 搜索字段。 |
+| **search_data** | String | 否 | - | 搜索数据。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+---
+
+### 1.26 普通用户绑定资源授权策略
+**接口名称**：`opsany_cmdb_resource_auth_user_bind`  
+**功能描述**：资源平台，普通用户绑定资源授权策略，给普通用户授权各个模型资源，仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **username** | String | 否 | - | 用户名。 |
+| **rbac_group_id** | String | 否 | - | 用户组ID。 |
+| **auth_list** | Array | **是** | - | 授权策略列表（具体类型未定义，按实际传入）。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+---
+
+### 1.27 普通用户解绑资源授权策略
+**接口名称**：`opsany_cmdb_resource_auth_user_unbind`  
+**功能描述**：资源平台，普通用户解绑资源授权策略，仅支持管理员操作！  
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **username** | String | 否 | - | 用户名。 |
+| **rbac_group_id** | String | 否 | - | 用户组ID。 |
+| **auth_list** | Array | **是** | - | 授权策略列表（具体类型未定义，按实际传入）。 |
+| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+
+---
+
 
 ### 2. RBAC（统一权限）接口
 
@@ -435,6 +604,7 @@ python server.py --host 0.0.0.0 --port 8020
 | **search_username_or_chname** | String | 否 | - | 中文名或用户名联合模糊搜索。 |
 | **extend** | String | 否 | `all` | 扩展字段，包括部门用户认证来源等全部字段。 |
 | **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间（秒）。 |
+| **limit** | Integer | 否 | `100` | 返回用户数量上限，默认 100（全平台用户较多建议分页/限制）。 |
 
 #### 2.2 获取当前用户信息
 **接口名称**：`opsany_rbac_get_my_user_info`
@@ -501,12 +671,13 @@ python server.py --host 0.0.0.0 --port 8020
 
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| **page** | String | 否 | - | 页码。 |
-| **pageSize** | String | 否 | - | 每页条数。 |
+| **page** | Integer | 否 | `1` | 页码，打开第几页。 |
+| **page_size** | Integer | 否 | `50` | 每页条数。 |
+| **pageSize** | Integer | 否 | - | 同 `page_size` 的兼容写法，二者取其一即可。 |
 | **host_name** | String | 否 | - | 主机唯一标识/实例名称模糊搜索。 |
 | **name** | String | 否 | - | 告警名称模糊搜索。 |
 | **severity** | String | 否 | - | 告警级别：`0`(未分类) `1`(信息) `2`(警告) `3`(一般严重) `4`(严重) `5`(灾难)。 |
-| **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间（秒）。 |
+| **tool_timeout** | Integer | 否 | `120` | 工具请求超时时间（秒）。该接口聚合全部告警，后端较慢（实测 2~30s 波动），调小容易超时失败。 |
 
 ---
 
@@ -525,6 +696,17 @@ python server.py --host 0.0.0.0 --port 8020
 | **order_by** | String | 否 | - | 排序字段。 |
 | **status** | String | 否 | - | 工单状态：`0`(进行中) `1`(已结束)。 |
 | **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间（秒）。 |
+| **data_type** | String | 否 | `page` | 是否分页，默认 page（分页返回）。 |
+| **order_type** | String | 否 | - | 工单类型筛选 |
+| **create_min_time** | String | 否 | - | 提单时间下限，如 2026-09-01 00:00:00 |
+| **create_max_time** | String | 否 | - | 提单时间上限，如 2026-09-19 23:59:59 |
+| **number** | String | 否 | - | 工单编号，精确筛选 |
+| **title** | String | 否 | - | 工单标题，模糊筛选 |
+| **score** | String | 否 | - | 工单评价打分筛选 |
+| **contents** | String | 否 | - | 工单评价内容筛选 |
+| **follow** | String | 否 | - | 是否只取我跟踪的工单 |
+| **search_type** | String | 否 | - | 通用搜索字段 |
+| **search_data** | String | 否 | - | 通用搜索数据，与 search_type 同时使用 |
 
 
 #### 4.2 获取服务分类
@@ -584,6 +766,10 @@ python server.py --host 0.0.0.0 --port 8020
 | **job_id** | Integer | 否 | - | 查询特定作业详情。 |
 | **script_id** | Integer | 否 | - | 查询特定脚本详情。 |
 | **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间（秒）。 |
+| **visible** | String | 否 | - | 可见范围筛选：1 私有, 2 公开。 |
+| **script_type** | String | 否 | - | 脚本类型筛选：sh / py / ps1 / bat。 |
+| **search_type** | String | 否 | - | 通用搜索字段 |
+| **search_data** | String | 否 | - | 通用搜索数据，与 search_type 同时使用 |
 
 #### 5.2 获取作业列表
 **接口名称**：`opsany_job_get_job_list`
@@ -596,6 +782,7 @@ python server.py --host 0.0.0.0 --port 8020
 | **create_user** | String | 否 | - | 创建人模糊搜索。 |
 | **job_id** | Integer | 否 | - | 查询特定作业详情。 |
 | **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间（秒）。 |
+| **visible** | String | 否 | - | 可见范围筛选：1 私有, 2 公开。 |
 
 #### 5.3 获取脚本列表
 **接口名称**：`opsany_job_get_script_list`
@@ -608,6 +795,10 @@ python server.py --host 0.0.0.0 --port 8020
 | **create_user** | String | 否 | - | 创建人模糊搜索。 |
 | **script_id** | Integer | 否 | - | 查询特定脚本详情。 |
 | **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间（秒）。 |
+| **visible** | String | 否 | - | 可见范围筛选：1 私有, 2 公开。 |
+| **script_type** | String | 否 | - | 脚本类型筛选：sh / py / ps1 / bat。 |
+| **search_type** | String | 否 | - | 通用搜索字段 |
+| **search_data** | String | 否 | - | 通用搜索数据，与 search_type 同时使用 |
 
 #### 5.4 根据 ID 执行作业
 **接口名称**：`opsany_job_run_job_by_id`
@@ -673,10 +864,11 @@ python server.py --host 0.0.0.0 --port 8020
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | **script_type** | Integer | 否 | - | 脚本类型。 |
-| **script_name** | String | 否 | - | 脚本名称。 |
+| **script_name** | String | **是** | - | 脚本名称。 |
 | **version_remarks** | String | 否 | - | 版本备注。 |
-| **script** | String | 否 | - | 脚本内容。 |
+| **script** | String | **是** | - | 脚本内容。 |
 | **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间（秒）。 |
+| **visible** | String | 否 | `1` | 可见范围：1 私有（默认）, 2 公开。 |
 
 ---
 
@@ -702,6 +894,8 @@ python server.py --host 0.0.0.0 --port 8020
 | **system_type** | String | 否 | - | 根据主机系统类型查询，Linux 或 Windows。 |
 | **host_type** | String | 否 | - | 根据主机类型查询，支持 SERVER, CLOUD_SERVER, VIRTUAL_SERVER，多个使用逗号隔开。 |
 | **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+| **group_type** | Integer | 否 | - | 主机分组ID（数字），仅返回该分组下的纳管主机；分组ID取自 opsany_control_get_host_group_list 的 code 字段。 |
+| **group_level** | Integer | 否 | - | 获取主机分组的深度（层级），如 2 表示取两层分组。 |
 
 ---
 
@@ -726,6 +920,8 @@ python server.py --host 0.0.0.0 --port 8020
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | **tool_timeout** | Integer | 否 | 10 | 工具请求超时时间。 |
+| **name** | String | 否 | - | 根据分组名称搜索，返回该分组及其子分组。 |
+| **id** | Integer | 否 | - | 根据分组ID获取分组详情，返回该分组及其子分组。 |
 
 ---
 
@@ -737,6 +933,8 @@ python server.py --host 0.0.0.0 --port 8020
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | **tool_timeout** | Integer | 否 | 10 | 工具请求超时时间。 |
+| **name** | String | 否 | - | 根据Zabbix实例名称搜索。 |
+| **id** | Integer | 否 | - | 根据Zabbix实例ID获取实例详情。 |
 
 ---
 
@@ -758,7 +956,7 @@ python server.py --host 0.0.0.0 --port 8020
 
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| **dashboard_type** | String | **是** | - | 大屏类型，必填：Prometheus 或 Zabbix。 |
+| **dashboard_type** | String | 否 | - | 大屏类型，必填：Prometheus 或 Zabbix。 |
 | **tool_timeout** | Integer | 否 | 10 | 工具请求超时时间。 |
 
 ---
@@ -822,6 +1020,161 @@ python server.py --host 0.0.0.0 --port 8020
     *   `is_bastion_group` (Boolean): 是否同步分组到堡垒机。
     *   `reinstall_zabbix_agent` (Boolean): 是否自动安装 Zabbix 插件。
     *   `reinstall_prom_exporter` (Boolean): 是否自动安装 Prometheus 插件。
+
+---
+
+#### 6.9 获取IP地址管理分组
+**接口名称**：`opsany_control_get_ip_manager_group`
+**功能描述**：获取 IP 地址管理分组（树结构 / 扁平列表 / 分组详情），创建或修改子网前需要先获取分组 ID。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **id** | Integer | 否 | - | 分组 ID，传入则返回该分组详情。 |
+| **flat** | Boolean | 否 | false | 是否返回扁平列表，`true` 返回带全路径名称的扁平结构，否则返回树结构。 |
+| **search_data** | String | 否 | - | 按分组全路径名称模糊筛选，传入时自动按扁平列表返回。 |
+| **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+
+> 返回树结构时保持原始嵌套结构（含 children）；返回扁平列表/详情时转换为中文表头表格。
+
+---
+
+#### 6.10 获取子网基础数据
+**接口名称**：`opsany_control_get_ip_manager_options`
+**功能描述**：获取创建/修改子网所需的基础数据：子网掩码列表、默认掩码、默认扫描超时时间、分组列表、扫描状态枚举、IP 状态枚举、添加方式枚举。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **ip_type** | String | 否 | `C` | 子网掩码类型，**仅支持 `C`**（C 类网段，掩码位 24~31），传 `B` / `all` 等其他值会报错。 |
+| **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+
+> **仅支持 C 类网段**：B 类网段（掩码 16~23）单网段可达 255*255=65534 个地址，扫描耗时长且结果不便于展示，因此本接口只返回 C 类掩码（`255.255.255.0` ~ `255.255.255.254`）。
+> 控制器列表请使用 `opsany_control_get_controller_list`（get_controller_proxy 组件）获取。
+
+---
+
+#### 6.11 获取子网列表 / 详情
+**接口名称**：`opsany_control_get_ip_manager_subnet`
+**功能描述**：获取 IP 地址管理子网列表，或传入 `id` 获取指定子网详情。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **id** | Integer | 否 | - | 子网 ID，传入则返回该子网详情。 |
+| **ip_manager_group** | Integer | 否 | - | 分组 ID，返回该分组及子分组下的子网。 |
+| **controller** | Integer | 否 | - | 控制器 ID。 |
+| **scan_status** | String | 否 | - | 扫描状态：`not_scan` 未扫描、`scanning` 扫描中、`scanned` 已扫描、`scan_fail` 扫描失败。 |
+| **search_type** | String | 否 | name | 筛选字段，支持 `name`、`subnet_addr`、`description`、`vlan_name`、`location`。 |
+| **search_data** | String | 否 | - | 筛选数据，与 `search_type` 配合使用。 |
+| **current** | Integer | 否 | 1 | 页码。 |
+| **pageSize** | Integer | 否 | 10 | 每页条数，最大 1000。 |
+| **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+
+---
+
+#### 6.12 创建子网
+**接口名称**：`opsany_control_create_ip_manager_subnet`
+**功能描述**：创建 IP 地址管理子网，子网名称全局唯一，子网地址须为网络地址（主机位为 0）。**子网掩码仅支持 C 类网段（掩码位 24~31）**，B 类掩码（16~23）单网段地址数最多 65534 个，扫描耗时长且不便于展示，已不再支持。掩码列表可通过 `opsany_control_get_ip_manager_options` 获取。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **name** | String | **是** | - | 子网名称，全局唯一。 |
+| **subnet_addr** | String | **是** | - | 子网地址，支持 `192.168.1.0`、`192.168.1.0/24`、`"192.168.1.0 255.255.255.0"` 三种写法，须为网络地址。**地址中的掩码位仅支持 C 类（24~31）**，如 `/16` 会被拒绝。 |
+| **ip_manager_group** | Integer | **是** | - | 分组 ID，通过 `opsany_control_get_ip_manager_group` 获取。 |
+| **controller** | Integer | **是** | - | 控制器 ID，通过 `opsany_control_get_controller_list` 获取。 |
+| **subnet_mask** | String | 否 | 255.255.255.0 | 子网掩码，**仅支持 C 类网段**（掩码位 24~31，即 `255.255.255.0` ~ `255.255.255.254`），支持 `255.255.255.0` 或 `24` 两种写法。传 B 类掩码会返回错误。 |
+| **description** | String | 否 | - | 描述。 |
+| **vlan_name** | String | 否 | - | VLAN 名称。 |
+| **location** | String | 否 | - | 位置。 |
+| **add_type** | String | 否 | custom | 添加方式：`custom` 自定义添加、`csv` Excel 导入。 |
+| **timeout** | Integer | 否 | 300 | 扫描超时时间（秒），范围 1~86400。 |
+| **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+
+> MCP 侧会先本地校验掩码，非 C 类掩码直接返回错误、不发起请求；后端（`esb_views/ip_manager_views.py` 与 `ip_forms.py`）做同样的强校验，因此平台页面创建子网也仅支持 C 类掩码。
+
+---
+
+#### 6.13 修改子网
+**接口名称**：`opsany_control_update_ip_manager_subnet`
+**功能描述**：修改 IP 地址管理子网，需传入子网 ID 及完整的子网信息。**同样仅支持 C 类网段掩码（掩码位 24~31）**。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **id** | Integer | **是** | - | 子网ID，可在工具 opsany_control_get_ip_manager_subnet 中获取。 |
+| **name** | String | **是** | - | 子网名称，全局唯一。 |
+| **subnet_addr** | String | **是** | - | 子网地址，支持 192.168.1.0 、192.168.1.0/24 、"192.168.1.0 255.255.255.0" 三种写法，须为网络地址（主机位为0）。地址中的掩码位仅支持 C 类（24~31），如 /16 这类 B 类掩码已不支持。 |
+| **ip_manager_group** | Integer | **是** | - | 分组ID，可在工具 opsany_control_get_ip_manager_group 中获取。 |
+| **controller** | Integer | **是** | - | 控制器ID，可在工具 opsany_control_get_controller_list 中获取。 |
+| **subnet_mask** | String | 否 | - | 子网掩码，仅支持 C 类网段（掩码位 24~31，即 255.255.255.0 ~ 255.255.255.254），支持 255.255.255.0 或 24 两种写法，默认 255.255.255.0。B 类掩码（16~23）已不支持。 |
+| **description** | String | 否 | - | 描述。 |
+| **vlan_name** | String | 否 | - | VLAN名称。 |
+| **location** | String | 否 | - | 位置。 |
+| **add_type** | String | 否 | - | 添加方式：custom 自定义添加, csv Excel导入，默认 custom。 |
+| **timeout** | Integer | 否 | - | 扫描超时时间(秒)，范围 1~86400，默认 300。 |
+| **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间 |
+
+> 说明：ESB 通道对已注册通道仅放行 GET/POST 方法，本工具在调用侧以 POST 方式请求 `put_ip_manager_subnet` 组件，组件内部再以 PUT 请求管控平台后端，对使用者透明。
+
+---
+
+#### 6.14 删除子网
+**接口名称**：`opsany_control_delete_ip_manager_subnet`
+**功能描述**：删除 IP 地址管理子网，支持批量删除，子网下的 IP 地址会一并删除（请谨慎操作）。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **id** | Integer/String/Array | **是** | - | 子网 ID，支持单个 ID(`1`)、ID 列表(`[1,2]`)、逗号分隔字符串(`"1,2"`)。 |
+| **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+
+> 说明：同 6.13，调用侧以 POST 方式请求 `delete_ip_manager_subnet` 组件。
+
+---
+
+#### 6.15 发起 / 停止子网扫描
+**接口名称**：`opsany_control_scan_ip_manager_subnet`
+**功能描述**：发起子网扫描或停止正在进行的子网扫描。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **id** | Integer | **是** | - | 子网 ID。 |
+| **scan_type** | String | 否 | ip | 扫描类型：`ip` 发起扫描、`ip_stop` 停止扫描。 |
+| **tool_timeout** | Integer | 否 | 60 | 工具请求超时时间。 |
+
+---
+
+#### 6.16 获取子网扫描状态
+**接口名称**：`opsany_control_get_ip_manager_subnet_scan`
+**功能描述**：获取子网扫描状态与扫描结果统计（IP 总数、已使用、可用、未扫描数量等），可用于轮询扫描任务进度。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **id** | Integer | 否 | - | 子网 ID，与 `cache_key` 至少传一个。 |
+| **cache_key** | String | 否 | - | 扫描缓存 key（发起扫描接口返回），用于轮询任务状态。 |
+| **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+
+---
+
+#### 6.17 获取IP地址列表 / 详情
+**接口名称**：`opsany_control_get_ip_manager_address`
+**功能描述**：获取指定子网下的 IP 地址列表，或传入 `id` 获取 IP 地址详情。
+**请求参数**：
+
+| 参数名 | 类型 | 必填 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **id** | Integer | 否 | - | IP 地址 ID，传入则返回该 IP 地址详情。 |
+| **ip_manager** | Integer | 否 | - | 子网 ID，查询 IP 地址列表时必传。 |
+| **state** | String | 否 | - | IP 状态筛选：`Userd` 已使用、`Avacliable` 可用、`Notcsan` 未扫描。 |
+| **ip_address** | String | 否 | - | IP 地址模糊筛选。 |
+| **current** | Integer | 否 | 1 | 页码。 |
+| **pageSize** | Integer | 否 | 10 | 每页条数，最大 1000。 |
+| **tool_timeout** | Integer | 否 | 30 | 工具请求超时时间。 |
+
 ---
 
 
@@ -834,9 +1187,24 @@ python server.py --host 0.0.0.0 --port 8020
 
 | 参数名 | 类型 | 必填 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| **alert_type** | String | 否 | - | 告警类型：`node`(主机/组件告警)、`blackbox`(服务拨测告警)、`all`(全部告警)。 |
-| **severity** | String | 否 | - | 告警级别：`NotClassified`(未分类)、`Information`(信息)、`Warning`(警告)、`Average`(一般严重)、`High`(严重)、`Disaster`(灾难)。 |
-| **tool_timeout** | Integer | 否 | `60` | 工具请求超时时间，告警过多建议增加。 |
+| **alert_type** | String | 否 | `my_alert` | 告警范围：`my_alert`(分派给我的告警)、`all_alert`(全部告警)。 |
+| **tool_timeout** | Integer | 否 | `30` | 工具请求超时时间，告警过多建议增加。 |
+| **status** | String | 否 | `1` | 告警状态：1 待处理（默认）, 2 处理中, 3 已关闭。 |
+| **alert_source** | String | 否 | - | 告警来源：Prometheus, Zabbix, alert_service（第三方接入）。 |
+| **trigger_severity** | String | 否 | - | 告警级别：0 未分类, 1 信息, 2 警告, 3 一般严重, 4 严重, 5 灾难。 |
+| **code** | Integer | 否 | - | 告警code，来自返回结果 data.code。 |
+| **event_id** | String | 否 | - | 告警ID，精确查询某条告警。 |
+| **alert_subject** | String | 否 | - | 告警标题，模糊筛选。 |
+| **alert_message** | String | 否 | - | 告警内容，模糊筛选。 |
+| **hostname** | String | 否 | - | 告警唯一标识（主机/组件/服务拨测的唯一标识），来自返回结果 data.hostname。 |
+| **show_name** | String | 否 | - | 实例名称/可见名，来自返回结果 data.show_name。 |
+| **host_ip** | String | 否 | - | 实例IP。 |
+| **start** | String | 否 | - | 告警开始时间，如 2026-09-01 00:00:00。 |
+| **end** | String | 否 | - | 告警结束时间，如 2026-09-19 23:59:59。 |
+| **search_type** | String | 否 | - | 通用筛选字段。 |
+| **search_data** | String | 否 | - | 通用筛选数据，与 search_type 同时使用。 |
+| **current** | Integer | 否 | `1` | 当前页码，默认 1。 |
+| **pageSize** | Integer | 否 | `10` | 每页条数，默认 10。 |
 
 ---
 
@@ -1325,22 +1693,125 @@ Starting OpsAny MCP Server on 192.168.0.111:8020
 - 确认 OpsAny 平台地址可访问
 - 验证用户权限是否足够
 
+#### 握手成功但调用工具报 BrokenResourceError
+
+现象：SSE 连接建立、`initialize` 成功，随后 `tools/list` 直接抛
+`anyio.BrokenResourceError`，服务端日志里能看到一条
+`POST http%3A//127.0.0.1%3A8020/messages/?session_id=... 404 Not Found`。
+
+原因不在服务端，而是**本机设置了 `HTTP_PROXY` / `HTTPS_PROXY`**，httpx 默认
+`trust_env=True`，把发往 `127.0.0.1` 的请求也交给了代理；部分 MITM 代理在
+同一条 keep-alive 连接的第二个请求上会把 absolute-form 请求行的 URL 整体
+当作路径（`:` 被编码成 `%3A`），于是打到错误路径上 404。
+
+处理：把本地地址排除出代理。
+
+```bash
+export NO_PROXY="127.0.0.1,localhost,::1"      # Windows 同样设置 NO_PROXY 环境变量
+```
+
+`tests/test_mcp_protocol.py` 已在导入 httpx 前自动完成这一步，无需手工设置。
+
+#### SSE endpoint 事件与结尾斜杠
+
+`server.py` 里必须是 `SseServerTransport("/messages/")`（**结尾斜杠不可省**），
+并配合 `Mount("/messages", ...)`。SSE 握手时服务端会把该路径作为 `endpoint`
+事件下发给客户端，客户端再向它 POST 消息；若写成 `"/messages"`，
+`Mount` 对 `/messages?session_id=...` 会返回 307 跳到 `/messages/`，
+部分 MCP 客户端跟随重定向时会丢路径，导致握手后无法调用工具。
+
 #### 数据返回为空
 
-- 确认 OpsAny 平台中有相关资源数据
+- 确认 OpsAny 平台中有相关资源数据（例如该子网尚未扫描，IP 列表就是空的）
 - 检查搜索关键词是否正确
 - 尝试不使用搜索参数获取全部数据
 
+> 注意：查不到数据时工具返回的是 `{"success": false, "error": "获取当前资源数据为空", "data": ...}`。
+> 这是**查询成功但没有命中数据**，不是调用失败 —— 不要重试同一参数，
+> 应换条件或先确认平台侧是否真的没有数据。
+
+#### opsany_monitor_alert_info 报 "response time exceeds 30 seconds"
+
+完整报错：
+
+```
+Component request third-party system [control] interface [problem_info] error:
+Third-party system interface response time exceeds 30 seconds, please try again later
+or contact component developer to handle this
+```
+
+这**不是 MCP 侧的超时**，而是 ESB 组件访问管控平台 `problem_info` 接口时的
+30 秒硬限制。实测该接口耗时在 0.5s ~ 30s+ 之间剧烈波动（同一参数多次调用即可复现），
+告警量大时会稳定超过 30 秒。
+
+处理方向在平台侧，而不是调 MCP 参数：
+
+- 控制台排查管控平台 `problem_info` 接口的响应耗时（通常与纳管主机数、告警积压量正相关）
+- 减少无效告警（清理已关闭告警、收敛重复告警）以降低接口聚合耗时
+
+MCP 侧已把该工具的 `tool_timeout` 默认值放宽到 120 秒，这样后端若在 30~120 秒内返回，
+就能拿到真实结果；超过 30 秒由组件报错时，用户看到的也是这条**明确的组件错误**，
+而不是客户端模糊的 `Read timed out`。
+
+## 使用示例：IP 地址管理
+
+以"盘查某个网段的 IP 使用情况"为例，展示工具的串联用法。
+
+```
+1. 定位子网（或先取分组）
+   调用 opsany_control_get_ip_manager_group  参数 {"flat": true}
+      → 取到分组 ID 与全路径名称
+   调用 opsany_control_get_ip_manager_subnet 参数 {"ip_manager_group": <分组ID>, "pageSize": 50}
+      → 取到子网 ID
+
+2. 发起扫描
+   调用 opsany_control_scan_ip_manager_subnet 参数 {"id": <子网ID>, "scan_type": "ip"}
+
+3. 轮询扫描状态
+   调用 opsany_control_get_ip_manager_subnet_scan 参数 {"id": <子网ID>}
+      → 观察 scan_status，直到 scanning 变为 scanned
+
+4. 查看结果
+   调用 opsany_control_get_ip_manager_subnet_scan 参数 {"id": <子网ID>}
+      → 读取 IP 总数 / 已使用 / 可用 / 未扫描 统计
+   调用 opsany_control_get_ip_manager_address 参数 {"ip_manager": <子网ID>, "state": "Avacliable"}
+      → 查看可用 IP 明细
+```
+
+> 创建子网前必须准备 `ip_manager_group`（分组 ID）与 `controller`（控制器 ID）；子网名称全局唯一，`subnet_addr` 必须是网络地址（主机位为 0）。
+> 创建/修改子网的 `subnet_mask` **仅支持 C 类网段（掩码位 24~31）**，MCP 侧与后端均做校验，传 B 类掩码（如 `255.255.0.0`、`16` 或 `192.168.0.0/16`）会返回错误。
+> 修改子网需传完整信息（`id`、`name`、`subnet_addr`、`ip_manager_group`、`controller` 均必填）。
+> 删除子网是破坏性操作，会连带删除子网下的全部 IP 记录，执行前请确认。
+
 ## 开发
 
-项目结构：
+### ESB 组件调用约定（重要）
+
+OpsAny 的 ESB 通道机制决定了**已注册组件在调用侧只支持 GET（获取）与 POST（执行）两种请求方式**。使用 PUT / DELETE 直接访问组件路径会被 ESB 路由拦截，返回 `404 The content does not exist`。
+
+根因位置：`paas-ce/paas/esb/esb/channel/base.py` → `get_channel_by_path()`，其中对数据库通道放行的方法判断为 `if channel and method in ['GET', 'POST']`，非 GET/POST 会回落到硬编码的 `preset_channels`，最终 404。
+
+因此接入组件时遵循：
+
+- 组件本身保持原有命名（如 `put_ip_manager_subnet`、`delete_ip_manager_subnet`）不变。
+- MCP 调用侧统一使用 **POST** 请求该组件路径，由组件内部再去以 PUT / DELETE 访问管控平台后端，对使用者完全透明。
+- 代码中对应位置留有注释说明，避免后续误改回 PUT / DELETE。
+
+示例（`opsanymcp/api/control_api.py`）：
+
+```python
+# ESB 通道仅放行 GET/POST，put_ip_manager_subnet 需以 POST 方式请求该组件
+status, data, mess = self.call(fun_name, "POST", params={}, body=body, timeout=tool_timeout)
+```
+
+### 项目结构
 
 ```
 opsany-mcp-server/
 ├── opsanymcp/               # 核心模块
 │   ├── api/                 # API 接口
 │   │   ├── __init__.py
-│   │   ├── base_api.py      # API核心组件
+│   │   ├── base_api.py      # API核心组件（APIEndpoints 组件路径映射）
 │   │   ├── cmdb_api.py      # 资源平台API
 │   │   ├── control_api.py   # 管控平台API
 │   │   ├── event_api.py     # 事件中心API
@@ -1355,10 +1826,62 @@ opsany-mcp-server/
 │   └── libs.py              # 工具函数
 ├── config/                  # 配置文件
 │   └── config.yaml          # 配置文件
+├── docker/                  # 容器化相关配置
+├── tests/                   # 测试与自检脚本
+│   ├── audit_tools.py             # 静态自检：工具名/方法名/ESB 路径/参数声明 一致性
+│   ├── audit_docs.py              # 文档自检：README + Skill 文档 与 inputSchema 是否漂移
+│   ├── sync_docs.py               # 文档同步：按 inputSchema 补齐参数表（--check / --write）
+│   ├── test_tools_smoke.py        # 只读工具真实请求冒烟测试
+│   ├── test_mcp_protocol.py       # SSE + initialize + tools/list + tools/call 端到端
+│   ├── test_ip_manager_tools.py   # IP 地址管理工具专项测试
+│   └── test_result.log            # 测试执行日志
 ├── server.py                # MCP Server 主入口
-├── tool_list.py             # MCP 工具列表
+├── tool_list.py             # MCP 工具列表（inputSchema 定义）
 └── requirements.txt         # Python 依赖
 ```
+
+### 授权版本与工具数量
+
+服务启动时用配置里的账号调用 `opsany_rbac_auth_config` 探测平台授权类型，
+据此决定放行哪些工具（探测失败会按 30 秒退避重试，期间沿用 `config.yaml` 的 `licence`）：
+
+| licence | 放行工具数 | 说明 |
+| :--- | :--- | :--- |
+| `ce` | 60 | 基础模块（CMDB / RBAC / Monitor / Workbench / Job / Control） |
+| `se` | 63 | 追加 Prometheus / 知识库等 |
+| `ee` | 64 | 追加事件中心等 |
+
+> `/sse/tools` 会返回当前实例实际放行的工具列表，可用于核对探测结果。
+
+### 工具 / 方法 / ESB 路径 三处命名契约
+
+新增或改名一个工具时，**必须同时改三处**，漏一处只在运行期才报错：
+
+1. `tool_list.py` 里的工具名
+2. `opsanymcp/api/{系统}_api.py` 里的方法名
+3. `opsanymcp/api/base_api.py` 的 `APIEndpoints` 属性名
+
+原因是 `BaseObj.run` 用 `getattr(self, self.name)` 分发方法，方法内再用
+`inspect.currentframe().f_code.co_name` 反查函数名，最后 `getattr(APIEndpoints, fun_name)`
+取路径 —— 差一个字符就会命中「工具 xxx 中函数 API(APIEndpoints) 未定义」。
+
+跑一遍自检即可确认三处一致：
+
+```bash
+python tests/audit_tools.py --strict      # 五项全 0 才算通过
+python tests/audit_docs.py --strict       # 文档未跟上游时在此报出
+python tests/sync_docs.py --write         # 按 inputSchema 自动补齐文档参数表
+```
+
+`audit_tools.py` 的五项检查：
+
+| 项 | 含义 |
+| :--- | :--- |
+| A | 工具名 ↔ API 方法名 是否一一对应 |
+| B | 方法 ↔ `APIEndpoints` 里的 ESB 路径是否一一对应 |
+| C | `inputSchema.required` 是否引用了不存在的参数 |
+| D | 声明了但实现里从未使用的参数（`tool_timeout` 等透传项除外） |
+| E | 实现里用了但 Schema 未声明的参数（会导致模型无法传该参数） |
 
 ## 许可证
 

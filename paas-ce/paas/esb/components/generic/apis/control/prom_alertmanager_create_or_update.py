@@ -13,6 +13,8 @@ class PromAlertmanagerCreateOrUpdate(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("更新alertmanager配置-通知策略") }}
+
     ### 功能描述
 
     更新alertmanager配置-通知策略
@@ -57,6 +59,15 @@ class PromAlertmanagerCreateOrUpdate(Component):
     }
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/control/prom_alertmanager_create_or_update/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "prom_id": "xxx", "yml_str": "xxx", "yaml_dict": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

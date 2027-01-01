@@ -13,6 +13,8 @@ class GetAlarmRank(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取告警排名") }}
+
     ### 功能描述
 
     获取报警排名
@@ -33,7 +35,13 @@ class GetAlarmRank(Component):
     | severity | array | 否  | 分类搜索内容 |
 
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/get_alarm_rank/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&search_type=xxx&search_data=xxx&group_id=xxx&host_id=xxx&create_min_time=xxx&create_max_time=xxx&severity=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -44,6 +52,13 @@ class GetAlarmRank(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/get_alarm_rank/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&search_type=xxx&search_data=xxx&group_id=xxx&host_id=xxx&create_min_time=xxx&create_max_time=xxx&severity=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

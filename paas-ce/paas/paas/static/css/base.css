@@ -130,7 +130,7 @@ textarea {
 	overflow-y:auto
 }
 a {
-	color:#459ae9;
+	color:#0ba360;
 	text-decoration:none
 }
 a:hover {
@@ -1080,7 +1080,7 @@ button,input,select,textarea {
 }
 .title_tab .tab_nav.selected {
 	background:0;
-	border-bottom:3px solid #44b549
+	border-bottom:3px solid #0ba360
 }
 .tips_box {
 	padding:6px 15px;
@@ -1814,13 +1814,13 @@ button.btn {
 	color:#fff
 }
 .btn_primary {
-	background-color:#44b549;
-	background-image:-moz-linear-gradient(top,#44b549 0,#44b549 100%);
-	background-image:-webkit-gradient(linear,0 0,0 100%,from(#44b549),to(#44b549));
-	background-image:-webkit-linear-gradient(top,#44b549 0,#44b549 100%);
-	background-image:-o-linear-gradient(top,#44b549 0,#44b549 100%);
-	background-image:linear-gradient(to bottom,#44b549 0,#44b549 100%);
-	border-color:#44b549;
+	background-color:#0ba360;
+	background-image:-moz-linear-gradient(top,#0ba360 0,#0ba360 100%);
+	background-image:-webkit-gradient(linear,0 0,0 100%,from(#0ba360),to(#0ba360));
+	background-image:-webkit-linear-gradient(top,#0ba360 0,#0ba360 100%);
+	background-image:-o-linear-gradient(top,#0ba360 0,#0ba360 100%);
+	background-image:linear-gradient(to bottom,#0ba360 0,#0ba360 100%);
+	border-color:#0ba360;
 	color:#fff
 }
 .btn_primary button {
@@ -2411,7 +2411,7 @@ button.btn {
 	color:#8d8d8d
 }
 .page_nav a:hover {
-	color:#459ae9
+	color:#0ba360
 }
 .page_nav.title_bottom {
 	margin-top:0
@@ -2456,7 +2456,7 @@ button.btn {
 	color:#fff
 }
 .page_tips.success .inner {
-	background-color:#44b549
+	background-color:#0ba360
 }
 .page_tips.error .inner {
 	background-color:#eaa000
@@ -2585,7 +2585,7 @@ button.btn {
 	color:#8d8d8d
 }
 .faq .links_item a:hover {
-	color:#459ae9
+	color:#0ba360
 }
 .faq .links_item.no_extra {
 	padding-left:0
@@ -3187,11 +3187,11 @@ button.btn {
 	background-color:#f4f5f9
 }
 .menu_title.selected {
-	background-color:#44b549;
+	background-color:#0ba360;
 	color:#fff
 }
 .menu_title.selected:hover {
-	background-color:#44b549
+	background-color:#0ba360
 }
 .menu_title.selected a {
 	color:#fff
@@ -3250,7 +3250,7 @@ button.btn {
 	background-color:#f4f5f9
 }
 .menu_item.selected {
-	background-color:#44b549;
+	background-color:#0ba360;
 	color:#fff
 }
 .menu_item.selected a {
@@ -3287,7 +3287,7 @@ button.btn {
 	background-color:#f4f5f9
 }
 .menu_primary_item.selected {
-	background-color:#44b549
+	background-color:#0ba360
 }
 .menu_primary_item.selected .menu_primary_link {
 	color:#fff
@@ -4017,14 +4017,14 @@ body {
 .btn-black{background-color:#595b61}
 .btn-blue{background-color:#015991}
 .btn-red{background-color:#ee5315}
-.btn-green{background-color:#38be35}
-.btn-azure{background-color:#13b8d5}
+.btn-green{background-color:#0ba360}
+.btn-azure{background-color:#0ba360}
 .btn-purple{background-color:#7b4aa9}
 .btn:hover, .btn:focus{color:#fff;text-decoration:none;outline:0}
 .btn-black:hover{background-color:#4e5055}
 .btn-blue:hover{background-color:#015083}
 .btn-red:hover{background-color:#d3470f}
-.btn-green:hover{background-color:rgba(56,190,53,.8)}
+.btn-green:hover{background-color:rgba(11,163,96,.85)}
 .btn-azure:hover{background-color:rgba(19,184,213,.8)}
 .btn-purple:hover{background-color:rgba(123,74,169,.8)}
 .btn-min-w{min-width:30px}
@@ -4711,7 +4711,7 @@ color: #8d8d8d;
 .app_name{width: 135px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;padding-left:10px;line-height: 27px;}
 .back:hover{color:#85C3FF!important }
 .col_main {padding-bottom:40px;}
-#pro-test a{color: #459ae9;text-decoration: none;padding:0;}
+#pro-test a{color: #0ba360;text-decoration: none;padding:0;}
 #pro-test a:hover, #pro-test a:focus {color: #2a6496;}
 
 /*服务状态*/
@@ -4744,7 +4744,7 @@ color: #8d8d8d;
 	border-radius: 50%;
 }
 .service_status.running{
-	background: #44b549;
+	background: #0ba360;
 }
 .service_status.stop{
 	background: red;
@@ -4758,7 +4758,7 @@ color: #8d8d8d;
 	border-radius: 20px;
 }
 .btn.service_btn.primary{
-	background: #13b8d5;
+	background: #0ba360;
 }
 .btn.service_btn.info{
 	background: #fff;
@@ -4766,7 +4766,7 @@ color: #8d8d8d;
 	border: 1px solid #ddd;
 }
 .btn.service_btn.set{
-	background: #44b549;
+	background: #0ba360;
 }
 .btn.service_btn.unset{
 	background: #df5a5a ;
@@ -5000,7 +5000,7 @@ a.doc-url-btn{
 .env_introduce_box{margin: 0;  vertical-align: middle; font-size: 13px; line-height: 28px; color: #666; background: none; white-space: pre-wrap; word-wrap: break-word; white-space : normal ;  border-radius: 0; border-top: 0; display: block;}
 .env_introduce_box p:before{content: ' '; width:3px; border-radius: 50%; height: 3px; margin-right: 7px; display: inline-block; background: #999; vertical-align: middle;}
 .dev_env_table .env_useage{display: none;}
-.dev_env_opera{ font-size: 16px; margin-right: 12px; vertical-align: middle; color: #44b549;}
+.dev_env_opera{ font-size: 16px; margin-right: 12px; vertical-align: middle; color: #0ba360;}
 .dev_env_table input{display: inline-block; color: #333 !important;  height: 32px; box-shadow: none; transition: none; padding:3px;}
 .dev_env_table input:focus{border-color: #5bc0de; box-shadow: none;}
 .dev_env_table button{border: none; margin-right:5px; border-radius: 0; padding: 5px 10px; display: none;}

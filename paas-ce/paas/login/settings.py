@@ -32,3 +32,20 @@ except ImportError as e:
 for setting in dir(module):
     if setting == setting.upper():
         locals()[setting] = getattr(module, setting)
+
+
+# 生产环境禁止使用默认/占位 SECRET_KEY / ESB_TOKEN
+if not DEBUG:
+    _INSECURE_LOGIN_KEYS = {
+        'jO149njrTj4kEx6ZbUH8Zc53bfQJctINWaEzTWIsOoxSDNwK2I',
+        '__REPLACE_AT_INSTALL_LOGIN_SECRET_KEY__',
+    }
+    _INSECURE_ESB_TOKENS = {
+        '41f076b7-afce-46eb-9e85-dab245eb0931',
+        '__REPLACE_AT_INSTALL_ESB_TOKEN__',
+    }
+    if SECRET_KEY in _INSECURE_LOGIN_KEYS or ESB_TOKEN in _INSECURE_ESB_TOKENS:
+        raise RuntimeError(
+            'login SECRET_KEY / ESB_TOKEN is still a default/placeholder value. '
+            'Run the official installer or the security rotate tool before production startup.'
+        )

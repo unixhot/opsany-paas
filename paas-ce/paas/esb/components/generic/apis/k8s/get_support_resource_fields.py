@@ -12,6 +12,8 @@ class GetSupportResourceFields(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取资源的字段或相关依赖字段") }}
+
     ### 功能描述
 
     获取资源的字段或相关依赖字段
@@ -28,7 +30,13 @@ class GetSupportResourceFields(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/k8s/get_support_resource_fields/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&resource_tree=xxx&dependent_fields=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -44,6 +52,13 @@ class GetSupportResourceFields(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/k8s/get_support_resource_fields/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&resource_tree=xxx&dependent_fields=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

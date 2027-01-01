@@ -14,6 +14,8 @@ class GetAuthConfig(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取认证配置信息") }}
+
     ### 功能描述
 
     获取认证配置信息
@@ -30,11 +32,31 @@ class GetAuthConfig(Component):
 
     ### 请求参数示例
 
+    ```text
+    /c/compapi/rbac/get_auth_config/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&auth_type=xxx&domain=xxx&username=xxx&language=xxx
+    ```
+
     ### 返回结果示例
 
-    ```python
-
+    ```json
+    {
+        "result": true,
+        "code": 200,
+        "apicode": 20000,
+        "message": "success",
+        "request_id": "xxxxxxxxxxxxxxxxxxxxxxxx",
+        "data": {}
+    }
     ```
+    
+    > `data` 的具体结构由各接口决定，调用方请以上述字段为准、`data` 按接口文档说明使用。
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/rbac/get_auth_config/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&auth_type=xxx&domain=xxx&username=xxx&language=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名
@@ -45,10 +67,13 @@ class GetAuthConfig(Component):
         auth_type = forms.CharField(required=False)
         domain = forms.CharField(required=False)
         username = forms.CharField(required=False)
+        # 🔴 language 必须进白名单，否则请求体里的 language 会被 Form 丢掉，
+        #    rbac 只能按简中返回（登录页切英文后标题/页签仍是中文）。
+        language = forms.CharField(required=False)
 
         # clean方法返回的数据可通过组件的form_data属性获取
         def clean(self):
-            return self.get_cleaned_data_when_exist(keys=["domain", "auth_type", "username"])
+            return self.get_cleaned_data_when_exist(keys=["domain", "auth_type", "username", "language"])
 
     # 组件处理入口
     def handle(self):

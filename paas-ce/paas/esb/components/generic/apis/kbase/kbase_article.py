@@ -12,6 +12,8 @@ class KbaseArticle(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("知识库内文章") }}
+
     ### 功能描述
 
     知识库内文章
@@ -35,7 +37,13 @@ class KbaseArticle(Component):
 
     ```
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/kbase/kbase_article/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&kbase=xxx&unique_code=xxx&current=xxx&pageSize=xxx&search_type=xxx&search_data=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -51,6 +59,13 @@ class KbaseArticle(Component):
         ]
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/kbase/kbase_article/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&data_type=xxx&kbase=xxx&unique_code=xxx&current=xxx&pageSize=xxx&search_type=xxx&search_data=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

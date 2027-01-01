@@ -12,6 +12,8 @@ class UserAuth(Component):
     """
     apiMethod POST
 
+    apiLabel {{ _("用户验证") }}
+
     ### 功能描述
 
     用户验证
@@ -20,7 +22,40 @@ class UserAuth(Component):
     {{ common_args_desc }}
 
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | username | string | 否 | - |
+    | password | string | 否 | - |
+    | appid | string | 否 | - |
+    | code | string | 否 | - |
+    | domain | string | 否 | - |
+    | ad_domain | string | 否 | - |
+    | sso_code | string | 否 | - |
+    | sso_sign | string | 否 | - |
+    | auth_type | string | 否 | - |
+    | params | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```json
+    {
+        "bk_app_code": "xxx",
+        "bk_app_secret": "xxx",
+        "bk_username": "admin",
+        "username": "xxx",
+        "password": "xxx",
+        "appid": "xxx",
+        "code": "xxx",
+        "domain": "xxx",
+        "ad_domain": "xxx",
+        "sso_code": "xxx",
+        "sso_sign": "xxx",
+        "auth_type": "xxx",
+        "params": "xxx"
+    }
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -31,6 +66,15 @@ class UserAuth(Component):
         "message": "相关信息获取成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s -X POST 'http://<网关地址>/c/compapi/rbac/user_auth/' \
+      -H 'Content-Type: application/json' \
+      -d '{"bk_app_code": "xxx", "bk_app_secret": "xxx", "bk_username": "admin", "username": "xxx", "password": "xxx", "appid": "xxx", "code": "xxx", "domain": "xxx", "ad_domain": "xxx", "sso_code": "xxx", "sso_sign": "xxx", "auth_type": "xxx", "params": "xxx"}'
+    ```
+
     """
 
     # 组件所属系统的系统名

@@ -12,6 +12,8 @@ class GetRunResultByLogId(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("获取作业或脚本执行结果") }}
+
     ### 功能描述
 
     获取作业或脚本执行结果
@@ -26,7 +28,13 @@ class GetRunResultByLogId(Component):
     | task_log_id  | str  |  是  | 日志ID |
     | params  | dict  |  否 | 其他参数 |
 
-    ### 返回结果示例
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/job/get_run_result_by_log_id/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&task_log_id=xxx&params=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -37,6 +45,13 @@ class GetRunResultByLogId(Component):
         "message": "获取相关信息成功"
     }
     ```
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/job/get_run_result_by_log_id/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&task_log_id=xxx&params=xxx'
+    ```
+
     """
 
     # 组件所属系统的系统名

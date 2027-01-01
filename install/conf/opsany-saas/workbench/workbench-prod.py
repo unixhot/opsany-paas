@@ -59,6 +59,7 @@ MONGO_CONN = mongoengine.connect(
         port=int("MONGO_SERVER_PORT"),
         username=APP_CODE,
         password="MONGO_WORKBENCH_PASSWORD",
+        authSource=APP_CODE,                      # 认证库＝应用自身的库（安装脚本在 {APP_CODE} 库中建用户），不可留空，否则退化为 admin 导致认证失败
         connect=False
         # authentication_source="admin",           # 进行身份认证的数据库，通常这个数据库为admin
 )
@@ -125,3 +126,13 @@ DING_TALK_OAPI_HEADER_DATA = "DING_TALK_OAPI_HEADER_DATA"  # 请求头数据-OAP
 
 # 工单处理后当前免登录链接过期时间(天)
 WORK_ORDER_FREE_LINK_VALID_TIME = 30
+
+# celery beat 的 USE_TZ=False 兼容补丁在 config/__init__.py（挂载的 workbench-init.py）里，
+# 不要在这里设 DJANGO_CELERY_BEAT_TZ_AWARE=False：那会让 crontab 丢掉时区语义，任务偏移 8 小时。
+
+# ---- CORS 收紧：生产同源部署，禁止任意源携带凭据（缺陷 D-01）----
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ORIGIN_ALLOW_ALL = False      # 旧名兼容：django-cors-headers 4.7 仍会读取该别名
+CORS_ALLOWED_ORIGINS = ()
+CORS_ORIGIN_WHITELIST = ()
+CORS_ALLOW_CREDENTIALS = False

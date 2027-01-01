@@ -13,6 +13,8 @@ class HostAdminFromGroupToJob(Component):
     """
     apiMethod GET
 
+    apiLabel {{ _("通过分组获取主机数据") }}
+
     ### 功能描述
 
     按照分组获取主机信息
@@ -20,7 +22,19 @@ class HostAdminFromGroupToJob(Component):
     ### 请求参数
     {{ common_args_desc }}
 
-    ### 返回结果示例
+    | 参数名 | 类型 | 必填 | 说明 |
+    | --- | --- | --- | --- |
+    | token_data | string | 否 | - |
+    | group_id | string | 是 | - |
+    | username | string | 否 | - |
+
+        ### 请求参数示例
+
+    ```text
+    /c/compapi/control/host_admin_from_group_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&group_id=xxx&username=xxx
+    ```
+
+### 返回结果示例
 
     ```python
     {
@@ -39,6 +53,12 @@ class HostAdminFromGroupToJob(Component):
     | group_id | int/str | 是  | 分组ID 1 or "1,2,3" |
     | token_data | string | 是  | token |
     | username | string | 是  | 用户名用来定位授权分组 |
+
+    ### 调用示例
+
+    ```bash
+    curl -s 'http://<网关地址>/c/compapi/control/host_admin_from_group_to_job/?bk_app_code=xxx&bk_app_secret=xxx&bk_username=admin&token_data=xxx&group_id=xxx&username=xxx'
+    ```
 
     """
 
